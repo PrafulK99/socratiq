@@ -25,7 +25,7 @@ export function PricingCard({
   buttonTo = '/register',
 }: PricingCardProps) {
   return (
-    <div className={`p-8 sm:p-12 rounded-2xl sm:rounded-3xl flex flex-col border relative overflow-hidden transition-all duration-500 group ${
+    <div className={`sa-pricing-card p-8 sm:p-12 rounded-2xl sm:rounded-3xl flex flex-col border relative overflow-hidden transition-all duration-500 group ${
       highlighted
         ? 'bg-gradient-to-br from-surface-container-high via-surface-container-high to-surface-container-low border-primary/40 shadow-2xl shadow-primary/20 md:scale-105 md:z-10 hover:shadow-3xl hover:shadow-primary/30 hover:border-primary/60'
         : 'bg-gradient-to-br from-surface-container via-surface-container to-surface-container-low border-outline-variant/20 hover:border-primary/40 hover:shadow-2xl hover:shadow-primary/10'

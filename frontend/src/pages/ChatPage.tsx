@@ -246,7 +246,7 @@ export function ChatPage() {
   };
 
   return (
-    <div className="bg-surface text-on-background min-h-screen flex">
+    <div className="bg-gradient-to-b from-surface via-surface-container-low to-surface text-on-background min-h-screen flex">
       <Sidebar
         items={sidebarItems}
         activeId={activeSessionId}
@@ -255,22 +255,25 @@ export function ChatPage() {
         onSelectTopic={handleSelectTopic}
       />
 
-      <main className="flex-1 min-w-0 flex flex-col bg-surface relative overflow-hidden">
-        <header className="sticky top-0 z-30 bg-surface/80 backdrop-blur-md flex flex-wrap justify-between items-center gap-4 px-6 sm:px-10 h-20 border-b border-white/5">
-          <div className="flex items-center gap-3">
-            <h2 className="text-lg sm:text-xl font-bold text-white">{activeSession?.topic ?? 'Binary Search inquiry'}</h2>
-            <span className="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-400 text-[10px] font-bold uppercase tracking-widest border border-indigo-500/30">
-              Active Insight
+      <main className="flex-1 min-w-0 flex flex-col bg-gradient-to-b from-surface via-surface-container-low to-surface relative overflow-hidden">
+        <header className="sticky top-0 z-30 bg-gradient-to-b from-surface/90 to-surface/70 backdrop-blur-xl flex flex-wrap justify-between items-center gap-4 px-6 sm:px-10 h-20 border-b border-primary/10 shadow-lg">
+          <div className="flex items-center gap-4">
+            <h2 className="text-lg sm:text-2xl font-black text-white tracking-tight">{activeSession?.topic ?? 'Binary Search'}</h2>
+            <span className="px-3 py-1.5 rounded-full bg-gradient-to-r from-primary/20 to-primary/10 text-primary text-[10px] font-bold uppercase tracking-widest border border-primary/30 hover:border-primary/50 transition-all">
+              <span className="material-symbols-outlined inline text-sm align-text-bottom mr-1" style={{ fontVariationSettings: "'FILL' 1" }}>
+                auto_awesome
+              </span>
+              Active
             </span>
           </div>
-          <div className="flex items-center gap-4 text-white/40">
+          <div className="flex items-center gap-3 sm:gap-4">
             {/* Voice toggle */}
             <button
               onClick={() => { setVoiceEnabled((v) => !v); if (voiceEnabled) stopSpeech(); }}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${
+              className={`flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all duration-300 border ${
                 voiceEnabled
-                  ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/30'
-                  : 'bg-white/5 text-white/50 border-white/10 hover:bg-white/10 hover:text-white/70'
+                  ? 'bg-gradient-to-r from-emerald-500/20 to-emerald-500/10 text-emerald-300 border-emerald-500/40 shadow-lg shadow-emerald-500/10 hover:border-emerald-500/60'
+                  : 'bg-white/5 text-white/60 border-white/10 hover:bg-white/10 hover:text-white/80 hover:border-white/20'
               }`}
               type="button"
               title={voiceEnabled ? 'Voice auto-play ON — click to turn off' : 'Voice auto-play OFF — click to turn on'}
@@ -278,75 +281,77 @@ export function ChatPage() {
               <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: voiceEnabled ? "'FILL' 1" : undefined }}>
                 {voiceEnabled ? 'volume_up' : 'volume_off'}
               </span>
-              {voiceEnabled ? 'Voice ON' : 'Voice OFF'}
+              <span className="hidden sm:inline">{voiceEnabled ? 'Voice ON' : 'Voice OFF'}</span>
             </button>
-            <button className="hover:text-white transition-colors" type="button">
+            <button className="text-white/50 hover:text-white transition-colors duration-300" type="button" title="Notifications">
               <span className="material-symbols-outlined">notifications</span>
             </button>
-            <button className="hover:text-white transition-colors" type="button">
+            <button className="text-white/50 hover:text-white transition-colors duration-300" type="button" title="Settings">
               <span className="material-symbols-outlined">settings</span>
             </button>
-            <button className="bg-white/10 text-white px-4 py-1.5 rounded-lg text-xs font-bold hover:bg-white/20 transition-all" type="button">
+            <button className="hidden sm:flex bg-gradient-to-r from-primary/60 to-primary/40 text-white px-4 py-2 rounded-lg text-xs font-bold hover:from-primary/80 hover:to-primary/60 transition-all duration-300 shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30" type="button">
               Upgrade
             </button>
           </div>
         </header>
 
-        <div className="pt-6 sm:pt-10 h-full flex flex-col">
-          <div className="flex-1 overflow-y-auto px-6 sm:px-12 py-8 flex flex-col items-center justify-start space-y-6">
+        <div className="pt-6 sm:pt-10 h-full flex flex-col relative">
+          {/* Animated background elements */}
+          <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/8 rounded-full blur-3xl pointer-events-none animate-pulse" style={{ animationDuration: '4s' }}></div>
+          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-secondary-fixed-dim/5 rounded-full blur-3xl pointer-events-none animate-pulse" style={{ animationDuration: '6s' }}></div>
+
+          <div className="flex-1 overflow-y-auto px-6 sm:px-12 py-8 flex flex-col items-center justify-start space-y-6 relative z-10">
             {activeSession && activeSession.messages.length === 0 ? (
-              <div className="max-w-4xl w-full grid grid-cols-12 gap-8 items-center">
-                <div className="col-span-12 md:col-span-7 space-y-6">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 text-teal-400 text-xs font-bold uppercase tracking-widest border border-teal-500/20">
-                    <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>
-                      auto_awesome
-                    </span>
-                    Interactive Coaching
-                  </div>
-                  <h1 className="text-4xl md:text-5xl font-extrabold text-white leading-tight tracking-tight">
-                    Let's master <span className="text-indigo-400 italic">{activeSession?.topic || 'algorithms'}</span> together.
-                  </h1>
-                  <div className="bg-surface-container-low p-8 rounded-2xl border border-white/5 shadow-2xl">
-                    <div className="flex gap-4">
-                      <div className="w-8 h-8 rounded-full bg-teal-500/20 flex items-center justify-center shrink-0">
-                        <span className="material-symbols-outlined text-teal-400 text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>
-                          psychology
-                        </span>
-                      </div>
-                      <p className="text-xl text-on-surface-variant leading-relaxed font-body">"{lastAssistantMessage}"</p>
+              <div className="max-w-4xl w-full space-y-8">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-primary/15 to-primary/5 text-primary text-xs font-bold uppercase tracking-widest border border-primary/30 hover:border-primary/50 transition-all">
+                  <span className="material-symbols-outlined text-base" style={{ fontVariationSettings: "'FILL' 1" }}>
+                    auto_awesome
+                  </span>
+                  Interactive Learning
+                </div>
+                <h1 className="text-5xl md:text-6xl font-black text-white leading-tight tracking-tight">
+                  Let's master <span className="bg-gradient-to-r from-primary via-primary to-primary/80 bg-clip-text text-transparent">{activeSession?.topic || 'algorithms'}</span>
+                </h1>
+                <div className="bg-gradient-to-br from-surface-container-high/80 via-surface-container to-surface-container-low p-8 sm:p-10 rounded-2xl border border-primary/20 shadow-2xl shadow-primary/10 hover:shadow-2xl hover:shadow-primary/15 transition-all duration-500 backdrop-blur-sm">
+                  <div className="flex gap-4 sm:gap-6">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/30 to-primary/10 flex items-center justify-center flex-shrink-0 border border-primary/30">
+                      <span className="material-symbols-outlined text-primary text-xl" style={{ fontVariationSettings: "'FILL' 1" }}>
+                        psychology
+                      </span>
                     </div>
+                    <p className="text-lg sm:text-xl text-on-surface-variant/90 leading-relaxed font-medium">"{lastAssistantMessage}"</p>
                   </div>
                 </div>
               </div>
             ) : (
-              <div className="w-full max-w-2xl space-y-8">
+              <div className="w-full max-w-2xl space-y-6 sm:space-y-8">
                 {activeSession?.messages.map((msg, idx) => (
-                  <div key={idx} className={`animate-fadeIn flex gap-4 ${msg.role === 'assistant' ? 'items-start' : 'items-end justify-end'}`}>
+                  <div key={idx} className={`animate-fadeIn flex gap-3 sm:gap-4 ${msg.role === 'assistant' ? 'items-start' : 'items-end justify-end'}`}>
                     {msg.role === 'assistant' && (
-                      <div className="w-8 h-8 flex-shrink-0 bg-emerald-700 rounded-full flex items-center justify-center">
-                        <span className="material-symbols-outlined text-sm text-white">psychology</span>
+                      <div className="w-9 h-9 flex-shrink-0 bg-gradient-to-br from-primary/40 to-primary/20 rounded-full flex items-center justify-center border border-primary/30 shadow-lg shadow-primary/10">
+                        <span className="material-symbols-outlined text-base text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>psychology</span>
                       </div>
                     )}
-                    <div className={`max-w-xl rounded-3xl ${
+                    <div className={`max-w-xl rounded-2xl transition-all duration-300 ${
                       msg.role === 'user' 
-                        ? 'px-5 py-3 bg-surface-container-high text-neutral-200 rounded-tr-sm'
-                        : 'bg-blue-900/30 border border-blue-500/30 rounded-xl text-blue-100'
+                        ? 'px-5 sm:px-6 py-3 sm:py-4 bg-gradient-to-br from-primary/30 to-primary/15 text-white rounded-br-sm border border-primary/40 shadow-lg shadow-primary/10 hover:shadow-xl hover:shadow-primary/15'
+                        : 'px-5 sm:px-6 py-3 sm:py-4 bg-gradient-to-br from-surface-container-high/60 to-surface-container/80 border border-primary/15 text-on-surface-variant/95 shadow-lg hover:shadow-xl transition-all'
                     }`}>
                       {msg.role === 'assistant' ? (
                         <div className="group relative">
-                          <div className="px-5 py-3 whitespace-pre-line">{msg.content}</div>
+                          <div className="whitespace-pre-line leading-relaxed">{msg.content}</div>
                           {/* TTS speaker button — appears on hover or when speaking */}
-                          <div className={`flex items-center gap-1 px-3 pb-2 pt-0 transition-opacity duration-200 ${
+                          <div className={`flex items-center gap-1.5 pt-2 transition-opacity duration-200 ${
                             speakingIdx === idx ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                           }`}>
                             <button
                               onClick={() => speakingIdx === idx ? stopSpeech() : speakText(msg.content, idx)}
-                              className={`flex items-center gap-1 text-[11px] font-medium rounded-md px-2 py-1 transition-all ${
+                              className={`flex items-center gap-1 text-[11px] font-medium rounded-md px-2.5 py-1.5 transition-all duration-300 border ${
                                 speakingIdx === idx
-                                  ? 'bg-emerald-500/20 text-emerald-400'
-                                  : 'text-blue-300/60 hover:text-blue-200 hover:bg-white/5'
+                                  ? 'bg-gradient-to-r from-emerald-500/30 to-emerald-500/15 text-emerald-300 border-emerald-500/40 shadow-md shadow-emerald-500/10'
+                                  : 'text-on-surface-variant/70 hover:text-on-surface-variant/90 hover:bg-white/8 border-white/10'
                               }`}
-                              title={speakingIdx === idx ? 'Stop speaking' : 'Play explanation'}
+                              title={speakingIdx === idx ? 'Stop speaking' : 'Listen to explanation'}
                               type="button"
                             >
                               <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: speakingIdx === idx ? "'FILL' 1" : undefined }}>
@@ -355,38 +360,32 @@ export function ChatPage() {
                               {speakingIdx === idx ? 'Stop' : 'Listen'}
                             </button>
                             {speakingIdx === idx && (
-                              <span className="flex gap-0.5 ml-1">
-                                <span className="w-1 h-3 bg-emerald-400 rounded-full animate-pulse" />
-                                <span className="w-1 h-4 bg-emerald-400 rounded-full animate-pulse" style={{ animationDelay: '150ms' }} />
+                              <span className="flex gap-0.5 ml-0.5">
+                                <span className="w-1 h-2.5 bg-emerald-400 rounded-full animate-pulse" />
+                                <span className="w-1 h-3.5 bg-emerald-400 rounded-full animate-pulse" style={{ animationDelay: '150ms' }} />
                                 <span className="w-1 h-2 bg-emerald-400 rounded-full animate-pulse" style={{ animationDelay: '300ms' }} />
-                                <span className="w-1 h-3 bg-emerald-400 rounded-full animate-pulse" style={{ animationDelay: '100ms' }} />
+                                <span className="w-1 h-2.5 bg-emerald-400 rounded-full animate-pulse" style={{ animationDelay: '100ms' }} />
                               </span>
                             )}
                           </div>
                         </div>
                       ) : (
-                        <div className="px-5 py-3">{msg.content}</div>
+                        <div className="leading-relaxed">{msg.content}</div>
                       )}
                     </div>
                   </div>
                 ))}
                 {isThinking && (
-                  <div className="animate-fadeIn flex gap-4 items-start">
-                    <div className="w-8 h-8 flex-shrink-0 bg-emerald-700 rounded-full flex items-center justify-center">
-                      <span className="material-symbols-outlined text-sm text-white">psychology</span>
+                  <div className="animate-fadeIn flex gap-3 sm:gap-4 items-start">
+                    <div className="w-9 h-9 flex-shrink-0 bg-gradient-to-br from-primary/40 to-primary/20 rounded-full flex items-center justify-center border border-primary/30 shadow-lg shadow-primary/10">
+                      <span className="material-symbols-outlined text-base text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>psychology</span>
                     </div>
-                    <div className="flex items-center gap-2 text-gray-400 text-sm bg-surface-container-low border border-white/10 px-4 py-2 rounded-xl">
-                      <span>Socratiq is thinking</span>
+                    <div className="flex items-center gap-2 text-on-surface-variant/80 text-sm bg-gradient-to-br from-surface-container-high/60 to-surface-container/80 border border-primary/15 px-5 sm:px-6 py-3 rounded-2xl shadow-lg">
+                      <span className="font-medium">Socratiq is thinking</span>
                       <div className="flex gap-1">
-                        <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"></span>
-                        <span
-                          className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"
-                          style={{ animationDelay: '150ms' }}
-                        ></span>
-                        <span
-                          className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"
-                          style={{ animationDelay: '300ms' }}
-                        ></span>
+                        <span className="w-1.5 h-1.5 bg-on-surface-variant/60 rounded-full animate-bounce"></span>
+                        <span className="w-1.5 h-1.5 bg-on-surface-variant/60 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></span>
+                        <span className="w-1.5 h-1.5 bg-on-surface-variant/60 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></span>
                       </div>
                     </div>
                   </div>
@@ -395,7 +394,7 @@ export function ChatPage() {
             )}
           </div>
 
-          <div className="sticky bottom-0 bg-surface border-t border-white/5 p-6">
+          <div className="sticky bottom-0 z-20 bg-gradient-to-t from-surface via-surface to-transparent border-t border-primary/10 p-6 sm:p-8 backdrop-blur-sm">
             <div className="max-w-2xl mx-auto">
               <div className="flex gap-3">
                 <input
@@ -404,20 +403,38 @@ export function ChatPage() {
                   onChange={(e) => setInput(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
                   placeholder="What would you like to explore?"
-                  className="flex-1 bg-surface-container-high border border-white/10 rounded-full px-6 py-3 text-white placeholder:text-white/40 focus:outline-none focus:border-white/30 transition-all"
+                  className="flex-1 bg-gradient-to-br from-surface-container-high/60 to-surface-container/80 border border-primary/20 rounded-full px-6 py-3 sm:py-4 text-white placeholder:text-white/40 focus:outline-none focus:border-primary/40 focus:ring-2 focus:ring-primary/10 transition-all duration-300 shadow-lg hover:shadow-xl hover:border-primary/30"
                 />
                 <button
                   onClick={sendMessage}
                   disabled={loading || !input.trim()}
-                  className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white px-6 py-3 rounded-full font-bold transition-all active:scale-95"
+                  className="bg-gradient-to-r from-primary via-primary to-primary/80 hover:from-primary/90 hover:via-primary/90 hover:to-primary/70 disabled:opacity-50 disabled:cursor-not-allowed text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-bold transition-all duration-300 active:scale-95 shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/40"
                 >
-                  <span className="material-symbols-outlined">send</span>
+                  <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>send</span>
                 </button>
               </div>
+              <p className="text-xs text-on-surface-variant/50 mt-3 text-center">Press Enter or click Send to continue the conversation</p>
             </div>
           </div>
         </div>
       </main>
+
+      <style>{`
+        @keyframes fadeIn {
+          from {
+            opacity: 0;
+            transform: translateY(8px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        .animate-fadeIn {
+          animation: fadeIn 0.3s ease-out;
+        }
+      `}</style>
     </div>
   );
 }

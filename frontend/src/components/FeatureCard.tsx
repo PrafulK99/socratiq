@@ -7,7 +7,7 @@ interface FeatureCardProps {
 
 export function FeatureCard({ icon, title, description, highlight = false }: FeatureCardProps) {
   return (
-    <div className={`rounded-2xl sm:rounded-3xl p-8 sm:p-10 border relative overflow-hidden transition-all duration-500 group ${
+    <div className={`sa-feature-card rounded-2xl sm:rounded-3xl p-8 sm:p-10 border relative overflow-hidden transition-all duration-500 group ${
       highlight 
         ? 'bg-gradient-to-br from-primary/15 via-surface-container-high to-surface-container-low border-primary/40 hover:border-primary/60 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/30' 
         : 'bg-gradient-to-br from-surface-container-high via-surface-container to-surface-container-low border-outline-variant/20 hover:border-primary/50 hover:bg-gradient-to-br hover:from-surface-container-high hover:via-surface-container hover:to-surface-container-low hover:shadow-xl hover:shadow-primary/15'
