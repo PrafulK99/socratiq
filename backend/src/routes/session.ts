@@ -22,7 +22,7 @@ const router = Router();
 router.post("/respond", async (req: Request, res: Response) => {
   console.log("POST /session/respond hit");
   try {
-    const { sessionId, question, userAnswer } = req.body;
+    const { sessionId, question, userAnswer, demoMode } = req.body;
 
     // Validate minimal requirements
     if (!sessionId || !question || typeof userAnswer !== 'string') {
@@ -55,7 +55,8 @@ router.post("/respond", async (req: Request, res: Response) => {
       isCorrect,
       attempts: currentAttempt,
       difficulty: session.difficulty,
-      mistakes: session.mistakes
+      mistakes: session.mistakes,
+      demoMode: !!demoMode
     });
 
     // 4. Update session state with new AI feedback
@@ -95,7 +96,25 @@ router.post("/respond", async (req: Request, res: Response) => {
     
   } catch (error) {
     console.error("Failed to generate AI response:", error);
-    return res.status(500).json({ error: "Internal server error generating response." });
+    
+    // DEMO STABILITY LAYER - Fallback & Error Handling
+    const isTimeoutOrValidation = error instanceof Error && 
+      (error.message === "TIMEOUT" || error.message === "INVALID_RESPONSE");
+      
+    // Replace generic errors with safe coaching message (Task 7)
+    // Use the explicit fallback message for timeouts/validation (Task 3)
+    const fallbackMessage = isTimeoutOrValidation 
+      ? "You're on the right track — think about how your approach behaves when duplicates exist. What could you adjust?"
+      : "You're close — think about how your condition behaves with edge cases. What could you refine?";
+
+    return res.json({
+      message: fallbackMessage,
+      nextDifficulty: "easy",
+      hintLevel: 1,
+      weaknesses: [],
+      masteryUnlocked: false,
+      attempts: 1
+    });
   }
 });
 
@@ -111,6 +130,11 @@ router.post("/reset", (req: Request, res: Response) => {
   delete sessions[sessionId];
 
   return res.json({ success: true, message: `Session ${sessionId} reset successfully.` });
+});
+
+// GET /session/status (optional endpoint for frontend loading state)
+router.get("/status", (req: Request, res: Response) => {
+  return res.json({ status: "thinking" });
 });
 
 export default router;
