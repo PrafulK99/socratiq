@@ -6,12 +6,21 @@ import {
   submitMcqAttempt,
   submitCodeAttempt,
   gradeMcq,
+  getAttemptStats,
+  sessionSeed,
 } from "../services/assessment.service";
 
 function getParamValue(param: string | string[] | undefined): string | null {
   if (!param) return null;
   if (Array.isArray(param)) return param[0] || null;
   return param;
+}
+
+function getSessionId(req: AuthenticatedRequest) {
+  const fromQuery = getParamValue(req.query.sessionId as unknown as string | string[] | undefined);
+  const fromBody = req.body?.sessionId as string | undefined;
+  const fromHeader = req.headers["x-session-id"] as string | undefined;
+  return fromQuery || fromBody || fromHeader || undefined;
 }
 
 const LEGACY_TOPIC_TO_TEST: Record<string, string> = {
@@ -49,11 +58,34 @@ export async function assessmentTestDetailHandler(
     if (!testId) {
       return res.status(400).json({ error: "testId is required" });
     }
-    const test = getAssessmentTestDetail(testId, req.user?.id);
+
+    let attemptInfo: { attempts: number; remaining: number; allowed: boolean } | null = null;
+    if (req.user?.id) {
+      attemptInfo = await getAttemptStats({ userId: req.user.id, testId });
+      if (!attemptInfo.allowed) {
+        return res.status(403).json({
+          error: "Maximum attempts reached for this test",
+          attempts: attemptInfo.attempts,
+          remaining: attemptInfo.remaining,
+        });
+      }
+    }
+
+    const sessionId = getSessionId(req);
+    const seed = sessionSeed(sessionId, (attemptInfo?.attempts || 0) + 1);
+    const test = await getAssessmentTestDetail(testId, req.user?.id, seed);
     if (!test) {
       return res.status(404).json({ error: "Test not found" });
     }
-    return res.json(test);
+
+    return res.json({
+      ...test,
+      attempt: {
+        attempts: attemptInfo?.attempts || 0,
+        remaining: attemptInfo?.remaining ?? 3,
+        max: 3,
+      },
+    });
   } catch (error) {
     return next(error);
   }
@@ -153,7 +185,22 @@ export async function assessmentQuestionsLegacyHandler(
     if (!testId) {
       return res.status(404).json({ error: "Assessment not found" });
     }
-    const test = getAssessmentTestDetail(testId, req.user?.id);
+
+    let attemptInfo: { attempts: number; remaining: number; allowed: boolean } | null = null;
+    if (req.user?.id) {
+      attemptInfo = await getAttemptStats({ userId: req.user.id, testId });
+      if (!attemptInfo.allowed) {
+        return res.status(403).json({
+          error: "Maximum attempts reached for this test",
+          attempts: attemptInfo.attempts,
+          remaining: attemptInfo.remaining,
+        });
+      }
+    }
+
+    const sessionId = getSessionId(req);
+    const seed = sessionSeed(sessionId, (attemptInfo?.attempts || 0) + 1);
+    const test = await getAssessmentTestDetail(testId, req.user?.id, seed);
     if (!test) {
       return res.status(404).json({ error: "Assessment not found" });
     }
@@ -162,7 +209,7 @@ export async function assessmentQuestionsLegacyHandler(
       prompt: q.question,
       options: q.options,
     }));
-    return res.json({ questions });
+    return res.json({ questions, attempt: attemptInfo || { attempts: 0, remaining: 3, allowed: true } });
   } catch (error) {
     return next(error);
   }

@@ -18,8 +18,9 @@ export interface McqQuestion {
   id: string;
   question: string;
   options: string[];
-  correctIndex: number;
   explanation: string;
+  difficulty?: 'easy' | 'medium' | 'hard';
+  tags?: string[];
 }
 
 export interface CodingQuestion {
@@ -37,6 +38,7 @@ export interface CodingQuestion {
 export interface AssessmentTestDetail extends AssessmentTestMeta {
   mcq: McqQuestion[];
   coding?: CodingQuestion | null;
+  attempt?: { attempts: number; remaining: number; max: number };
 }
 
 export interface McqSubmitResult {
@@ -58,8 +60,9 @@ export async function fetchAssessmentTests() {
   return apiFetch<{ tests: AssessmentTestMeta[] }>('/assessment/tests');
 }
 
-export async function fetchAssessmentTestDetail(testId: string) {
-  return apiFetch<AssessmentTestDetail>(`/assessment/tests/${testId}`);
+export async function fetchAssessmentTestDetail(testId: string, sessionId?: string) {
+  const qs = sessionId ? `?sessionId=${encodeURIComponent(sessionId)}` : '';
+  return apiFetch<AssessmentTestDetail>(`/assessment/tests/${testId}${qs}`);
 }
 
 export async function submitMcq(testId: string, answers: Record<string, number>) {

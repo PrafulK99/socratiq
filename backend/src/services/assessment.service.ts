@@ -21,6 +21,7 @@ interface AttemptCacheItem {
 
 const attemptCache = new Map<string, AttemptCacheItem>();
 const ATTEMPT_TTL_MS = 30 * 60 * 1000;
+const ATTEMPT_LIMIT = 3;
 
 function cacheKey(userId: string, testId: string) {
   return `${userId}:${testId}`;
@@ -41,6 +42,14 @@ function seedFrom(userId: string, testId: string, seed?: number) {
   const str = `${userId}:${testId}:${base}`;
   for (let i = 0; i < str.length; i += 1) {
     hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+  }
+  return hash;
+}
+
+function hashStringSeed(value: string) {
+  let hash = 0;
+  for (let i = 0; i < value.length; i += 1) {
+    hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
   }
   return hash;
 }
@@ -76,6 +85,16 @@ function balancedPick(pool: McqQuestionFull[], count: number, seed: number) {
   return shuffle(picked, seed + 5).slice(0, count);
 }
 
+function pickWithExclusions(pool: McqQuestionFull[], count: number, seed: number, excludeIds?: Set<string>) {
+  if (!excludeIds || excludeIds.size === 0) return balancedPick(pool, count, seed);
+  const filtered = pool.filter((q) => !excludeIds.has(q.id));
+  const picked = balancedPick(filtered, count, seed);
+  if (picked.length >= count) return picked;
+  const remaining = pool.filter((q) => !picked.includes(q));
+  picked.push(...shuffle(remaining, seed + 9).slice(0, count - picked.length));
+  return shuffle(picked, seed + 10).slice(0, count);
+}
+
 function getPoolByTopic(topic: string) {
   const topicKey = topic.toLowerCase();
   if (topicKey.includes("binary")) return loadMcqFile("binarySearch.mcq.json") as McqQuestionFull[];
@@ -85,33 +104,80 @@ function getPoolByTopic(topic: string) {
   return [] as McqQuestionFull[];
 }
 
+async function countAttemptSets(userId: string, testId: string) {
+  const { count, error } = await supabase
+    .from("assessment_attempt_sets")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .eq("test_id", testId);
+
+  if (error) return null;
+  return count || 0;
+}
+
+async function getLastAttemptQuestionIds(userId: string, testId: string) {
+  const { data, error } = await supabase
+    .from("assessment_attempt_sets")
+    .select("question_ids")
+    .eq("user_id", userId)
+    .eq("test_id", testId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error || !data) return null;
+  const ids = (data as unknown as { question_ids?: string[] }).question_ids;
+  return Array.isArray(ids) ? ids : null;
+}
+
+async function saveAttemptSet(userId: string, testId: string, questionIds: string[], seed: number) {
+  // Expected schema (optional): assessment_attempt_sets(id, user_id, test_id, question_ids jsonb, seed, created_at)
+  const { error } = await supabase.from("assessment_attempt_sets").insert({
+    user_id: userId,
+    test_id: testId,
+    question_ids: questionIds,
+    seed,
+  });
+
+  if (error) {
+    // Ignore if table/column does not exist to keep hackathon-friendly setup.
+    return;
+  }
+}
+
 export function listAssessmentTests(): AssessmentTest[] {
   return loadTests();
 }
 
-export function getAssessmentTestDetail(testId: string, userId?: string, attemptSeed?: number) {
+export async function getAssessmentTestDetail(testId: string, userId?: string, attemptSeed?: number) {
   const test = getTestById(testId) as AssessmentTestWithPool | null;
   if (!test) return null;
 
   cleanupCache();
 
   const seed = seedFrom(userId || "guest", testId, attemptSeed);
+  let excludeIds: Set<string> | undefined;
+
+  if (userId) {
+    const last = await getLastAttemptQuestionIds(userId, testId);
+    if (last && last.length > 0) excludeIds = new Set(last);
+  }
 
   let questions: McqQuestionFull[] = [];
   if (test.type === "topic") {
     const pool = getPoolByTopic(test.topic);
-    questions = balancedPick(pool, 10, seed);
+    questions = pickWithExclusions(pool, 10, seed, excludeIds);
   } else if (test.pool && test.pool.length > 0) {
     const parts: McqQuestionFull[] = [];
     test.pool.forEach((p, idx) => {
       const pool = getPoolByTopic(p.topic);
-      const picked = balancedPick(pool, p.count, seed + idx * 11);
+      const picked = pickWithExclusions(pool, p.count, seed + idx * 11, excludeIds);
       parts.push(...picked);
     });
     questions = shuffle(parts, seed + 7);
   } else {
     const pool = loadMcqFile(test.mcqFile) as McqQuestionFull[];
-    questions = balancedPick(pool, 10, seed);
+    questions = pickWithExclusions(pool, 10, seed, excludeIds);
   }
 
   const shuffledQuestions = questions.map((q, idx) => {
@@ -125,6 +191,12 @@ export function getAssessmentTestDetail(testId: string, userId?: string, attempt
 
   if (userId) {
     attemptCache.set(cacheKey(userId, testId), { questions: shuffledQuestions, createdAt: Date.now() });
+    await saveAttemptSet(
+      userId,
+      testId,
+      shuffledQuestions.map((q) => q.id),
+      seed
+    );
   }
 
   const mcq = shuffledQuestions.map((q) => ({
@@ -196,6 +268,36 @@ export function gradeMcq(testId: string, answers: Record<string, number>, userId
     results,
     percentage: questionSet.length > 0 ? Math.round((score / questionSet.length) * 100) : 0,
   };
+}
+
+export async function getAttemptStats(params: { userId: string; testId: string }) {
+  const setCount = await countAttemptSets(params.userId, params.testId);
+  if (setCount !== null) {
+    const remaining = Math.max(0, ATTEMPT_LIMIT - setCount);
+    return { attempts: setCount, remaining, allowed: setCount < ATTEMPT_LIMIT };
+  }
+
+  const test = getTestById(params.testId);
+  const topicKey = test?.title || params.testId;
+  const { count, error } = await supabase
+    .from("assessment_attempts")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", params.userId)
+    .eq("topic", topicKey);
+
+  if (error) {
+    return { attempts: 0, remaining: ATTEMPT_LIMIT, allowed: true };
+  }
+
+  const attempts = count || 0;
+  const remaining = Math.max(0, ATTEMPT_LIMIT - attempts);
+  return { attempts, remaining, allowed: attempts < ATTEMPT_LIMIT };
+}
+
+export function sessionSeed(sessionId?: string, attemptNumber?: number) {
+  if (!sessionId) return undefined;
+  const base = hashStringSeed(sessionId);
+  return base + (attemptNumber || 0);
 }
 
 export async function submitMcqAttempt(params: {
