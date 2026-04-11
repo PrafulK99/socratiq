@@ -4,6 +4,12 @@ import type { ChatMessage } from "../types/chat.types";
 import { getProgressByUserTopic } from "./progress.service";
 import { findBestQnaMatch } from "./qna.service";
 import { normalizeText } from "../utils/textMatch";
+import {
+  getOrCreateSession,
+  evaluateAndProgress,
+  isFirstMessage,
+  getStagePrompt,
+} from "./session.service";
 
 interface HandleChatInput {
   userId: string;
@@ -43,7 +49,13 @@ export async function getSessionHistory(sessionId: string): Promise<ChatMessage[
   return rows;
 }
 
-async function insertMessage(message: ChatMessage & { user_id?: string | null; mode?: string | null; response_source?: string | null }): Promise<void> {
+async function insertMessage(
+  message: ChatMessage & {
+    user_id?: string | null;
+    mode?: string | null;
+    response_source?: string | null;
+  }
+): Promise<void> {
   const basePayload: Record<string, unknown> = {
     session_id: message.session_id,
     role: message.role,
@@ -77,7 +89,12 @@ async function insertMessage(message: ChatMessage & { user_id?: string | null; m
     error = (await retryWithout("response_source")) || error;
   }
 
-  if (error && (error.message.includes("user_id") || error.message.includes("mode") || error.message.includes("response_source"))) {
+  if (
+    error &&
+    (error.message.includes("user_id") ||
+      error.message.includes("mode") ||
+      error.message.includes("response_source"))
+  ) {
     return;
   }
 
@@ -88,7 +105,12 @@ async function insertMessage(message: ChatMessage & { user_id?: string | null; m
 
 function estimateHintLevel(message: string): number {
   const lowered = message.toLowerCase();
-  if (lowered.includes("confused") || lowered.includes("stuck") || lowered.includes("lost")) return 2;
+  if (
+    lowered.includes("confused") ||
+    lowered.includes("stuck") ||
+    lowered.includes("lost")
+  )
+    return 2;
   if (lowered.includes("not sure") || lowered.includes("no idea")) return 1;
   return 0;
 }
@@ -112,7 +134,7 @@ function buildLocalAnswer(matchAnswer: string, followUp?: string) {
 
 function quotaFallback(message: string, topic?: string) {
   const topicLine = topic ? `Topic: ${topic}.` : "";
-  return `I’m temporarily rate-limited on the AI service. ${topicLine} Can you restate your goal in one sentence and tell me what you’ve tried so far?`;
+  return `I'm temporarily rate-limited on the AI service. ${topicLine} Can you restate your goal in one sentence and tell me what you've tried so far?`;
 }
 
 export async function handleChat(input: HandleChatInput) {
@@ -120,7 +142,13 @@ export async function handleChat(input: HandleChatInput) {
 
   const history = await getSessionHistory(sessionId);
 
-  const userMessage: ChatMessage & { user_id?: string | null; mode?: string | null } = {
+  // --- Session state layer: initialize or retrieve the Socratic session ---
+  const session = getOrCreateSession(sessionId, topic);
+
+  const userMessage: ChatMessage & {
+    user_id?: string | null;
+    mode?: string | null;
+  } = {
     session_id: sessionId,
     role: "user",
     content: message,
@@ -131,36 +159,68 @@ export async function handleChat(input: HandleChatInput) {
 
   await insertMessage(userMessage);
 
-  const normalized = normalizeText(message);
-  const qnaMatch = findBestQnaMatch({
-    mode,
-    topic,
-    message: normalized,
-  });
-
   let reply = "";
-  let responseSource: "database_file" | "gemini" | "fallback" = "gemini";
+  let responseSource:
+    | "database_file"
+    | "gemini"
+    | "fallback"
+    | "session_stage" = "gemini";
 
-  if (qnaMatch) {
-    reply = buildLocalAnswer(qnaMatch.entry.answer, qnaMatch.entry.followUpQuestion);
-    responseSource = "database_file";
+  // --- Stage-based response: first message gets the opening Socratic question ---
+  if (isFirstMessage(sessionId, history.length)) {
+    reply = getStagePrompt(session.stage);
+    responseSource = "session_stage";
   } else {
-    const promptHistory = [...history, userMessage];
-    try {
-      reply = await generateTutorReply({
-        message,
-        topic,
+    // --- Evaluate user message for stage transitions via keyword rules ---
+    const { transitioned, stagePrompt } = evaluateAndProgress(
+      sessionId,
+      message
+    );
+
+    if (transitioned && stagePrompt) {
+      // Stage advanced -- return the guided stage prompt directly (no AI call)
+      reply = stagePrompt;
+      responseSource = "session_stage";
+    } else {
+      // No stage transition -- fall through to existing QnA match or Gemini
+      const normalized = normalizeText(message);
+      const qnaMatch = findBestQnaMatch({
         mode,
-        history: promptHistory,
+        topic,
+        message: normalized,
       });
-      responseSource = "gemini";
-    } catch (err) {
-      reply = quotaFallback(message, topic);
-      responseSource = "fallback";
+
+      if (qnaMatch) {
+        reply = buildLocalAnswer(
+          qnaMatch.entry.answer,
+          qnaMatch.entry.followUpQuestion
+        );
+        responseSource = "database_file";
+      } else {
+        const promptHistory = [...history, userMessage];
+        try {
+          // Pass stage context to Gemini for stage-aware refinement
+          reply = await generateTutorReply({
+            message,
+            topic,
+            mode,
+            history: promptHistory,
+            stage: session.stage,
+          });
+          responseSource = "gemini";
+        } catch (err) {
+          reply = quotaFallback(message, topic);
+          responseSource = "fallback";
+        }
+      }
     }
   }
 
-  const assistantMessage: ChatMessage & { user_id?: string | null; mode?: string | null; response_source?: string | null } = {
+  const assistantMessage: ChatMessage & {
+    user_id?: string | null;
+    mode?: string | null;
+    response_source?: string | null;
+  } = {
     session_id: sessionId,
     role: "assistant",
     content: reply,
@@ -175,5 +235,17 @@ export async function handleChat(input: HandleChatInput) {
   const hintLevel = estimateHintLevel(message);
   const nextDifficulty = await computeNextDifficulty(userId, topic);
 
-  return { reply, hintLevel, nextDifficulty, responseSource };
+  // --- Return session state alongside existing response fields ---
+  return {
+    reply,
+    hintLevel,
+    nextDifficulty,
+    responseSource,
+    session: {
+      sessionId: session.sessionId,
+      topic: session.topic,
+      stage: session.stage,
+      progress: session.progress,
+    },
+  };
 }

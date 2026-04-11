@@ -40,3 +40,20 @@ export interface AssessmentSubmitBody {
   mode: "dsa" | "aptitude";
   answers: Record<string, number>;
 }
+
+/** Socratic session stage type for guided learning flow */
+export type SessionStage = "start" | "prerequisite" | "concept" | "implementation" | "edge";
+
+/** Response shape returned by the chat endpoint */
+export interface ChatResponseBody {
+  reply: string;
+  hintLevel: number;
+  nextDifficulty: string;
+  responseSource: string;
+  session: {
+    sessionId: string;
+    topic: string;
+    stage: SessionStage;
+    progress: number;
+  };
+}

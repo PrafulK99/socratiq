@@ -6,6 +6,7 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import { generateSocraticPrompt } from "./prompt";
 import { evaluateAnswer, getHintLevel } from "./evaluator";
 import { detectWeakness } from "./weakness";
+import { getLearningMaterial } from "./learningMaterial";
 
 const withTimeout = <T>(promise: Promise<T>, ms: number): Promise<T> =>
   Promise.race([
@@ -77,6 +78,16 @@ function detectIntent(input: string): "learn" | "answer" {
   return "answer";
 }
 
+/**
+ * Extracts the topic from the question string for learning material lookup.
+ * Checks against known topic keywords.
+ */
+function extractTopicFromQuestion(question: string): string | undefined {
+  const lower = question.toLowerCase();
+  const knownTopics = ["binary search", "merge sort", "percentages", "time and work"];
+  return knownTopics.find((t) => lower.includes(t));
+}
+
 export async function generateAIResponse(input: {
   question: string;
   userAnswer: string;
@@ -93,10 +104,15 @@ export async function generateAIResponse(input: {
 }> {
   const intent = detectIntent(input.userAnswer);
 
+  // --- Learning Material Layer ---
+  // When user intent is "learn", provide explanation + video + Socratic opener
+  // before entering the normal stage-based questioning flow.
   if (intent === "learn") {
+    const topic = extractTopicFromQuestion(input.question);
+    const { message } = getLearningMaterial(topic);
+
     return {
-      message:
-        "Great — let's build this step by step. Binary search works on a specific type of array. What property must the array have for binary search to work?",
+      message,
       nextDifficulty: "easy",
       hintLevel: 0,
       weaknesses: [],
@@ -129,7 +145,7 @@ export async function generateAIResponse(input: {
       // DO NOT return static message. Generate a new Socratic prompt for next-level thinking
       const correctPrompt = `You are a DSA tutor coaching Binary Search.
 The student just provided a CORRECT answer.
-Acknowledge it briefly with a coaching tone (e.g., "Nice — that's a solid approach.").
+Acknowledge it briefly with a coaching tone (e.g., "Nice -- that's a solid approach.").
 Immediately ask a NEXT-level thinking question to keep the Socratic flow going. For example, ask how their logic behaves with duplicates, or if the array is rotated, or about time complexity.
 Do NOT reveal answers to the new question. Keep it to 2-3 lines max.
 
@@ -164,7 +180,7 @@ Context:
     // SMART FALLBACK LOGIC
     const qLower = input.question.toLowerCase();
     if (qLower.includes("first occurrence")) {
-      message = "Nice start — checking for a match makes sense.\nBut if the target appears multiple times, could stopping immediately miss something?\nHow would you adjust your approach to always find the first occurrence?";
+      message = "Nice start -- checking for a match makes sense.\nBut if the target appears multiple times, could stopping immediately miss something?\nHow would you adjust your approach to always find the first occurrence?";
     } else {
       message = "You're on the right track.\nThink about how your current condition behaves in edge cases.\nWhat could you refine?";
     }
