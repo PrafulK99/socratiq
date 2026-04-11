@@ -3,6 +3,8 @@ import type { ChatSession } from '../lib/chatSession';
 
 const TOPICS = [
   { id: 'Binary Search', label: 'Binary Search' },
+  { id: 'Two Pointers', label: 'Two Pointers' },
+  { id: 'Sliding Window', label: 'Sliding Window' },
   { id: 'Merge Sort', label: 'Merge Sort' },
   { id: 'Percentages', label: 'Percentages' },
   { id: 'Time & Work', label: 'Time & Work' },

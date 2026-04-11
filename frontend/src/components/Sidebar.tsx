@@ -12,9 +12,11 @@ type SidebarProps = {
 
 const defaultTopics = [
   { id: 'topic-1', label: 'Binary Search' },
-  { id: 'topic-2', label: 'Merge Sort' },
-  { id: 'topic-3', label: 'Percentages' },
-  { id: 'topic-4', label: 'Time & Work' },
+  { id: 'topic-2', label: 'Two Pointers' },
+  { id: 'topic-3', label: 'Sliding Window' },
+  { id: 'topic-4', label: 'Merge Sort' },
+  { id: 'topic-5', label: 'Percentages' },
+  { id: 'topic-6', label: 'Time & Work' },
 ];
 
 const defaultSessions: RecentSession[] = [
