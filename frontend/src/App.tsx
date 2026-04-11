@@ -1,50 +1,65 @@
-import { useState } from 'react';
-import { DashboardPage } from './pages/DashboardPage';
-import { PricingPage } from './pages/PricingPage';
+import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { ProtectedRoute } from './routes/ProtectedRoute';
+import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
-import { Sidebar, TopNav } from './components/Navigation';
-import type { PageType } from './types';
+import { RegisterPage } from './pages/RegisterPage';
+import { StudentDashboardPage } from './pages/StudentDashboardPage';
+import { InstructorDashboardPage } from './pages/InstructorDashboardPage';
+import { TopicsPage } from './pages/TopicsPage';
+import { ChatPage } from './pages/ChatPage';
+import { AssessmentPage } from './pages/AssessmentPage';
+import { ResultsPage } from './pages/ResultsPage';
 
-function App() {
-  const [currentPage, setCurrentPage] = useState<PageType>('login');
-  const [isPro, setIsPro] = useState(false);
-
-  const handleNavigate = (page: PageType) => {
-    setCurrentPage(page);
-  };
-
-  const handleLogout = () => {
-    setCurrentPage('login');
-  };
-
+function AppShell({ children }: { children: React.ReactNode }) {
+  const { signOut, session } = useAuth();
   return (
-    <div className="min-h-screen bg-amber-50 text-on-surface">
-      {/* Sidebar Navigation (Dashboard only) */}
-      {currentPage === 'dashboard' && (
-        <Sidebar currentPage={currentPage} onNavigate={handleNavigate} />
-      )}
-
-      {/* Top Navigation (Dashboard only) */}
-      {currentPage === 'dashboard' && <TopNav onLogout={handleLogout} />}
-
-      {/* Page Content */}
-      <main
-        className={
-          currentPage === 'dashboard'
-            ? 'ml-64 p-8 bg-amber-50 min-h-[calc(100vh-4rem)]'
-            : ''
-        }
-      >
-        {currentPage === 'login' && <LoginPage onNavigate={handleNavigate} />}
-        {currentPage === 'dashboard' && (
-          <DashboardPage isPro={isPro} onNavigate={handleNavigate} />
-        )}
-        {currentPage === 'pricing' && (
-          <PricingPage onNavigate={handleNavigate} onSetPro={setIsPro} />
-        )}
-      </main>
+    <div className="min-h-screen">
+      <nav className="flex items-center justify-between px-8 py-4 bg-white border-b">
+        <Link to="/" className="font-bold text-xl">Socratiq</Link>
+        <div className="flex gap-3 items-center">
+          {session && (
+            <button className="text-sm border px-3 py-2 rounded-lg" onClick={() => signOut()}>
+              Logout
+            </button>
+          )}
+        </div>
+      </nav>
+      {children}
     </div>
   );
 }
 
-export default App;
+function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+
+      <Route element={<ProtectedRoute role="student" />}>
+        <Route path="/student" element={<StudentDashboardPage />} />
+        <Route path="/topics" element={<TopicsPage />} />
+        <Route path="/chat/:topicId" element={<ChatPage />} />
+        <Route path="/assessment/:topicId" element={<AssessmentPage />} />
+        <Route path="/results" element={<ResultsPage />} />
+      </Route>
+
+      <Route element={<ProtectedRoute role="instructor" />}>
+        <Route path="/instructor" element={<InstructorDashboardPage />} />
+      </Route>
+    </Routes>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <AppShell>
+          <AppRoutes />
+        </AppShell>
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}
