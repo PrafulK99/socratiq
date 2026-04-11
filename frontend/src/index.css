@@ -225,3 +225,40 @@
   border: 2px solid transparent;
   background-clip: padding-box;
 }
+
+/* Chat UI Styles */
+.chat-bubble-ai {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 2rem 2rem 2rem 0.25rem;
+  box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.3);
+}
+
+.chat-bubble-user {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(212, 212, 212, 0.9));
+  color: #000000;
+  border-radius: 2rem 2rem 0.25rem 2rem;
+  box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.5);
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.pill-active {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.progress-glow {
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+}

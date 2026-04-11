@@ -1,6 +1,7 @@
 import { SidebarItem } from './SidebarItem';
 import { SectionLabel } from './SectionLabel';
 import { RecentSessions, type RecentSession } from './RecentSessions';
+import { getAllTopics } from '../lib/topicCatalog';
 
 type SidebarProps = {
   items?: RecentSession[];
@@ -9,15 +10,6 @@ type SidebarProps = {
   onSelect?: (id: string) => void;
   onSelectTopic?: (id: string) => void;
 };
-
-const defaultTopics = [
-  { id: 'topic-1', label: 'Binary Search' },
-  { id: 'topic-2', label: 'Two Pointers' },
-  { id: 'topic-3', label: 'Sliding Window' },
-  { id: 'topic-4', label: 'Merge Sort' },
-  { id: 'topic-5', label: 'Percentages' },
-  { id: 'topic-6', label: 'Time & Work' },
-];
 
 const defaultSessions: RecentSession[] = [
   { id: 'session-1', title: 'New Binary Search Chat', topic: 'BINARY SEARCH', createdAt: new Date() },
@@ -30,19 +22,37 @@ export function Sidebar({
   onSelect,
   onSelectTopic
 }: SidebarProps) {
+  const topics = getAllTopics();
+  const dsaTopics = topics.filter((t) => t.category === 'dsa');
+  const aptitudeTopics = topics.filter((t) => t.category === 'aptitude');
+
   return (
     <aside className="bg-neutral-900 text-neutral-200 border-r border-neutral-800 h-screen w-64 flex flex-col overflow-hidden">
       <div className="flex-1 overflow-y-auto sidebar-scroll py-6">
         <div className="flex flex-col gap-6">
           <div className="space-y-2">
-            <SectionLabel label="New Context" />
+            <SectionLabel label="DSA Topics" />
             <div className="flex flex-col gap-2 px-3">
-              {defaultTopics.map((topic) => (
+              {dsaTopics.map((topic) => (
                 <SidebarItem
-                  key={topic.id}
+                  key={topic.key}
                   label={topic.label}
-                  active={topic.id === activeTopicId}
-                  onClick={() => onSelectTopic?.(topic.id)}
+                  active={topic.key === activeTopicId}
+                  onClick={() => onSelectTopic?.(topic.key)}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <SectionLabel label="Aptitude Topics" />
+            <div className="flex flex-col gap-2 px-3">
+              {aptitudeTopics.map((topic) => (
+                <SidebarItem
+                  key={topic.key}
+                  label={topic.label}
+                  active={topic.key === activeTopicId}
+                  onClick={() => onSelectTopic?.(topic.key)}
                 />
               ))}
             </div>
