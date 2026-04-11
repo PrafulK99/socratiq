@@ -1,8 +1,9 @@
 import express from "express";
 import { analyzeHandler } from "../controllers/analyze.controller";
+import { requireAuth } from "../middleware/auth.middleware";
 
 const router = express.Router();
 
-router.post("/", analyzeHandler);
+router.post("/", requireAuth, analyzeHandler);
 
 export default router;
