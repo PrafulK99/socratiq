@@ -49,7 +49,7 @@ export async function assessmentTestDetailHandler(
     if (!testId) {
       return res.status(400).json({ error: "testId is required" });
     }
-    const test = getAssessmentTestDetail(testId);
+    const test = getAssessmentTestDetail(testId, req.user?.id);
     if (!test) {
       return res.status(404).json({ error: "Test not found" });
     }
@@ -117,7 +117,7 @@ export async function submitFullHandler(
       return res.status(400).json({ error: "testId and answers are required" });
     }
 
-    const graded = gradeMcq(testId, answers);
+    const graded = gradeMcq(testId, answers, req.user.id);
     return res.json(graded);
   } catch (error) {
     return next(error);
@@ -153,7 +153,7 @@ export async function assessmentQuestionsLegacyHandler(
     if (!testId) {
       return res.status(404).json({ error: "Assessment not found" });
     }
-    const test = getAssessmentTestDetail(testId);
+    const test = getAssessmentTestDetail(testId, req.user?.id);
     if (!test) {
       return res.status(404).json({ error: "Assessment not found" });
     }
@@ -179,7 +179,7 @@ export async function assessmentSubmitLegacyHandler(
     if (!testId || !answers) {
       return res.status(400).json({ error: "topic and answers are required" });
     }
-    const graded = gradeMcq(testId, answers);
+    const graded = gradeMcq(testId, answers, req.user?.id);
     return res.json(graded);
   } catch (error) {
     return next(error);
