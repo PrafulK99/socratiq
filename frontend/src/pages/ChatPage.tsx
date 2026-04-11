@@ -1,10 +1,18 @@
 import { useEffect, useMemo, useState, useRef, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { getSessions, createSession, saveSession } from '../lib/chatSession';
 import type { ChatSession, ChatMessage } from '../lib/chatSession';
 import { Sidebar } from '../components/Sidebar';
 import { useAuth } from '../context/AuthContext';
 import type { RecentSession } from '../components/RecentSessions';
+import { TopicKickoff } from '../components/TopicKickoff';
+import {
+  getSidebarTopicIdFromLabel,
+  getTopicLabelFromSidebarId,
+  getTopicMetaByLabel,
+  getTopicMetaByRouteId,
+} from '../lib/topicCatalog';
+import { apiFetch } from '../lib/api';
 
 // ─── Text-to-Speech helpers (browser-native, zero dependencies) ─────────────
 
@@ -24,6 +32,7 @@ function cleanForSpeech(text: string): string {
 
 export function ChatPage() {
   const navigate = useNavigate();
+  const { topicId: routeTopicId } = useParams();
   const { signOut } = useAuth();
   
   const [sessions, setSessions] = useState<ChatSession[]>([]);
@@ -34,6 +43,7 @@ export function ChatPage() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [isThinking, setIsThinking] = useState(false);
+  const [showKickoff, setShowKickoff] = useState(true);
 
   // ─── TTS State ──────────────────────────────────────────────────────────
   const [voiceEnabled, setVoiceEnabled] = useState(false);
@@ -71,39 +81,45 @@ export function ChatPage() {
 
   // Stop speech when switching sessions
   useEffect(() => { stopSpeech(); }, [activeSessionId, stopSpeech]);
+  useEffect(() => { setShowKickoff(true); }, [activeSessionId]);
 
   useEffect(() => {
     const loaded = getSessions();
-    if (loaded.length === 0) {
-      const starter = createSession('Binary Search');
-      setSessions([starter]);
-      setActiveSessionId(starter.id);
-      setActiveTopicId('topic-1');
-      setRecentSessions([
-        {
-          id: starter.id,
-          title: starter.title,
-          topic: starter.topic.toUpperCase(),
-          createdAt: new Date(),
-        }
-      ]);
-      return;
+    const routeMeta = getTopicMetaByRouteId(routeTopicId);
+    const normalizedRouteLabel = routeMeta?.label?.toLowerCase() ?? null;
+
+    let nextSessions = loaded;
+    let nextActive: ChatSession | null = null;
+
+    if (normalizedRouteLabel) {
+      nextActive = loaded.find((s) => s.topic.toLowerCase() === normalizedRouteLabel) ?? null;
+      if (!nextActive) {
+        nextActive = createSession(routeMeta!.label);
+        nextSessions = [nextActive, ...loaded];
+      }
+    } else if (loaded.length === 0) {
+      nextActive = createSession('Binary Search');
+      nextSessions = [nextActive];
+    } else {
+      nextActive = loaded[0];
     }
-    setSessions(loaded);
-    setActiveSessionId(loaded[0].id);
-    setActiveTopicId(getTopicId(loaded[0].topic));
+
+    setSessions(nextSessions);
+    setActiveSessionId(nextActive?.id ?? null);
+    setActiveTopicId(getSidebarTopicIdFromLabel(nextActive?.topic ?? 'Binary Search'));
     setRecentSessions(
-      loaded.map((session, index) => ({
+      nextSessions.map((session, index) => ({
         id: session.id,
         title: session.title,
         topic: session.topic.toUpperCase(),
         createdAt: new Date(Date.now() - index * 60000),
       }))
     );
-  }, []);
+  }, [routeTopicId]);
 
   const activeSession = sessions.find((s) => s.id === activeSessionId);
   const sidebarItems = useMemo(() => recentSessions, [recentSessions]);
+  const activeTopicMeta = useMemo(() => getTopicMetaByLabel(activeSession?.topic ?? null), [activeSession?.topic]);
 
   const lastAssistantMessage = useMemo(() => {
     if (!activeSession?.messages?.length) {
@@ -117,7 +133,7 @@ export function ChatPage() {
     const newSession = createSession(topic);
     setSessions((prev) => [newSession, ...prev]);
     setActiveSessionId(newSession.id);
-    setActiveTopicId(getTopicId(topic));
+    setActiveTopicId(getSidebarTopicIdFromLabel(topic));
     addRecentSession(newSession);
   };
 
@@ -125,12 +141,12 @@ export function ChatPage() {
     setActiveSessionId(id);
     const selected = sessions.find((session) => session.id === id);
     if (selected) {
-      setActiveTopicId(getTopicId(selected.topic));
+      setActiveTopicId(getSidebarTopicIdFromLabel(selected.topic));
     }
   };
 
   const handleSelectTopic = (topicId: string) => {
-    const topicLabel = topicIdToLabel(topicId);
+    const topicLabel = getTopicLabelFromSidebarId(topicId);
     if (!topicLabel) return;
     handleNewChat(topicLabel);
   };
@@ -146,36 +162,6 @@ export function ChatPage() {
       const filtered = prev.filter((item) => item.id !== session.id);
       return [next, ...filtered].slice(0, 8);
     });
-  }
-
-  function getTopicId(topic: string) {
-    const normalized = topic.toLowerCase();
-    if (normalized.includes('binary')) return 'topic-1';
-    if (normalized.includes('two pointer') || normalized.includes('2 pointer')) return 'topic-2';
-    if (normalized.includes('sliding')) return 'topic-3';
-    if (normalized.includes('merge')) return 'topic-4';
-    if (normalized.includes('percentage')) return 'topic-5';
-    if (normalized.includes('time') || normalized.includes('work')) return 'topic-6';
-    return 'topic-1';
-  }
-
-  function topicIdToLabel(id: string) {
-    switch (id) {
-      case 'topic-1':
-        return 'Binary Search';
-      case 'topic-2':
-        return 'Two Pointers';
-      case 'topic-3':
-        return 'Sliding Window';
-      case 'topic-4':
-        return 'Merge Sort';
-      case 'topic-5':
-        return 'Percentages';
-      case 'topic-6':
-        return 'Time & Work';
-      default:
-        return null;
-    }
   }
 
   const sendMessage = async () => {
@@ -209,22 +195,16 @@ export function ChatPage() {
     setIsThinking(true);
 
     try {
-      const response = await fetch("http://localhost:5000/session/respond", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
+      const data = await apiFetch<{ message: string }>('/session/respond', {
+        method: 'POST',
         body: JSON.stringify({
           sessionId: activeSession.id,
           question: activeSession.topic,
           userAnswer: inputValue,
-          demoMode: true
-        })
+        }),
       });
 
-      const data = await response.json();
-
-      const assistantMsg = data.message as string;
+      const assistantMsg = data.message;
       const finalSession: ChatSession = { 
         ...updatedSession, 
         messages: [...updatedMsgs, { role: 'assistant', content: assistantMsg } as ChatMessage] 
@@ -244,7 +224,14 @@ export function ChatPage() {
       // Fallback response
       const fallbackSession: ChatSession = { 
         ...updatedSession, 
-        messages: [...updatedMsgs, { role: 'assistant', content: "You're on the right track. What could you refine?" } as ChatMessage] 
+        messages: [
+          ...updatedMsgs,
+          {
+            role: 'assistant',
+            content:
+              "I couldn't reach the backend just now, so I can't generate a proper reply. Make sure the API is running (default `http://localhost:5000`) and try again.",
+          } as ChatMessage,
+        ],
       };
       setSessions((prev) => prev.map((s) => s.id === fallbackSession.id ? fallbackSession : s));
       saveSession(fallbackSession);
@@ -297,7 +284,7 @@ export function ChatPage() {
 
         {/* Messages Area */}
         <div className="flex-1 overflow-y-auto px-8 py-8 space-y-8">
-          {activeSession && activeSession.messages.length === 0 ? (
+          {!activeSession ? (
             <div className="flex items-center justify-center h-full">
               <div className="text-center max-w-2xl">
                 <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-neutral-800 flex items-center justify-center border border-neutral-700">
@@ -309,6 +296,9 @@ export function ChatPage() {
             </div>
           ) : (
             <>
+              {showKickoff && activeTopicMeta && (
+                <TopicKickoff meta={activeTopicMeta} onDismiss={() => setShowKickoff(false)} />
+              )}
               {activeSession?.messages.map((msg, idx) => (
                 <div key={idx} className={`flex gap-4 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                   {msg.role === 'assistant' && (
