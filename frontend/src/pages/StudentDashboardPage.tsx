@@ -21,10 +21,10 @@ export function StudentDashboardPage() {
         </div>
 
         {/* CTA Button */}
-        <button className="gradient-primary text-black font-extrabold text-[13px] py-4 rounded-xl flex items-center justify-center gap-2 mb-10 hover:brightness-110 active:scale-[0.98] transition-all" style={{ background: 'linear-gradient(135deg, #ffffff 0%, #d4d4d4 100%)' }}>
+        <Link to="/chat" className="gradient-primary text-black font-extrabold text-[13px] py-4 rounded-xl flex items-center justify-center gap-2 mb-10 hover:brightness-110 active:scale-[0.98] transition-all w-full" style={{ background: 'linear-gradient(135deg, #ffffff 0%, #d4d4d4 100%)' }}>
           <span className="material-symbols-outlined text-[20px] font-bold">add</span>
           NEW CHAT
-        </button>
+        </Link>
 
         {/* Navigation */}
         <nav className="flex-1 space-y-1.5 overflow-y-auto pr-2">
