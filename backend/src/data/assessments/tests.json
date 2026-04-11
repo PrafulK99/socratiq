@@ -28,6 +28,42 @@
     "pool": [{"topic": "Merge Sort", "count": 10}]
   },
   {
+    "id": "test-tp",
+    "title": "Two Pointers Topic Test",
+    "domain": "DSA",
+    "type": "topic",
+    "topic": "Two Pointers",
+    "mcqFile": "twoPointers.mcq.json",
+    "totalMarks": 10,
+    "mcqMarks": 10,
+    "durationMinutes": 15,
+    "pool": [{"topic": "Two Pointers", "count": 10}]
+  },
+  {
+    "id": "test-sw",
+    "title": "Sliding Window Topic Test",
+    "domain": "DSA",
+    "type": "topic",
+    "topic": "Sliding Window",
+    "mcqFile": "slidingWindow.mcq.json",
+    "totalMarks": 10,
+    "mcqMarks": 10,
+    "durationMinutes": 15,
+    "pool": [{"topic": "Sliding Window", "count": 10}]
+  },
+  {
+    "id": "test-dp",
+    "title": "Dynamic Programming Topic Test",
+    "domain": "DSA",
+    "type": "topic",
+    "topic": "Dynamic Programming",
+    "mcqFile": "dynamicProgramming.mcq.json",
+    "totalMarks": 10,
+    "mcqMarks": 10,
+    "durationMinutes": 20,
+    "pool": [{"topic": "Dynamic Programming", "count": 10}]
+  },
+  {
     "id": "test-pc",
     "title": "Percentages Topic Test",
     "domain": "Aptitude",
@@ -50,6 +86,18 @@
     "mcqMarks": 10,
     "durationMinutes": 15,
     "pool": [{"topic": "Time and Work", "count": 10}]
+  },
+  {
+    "id": "test-pl",
+    "title": "Profit & Loss Topic Test",
+    "domain": "Aptitude",
+    "type": "topic",
+    "topic": "Profit & Loss",
+    "mcqFile": "profitLoss.mcq.json",
+    "totalMarks": 10,
+    "mcqMarks": 10,
+    "durationMinutes": 15,
+    "pool": [{"topic": "Profit & Loss", "count": 10}]
   },
   {
     "id": "test-dsa-cum",

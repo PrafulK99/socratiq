@@ -67,12 +67,6 @@ export function TopicCard({
 
         <div className="flex flex-wrap items-center gap-4 relative z-10">
           <Link
-            to={`/chat/${id}`}
-            className="px-8 py-4 bg-white text-black font-bold text-xs uppercase tracking-widest rounded-2xl hover:scale-[1.02] transition-all active:scale-95 shadow-xl shadow-white/5 inline-block"
-          >
-            Start Tutor
-          </Link>
-          <Link
             to={`/assessment/${id}`}
             className="px-8 py-4 border border-white/10 text-white font-bold text-xs uppercase tracking-widest rounded-2xl hover:bg-white/5 transition-all active:scale-95 backdrop-blur-sm inline-block"
           >
