@@ -73,7 +73,7 @@ export async function generateAIResponse(input: {
   weaknesses: string[];
 }> {
   // 1. Get current hint level based on current failed attempts
-  const hintLevel = getHintLevel(input.attempts);
+  let hintLevel = getHintLevel(input.attempts);
   
   // 2. Evaluate how to update the stage and identify the required action
   const evaluation = evaluateAnswer({
@@ -88,8 +88,22 @@ export async function generateAIResponse(input: {
   let message = "";
 
   if (input.isCorrect) {
-    // If it's correct, we encourage and progress
-    message = "Great work! Your answer is correct. Let's move on to the next scenario.";
+    // Reset hintLevel naturally since they got it correct
+    hintLevel = 0;
+
+    // DO NOT return static message. Generate a new Socratic prompt for next-level thinking
+    const correctPrompt = `You are a DSA tutor coaching Binary Search.
+The student just provided a CORRECT answer.
+Acknowledge it briefly with a coaching tone (e.g., "Nice — that's a solid approach.").
+Immediately ask a NEXT-level thinking question to keep the Socratic flow going. For example, ask how their logic behaves with duplicates, or if the array is rotated, or about time complexity.
+Do NOT reveal answers to the new question. Keep it to 2-3 lines max.
+
+Context:
+- Problem: ${input.question}
+- Student's Answer: ${input.userAnswer}`;
+    
+    console.log("FINAL PROMPT (CORRECT SCENARIO):", correctPrompt);
+    message = await callGemini(correctPrompt);
   } else {
     // 4. Generate the prompt with strict bounds for Socratic communication
     const prompt = generateSocraticPrompt({
