@@ -1,0 +1,58 @@
+[
+  {
+    "id": "tw-mcq-1",
+    "question": "If A finishes a job in 10 days, one day work is:",
+    "options": ["1/5", "1/10", "1/12", "10"],
+    "correctIndex": 1,
+    "explanation": "One day work = 1/10."
+  },
+  {
+    "id": "tw-mcq-2",
+    "question": "If A takes 6 days and B takes 12 days, together they take:",
+    "options": ["4 days", "5 days", "6 days", "8 days"],
+    "correctIndex": 0,
+    "explanation": "Rate = 1/6 + 1/12 = 1/4 => 4 days."
+  },
+  {
+    "id": "tw-mcq-3",
+    "question": "Work = Rate x Time is used in:",
+    "options": ["Percentages", "Time and Work", "Ratios", "Probability"],
+    "correctIndex": 1,
+    "explanation": "It is the base relation in time and work."
+  },
+  {
+    "id": "tw-mcq-4",
+    "question": "LCM method is used to:",
+    "options": ["Avoid fractions", "Increase time", "Reduce work", "Eliminate rates"],
+    "correctIndex": 0,
+    "explanation": "Choosing LCM makes rates integers."
+  },
+  {
+    "id": "tw-mcq-5",
+    "question": "If A is twice as efficient as B, then A's time is:",
+    "options": ["Twice", "Half", "Same", "Four times"],
+    "correctIndex": 1,
+    "explanation": "Higher efficiency means less time."
+  },
+  {
+    "id": "tw-mcq-6",
+    "question": "If one day work is 1/8, total days are:",
+    "options": ["4", "6", "8", "10"],
+    "correctIndex": 2,
+    "explanation": "1/8 per day means 8 days total."
+  },
+  {
+    "id": "tw-mcq-7",
+    "question": "Common mistake in time-work problems is:",
+    "options": ["Adding rates", "Adding days directly", "Using fractions", "Using LCM"],
+    "correctIndex": 1,
+    "explanation": "You should add rates, not days."
+  },
+  {
+    "id": "tw-mcq-8",
+    "question": "Men-days concept implies work is proportional to:",
+    "options": ["Men only", "Days only", "Men x Days", "Speed only"],
+    "correctIndex": 2,
+    "explanation": "Work = men x days (assuming same efficiency)."
+  }
+]
