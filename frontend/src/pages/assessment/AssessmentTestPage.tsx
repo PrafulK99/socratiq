@@ -8,19 +8,17 @@ import { fetchAssessmentTestDetail, submitCode, submitMcq, type AssessmentTestDe
 const MCQ_TIME_SECONDS = 15 * 60;
 const CODE_TIME_SECONDS = 30 * 60;
 
-function shuffleArray<T>(items: T[]) {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
 function formatTime(seconds: number) {
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
   return `${m}:${s.toString().padStart(2, '0')}`;
+}
+
+function createSessionId() {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
+    return crypto.randomUUID();
+  }
+  return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
 export function AssessmentTestPage() {
@@ -37,22 +35,32 @@ export function AssessmentTestPage() {
   const [codeTimeLeft, setCodeTimeLeft] = useState(CODE_TIME_SECONDS);
   const [mcqLocked, setMcqLocked] = useState(false);
   const [codeLocked, setCodeLocked] = useState(false);
+  const [sessionId, setSessionId] = useState<string>(() => createSessionId());
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!testId) return;
-    fetchAssessmentTestDetail(testId).then((data) => {
-      setTest(data);
-      const shuffled = shuffleArray(data.mcq);
-      setMcqQuestions(shuffled);
-      setAnswers({});
-      setCurrentIndex(0);
-      setMcqResult(null);
-      setCodeResult(null);
-      setMcqTimeLeft(MCQ_TIME_SECONDS);
-      setCodeTimeLeft(CODE_TIME_SECONDS);
-      setMcqLocked(false);
-      setCodeLocked(false);
-    });
+
+    const newSessionId = createSessionId();
+    setSessionId(newSessionId);
+    setError(null);
+
+    fetchAssessmentTestDetail(testId, newSessionId)
+      .then((data) => {
+        setTest(data);
+        setMcqQuestions(data.mcq);
+        setAnswers({});
+        setCurrentIndex(0);
+        setMcqResult(null);
+        setCodeResult(null);
+        setMcqTimeLeft(MCQ_TIME_SECONDS);
+        setCodeTimeLeft(CODE_TIME_SECONDS);
+        setMcqLocked(false);
+        setCodeLocked(false);
+      })
+      .catch((err) => {
+        setError(err?.message || 'Failed to load assessment');
+      });
   }, [testId, location.search]);
 
   useEffect(() => {
@@ -116,6 +124,10 @@ export function AssessmentTestPage() {
 
   const completedCount = useMemo(() => Object.keys(answers).length, [answers]);
 
+  if (error) {
+    return <div className="p-8 text-sm text-red-600">{error}</div>;
+  }
+
   if (!test) return <div className="p-8">Loading test...</div>;
 
   return (
@@ -131,6 +143,9 @@ export function AssessmentTestPage() {
             <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-800">MCQ Timer: {formatTime(mcqTimeLeft)}</span>
             {test.coding && (
               <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">Coding Timer: {formatTime(codeTimeLeft)}</span>
+            )}
+            {test.attempt && (
+              <span className="px-3 py-1 rounded-full bg-slate-100 text-slate-700">Attempts: {test.attempt.attempts}/{test.attempt.max}</span>
             )}
           </div>
         </header>

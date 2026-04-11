@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { apiFetch } from '../lib/api';
 
@@ -16,78 +16,17 @@ interface Topic {
   title: string;
 }
 
-const MOCK_QUESTIONS: Question[] = [
-  {
-    id: 'q1',
-    number: 1,
-    prompt: 'What is the time complexity of binary search?',
-    options: ['O(n)', 'O(log n)', 'O(n²)', 'O(1)'],
-    type: 'mcq',
-  },
-  {
-    id: 'q2',
-    number: 2,
-    prompt: 'Which data structure is LIFO?',
-    options: ['Queue', 'Stack', 'LinkedList', 'Array'],
-    type: 'mcq',
-  },
-  {
-    id: 'q3',
-    number: 3,
-    prompt: 'In a sorted array of 1,000 elements, what is the maximum number of comparisons a binary search algorithm will perform?',
-    options: ['512 Comparisons', '10 Comparisons', '1,000 Comparisons', 'Log(1,000) × 2 Comparisons'],
-    type: 'mcq',
-  },
-  {
-    id: 'q4',
-    number: 4,
-    prompt: 'What is the space complexity of merge sort?',
-    options: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
-    type: 'mcq',
-  },
-  {
-    id: 'q5',
-    number: 5,
-    prompt: 'How many edges does a complete binary tree with 7 nodes have?',
-    options: ['6', '7', '14', '21'],
-    type: 'mcq',
-  },
-  {
-    id: 'q6',
-    number: 6,
-    prompt: 'What is the height of a balanced BST with 15 nodes?',
-    options: ['3', '4', '5', '7'],
-    type: 'mcq',
-  },
-  {
-    id: 'q7',
-    number: 7,
-    prompt: 'Which sorting algorithm has the best worst-case time complexity?',
-    options: ['Quicksort', 'Mergesort', 'Heapsort', 'Bubblesort'],
-    type: 'mcq',
-  },
-  {
-    id: 'q8',
-    number: 8,
-    prompt: 'What is the minimum depth of a tree with n nodes?',
-    options: ['log(n)', 'n', 'n/2', '1'],
-    type: 'mcq',
-  },
-  {
-    id: 'q9',
-    number: 9,
-    prompt: 'In a graph, what is a cycle?',
-    options: ['A path that starts and ends at the same vertex', 'A closed loop', 'A node with no edges', 'All of the above'],
-    type: 'mcq',
-  },
-  {
-    id: 'q10',
-    number: 10,
-    prompt: 'What is the time complexity of finding the minimum element in a min-heap?',
-    options: ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)'],
-    type: 'mcq',
-  },
-];
+interface AssessmentQuestionsResponse {
+  questions: Array<{ id: string; prompt: string; options: string[] }>;
+  attempt?: { attempts: number; remaining: number; allowed: boolean };
+}
+
+function createSessionId() {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
+    return crypto.randomUUID();
+  }
+  return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
 
 export function AssessmentPage() {
   const { topicId } = useParams();
@@ -96,27 +35,55 @@ export function AssessmentPage() {
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [topic, setTopic] = useState<Topic | null>(null);
-  const [timeRemaining, setTimeRemaining] = useState(15 * 60); // 15 minutes in seconds
+  const [timeRemaining, setTimeRemaining] = useState(15 * 60);
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [attemptInfo, setAttemptInfo] = useState<{ attempts: number; remaining: number; allowed: boolean } | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const load = async () => {
       if (!topicId) return;
+      setLoading(true);
+      setError(null);
+
       try {
         const topicsData = await apiFetch<{ topics: Topic[] }>('/topics');
         const foundTopic = topicsData.topics.find((t) => t.id === topicId);
         if (foundTopic) {
           setTopic(foundTopic);
+        } else {
+          setTopic({ id: topicId, mode: 'dsa', title: 'Assessment' });
         }
       } catch {
-        // Use mock topic if API fails
-        setTopic({ id: topicId, mode: 'dsa', title: 'Module 04: Sequence Assessment' });
+        setTopic({ id: topicId, mode: 'dsa', title: 'Assessment' });
       }
-      setLoading(false);
+
+      try {
+        const sessionId = createSessionId();
+        const data = await apiFetch<AssessmentQuestionsResponse>(
+          `/assessment/questions?topic=${encodeURIComponent(topicId)}&sessionId=${encodeURIComponent(sessionId)}`
+        );
+        const mapped = data.questions.map((q, idx) => ({
+          id: q.id,
+          number: idx + 1,
+          prompt: q.prompt,
+          options: q.options,
+          type: 'mcq',
+        }));
+        setQuestions(mapped);
+        setAttemptInfo(data.attempt || null);
+        setAnswers({});
+        setCurrentQuestionIdx(0);
+        setTimeRemaining(15 * 60);
+      } catch (err: any) {
+        setError(err?.message || 'Failed to load assessment questions');
+      } finally {
+        setLoading(false);
+      }
     };
     load();
   }, [topicId]);
 
-  // Timer logic
   useEffect(() => {
     const timer = setInterval(() => {
       setTimeRemaining((prev) => (prev > 0 ? prev - 1 : 0));
@@ -124,9 +91,11 @@ export function AssessmentPage() {
     return () => clearInterval(timer);
   }, []);
 
-  const currentQuestion = MOCK_QUESTIONS[currentQuestionIdx];
+  const currentQuestion = questions[currentQuestionIdx];
   const answeredCount = Object.keys(answers).length;
-  const progressPercentage = Math.round(((currentQuestionIdx + 1) / MOCK_QUESTIONS.length) * 100);
+  const progressPercentage = questions.length
+    ? Math.round(((currentQuestionIdx + 1) / questions.length) * 100)
+    : 0;
 
   const formatTime = (seconds: number) => {
     const hrs = Math.floor(seconds / 3600);
@@ -136,6 +105,7 @@ export function AssessmentPage() {
   };
 
   const handleSelectOption = (optionIdx: number) => {
+    if (!currentQuestion) return;
     setAnswers((prev) => ({ ...prev, [currentQuestion.id]: optionIdx }));
   };
 
@@ -144,7 +114,7 @@ export function AssessmentPage() {
   };
 
   const handleNext = () => {
-    if (currentQuestionIdx < MOCK_QUESTIONS.length - 1) setCurrentQuestionIdx(currentQuestionIdx + 1);
+    if (currentQuestionIdx < questions.length - 1) setCurrentQuestionIdx(currentQuestionIdx + 1);
   };
 
   const handleSubmit = async () => {
@@ -157,7 +127,6 @@ export function AssessmentPage() {
     } catch {
       console.log('MCQ submission recorded');
     }
-    // Navigate to coding test instead of results
     navigate(`/coding-test/${topicId}`, {
       state: { topicId, mcqAnswers: answers },
     });
@@ -167,6 +136,22 @@ export function AssessmentPage() {
     return (
       <div className="min-h-screen bg-surface flex items-center justify-center">
         <div className="text-white">Loading assessment...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-surface flex items-center justify-center">
+        <div className="text-white text-sm">{error}</div>
+      </div>
+    );
+  }
+
+  if (!currentQuestion) {
+    return (
+      <div className="min-h-screen bg-surface flex items-center justify-center">
+        <div className="text-white text-sm">No questions available for this topic.</div>
       </div>
     );
   }
@@ -207,6 +192,12 @@ export function AssessmentPage() {
               <span className="text-white font-bold text-xs">{progressPercentage}%</span>
             </div>
           </div>
+          {attemptInfo && (
+            <div className="flex flex-col items-end gap-0.5">
+              <span className="text-[9px] font-bold uppercase tracking-widest text-on-surface-variant">Attempts</span>
+              <span className="text-white font-semibold text-sm">{attemptInfo.attempts}/3</span>
+            </div>
+          )}
         </div>
       </header>
 
@@ -307,12 +298,12 @@ export function AssessmentPage() {
                 <h3 className="text-[9px] font-bold uppercase tracking-[0.2em] text-on-surface-variant">Question Map</h3>
                 <div className="px-2 py-1 rounded-md bg-white/5 border border-white/5">
                   <span className="text-white font-bold text-xs">
-                    {answeredCount} <span className="text-white/30">/ {MOCK_QUESTIONS.length}</span>
+                    {answeredCount} <span className="text-white/30">/ {questions.length}</span>
                   </span>
                 </div>
               </div>
               <div className="grid grid-cols-5 gap-2">
-                {MOCK_QUESTIONS.map((q, idx) => {
+                {questions.map((q, idx) => {
                   const isAnswered = answers[q.id] !== undefined;
                   const isCurrent = idx === currentQuestionIdx;
                   return (
@@ -380,7 +371,7 @@ export function AssessmentPage() {
           </button>
           <button
             onClick={handleNext}
-            disabled={currentQuestionIdx === MOCK_QUESTIONS.length - 1}
+            disabled={currentQuestionIdx === questions.length - 1}
             className="px-4 py-2 rounded-lg border border-white/5 bg-white/5 hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed text-white/50 hover:text-white transition-all flex items-center gap-2 group text-xs"
           >
             <span className="font-bold uppercase tracking-widest hidden sm:inline">Next</span>
