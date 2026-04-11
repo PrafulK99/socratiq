@@ -12,8 +12,14 @@ const VantaBackground = () => {
       if (!vantaRef.current || vantaEffect.current) return;
       try {
         const mod = await import("vanta/dist/vanta.net.min.js");
-        const NET = (mod as any).default || mod;
+        const NET = (mod as any).default;
         if (!isMounted || vantaEffect.current) return;
+        
+        if (typeof NET !== 'function') {
+          console.error("NET export is not a function");
+          return;
+        }
+
         vantaEffect.current = NET({
           el: vantaRef.current,
           THREE,

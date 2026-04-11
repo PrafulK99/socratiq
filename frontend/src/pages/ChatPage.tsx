@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState, useRef, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { getSessions, createSession, saveSession } from '../lib/chatSession';
 import type { ChatSession, ChatMessage } from '../lib/chatSession';
 import { Sidebar } from '../components/Sidebar';
+import { useAuth } from '../context/AuthContext';
 import type { RecentSession } from '../components/RecentSessions';
 
 // ─── Text-to-Speech helpers (browser-native, zero dependencies) ─────────────
@@ -21,6 +23,9 @@ function cleanForSpeech(text: string): string {
 }
 
 export function ChatPage() {
+  const navigate = useNavigate();
+  const { signOut } = useAuth();
+  
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [activeTopicId, setActiveTopicId] = useState('topic-3');
@@ -34,6 +39,11 @@ export function ChatPage() {
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
   const speakingIdxRef = useRef<number | null>(null);
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate('/login', { replace: true });
+  };
 
   /** Speak a message and track which bubble is active */
   const speakText = useCallback((text: string, msgIdx?: number) => {
@@ -246,7 +256,8 @@ export function ChatPage() {
   };
 
   return (
-    <div className="bg-gradient-to-b from-surface via-surface-container-low to-surface text-on-background min-h-screen flex">
+    <div className="bg-neutral-900 text-white min-h-screen flex overflow-hidden">
+      {/* Left Sidebar - Original */}
       <Sidebar
         items={sidebarItems}
         activeId={activeSessionId}
@@ -255,169 +266,203 @@ export function ChatPage() {
         onSelectTopic={handleSelectTopic}
       />
 
-      <main className="flex-1 min-w-0 flex flex-col bg-gradient-to-b from-surface via-surface-container-low to-surface relative overflow-hidden">
-        <header className="sticky top-0 z-30 bg-gradient-to-b from-surface/90 to-surface/70 backdrop-blur-xl flex flex-wrap justify-between items-center gap-4 px-6 sm:px-10 h-20 border-b border-primary/10 shadow-lg">
+      {/* Center Chat Area */}
+      <main className="flex-1 min-w-0 flex flex-col overflow-hidden">
+        {/* Header */}
+        <header className="sticky top-0 z-30 bg-neutral-800/80 backdrop-blur-xl border-b border-neutral-800 h-16 flex items-center justify-between px-8">
           <div className="flex items-center gap-4">
-            <h2 className="text-lg sm:text-2xl font-black text-white tracking-tight">{activeSession?.topic ?? 'Binary Search'}</h2>
-            <span className="px-3 py-1.5 rounded-full bg-gradient-to-r from-primary/20 to-primary/10 text-primary text-[10px] font-bold uppercase tracking-widest border border-primary/30 hover:border-primary/50 transition-all">
-              <span className="material-symbols-outlined inline text-sm align-text-bottom mr-1" style={{ fontVariationSettings: "'FILL' 1" }}>
-                auto_awesome
-              </span>
-              Active
-            </span>
+            <div className="font-black text-sm uppercase tracking-widest text-neutral-500">
+              Active Session: <span className="text-white ml-2">{activeSession?.topic?.toUpperCase() || 'SESSION'}</span>
+            </div>
           </div>
-          <div className="flex items-center gap-3 sm:gap-4">
-            {/* Voice toggle */}
-            <button
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-neutral-500 uppercase tracking-widest">Contextual Depth</span>
+              <div className="w-40 h-1.5 bg-neutral-800 rounded-full overflow-hidden">
+                <div className="w-3/4 h-full bg-neutral-400 rounded-full"></div>
+              </div>
+              <span className="text-xs font-bold text-neutral-400">84%</span>
+            </div>
+            <button 
               onClick={() => { setVoiceEnabled((v) => !v); if (voiceEnabled) stopSpeech(); }}
-              className={`flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all duration-300 border ${
-                voiceEnabled
-                  ? 'bg-gradient-to-r from-emerald-500/20 to-emerald-500/10 text-emerald-300 border-emerald-500/40 shadow-lg shadow-emerald-500/10 hover:border-emerald-500/60'
-                  : 'bg-white/5 text-white/60 border-white/10 hover:bg-white/10 hover:text-white/80 hover:border-white/20'
-              }`}
-              type="button"
-              title={voiceEnabled ? 'Voice auto-play ON — click to turn off' : 'Voice auto-play OFF — click to turn on'}
+              className="p-2 rounded-lg hover:bg-neutral-700 text-neutral-500 hover:text-white transition-all"
+              title={voiceEnabled ? 'Voice ON' : 'Voice OFF'}
             >
-              <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: voiceEnabled ? "'FILL' 1" : undefined }}>
+              <span className="material-symbols-outlined" style={{ fontVariationSettings: voiceEnabled ? "'FILL' 1" : undefined }}>
                 {voiceEnabled ? 'volume_up' : 'volume_off'}
               </span>
-              <span className="hidden sm:inline">{voiceEnabled ? 'Voice ON' : 'Voice OFF'}</span>
-            </button>
-            <button className="text-white/50 hover:text-white transition-colors duration-300" type="button" title="Notifications">
-              <span className="material-symbols-outlined">notifications</span>
-            </button>
-            <button className="text-white/50 hover:text-white transition-colors duration-300" type="button" title="Settings">
-              <span className="material-symbols-outlined">settings</span>
-            </button>
-            <button className="hidden sm:flex bg-gradient-to-r from-primary/60 to-primary/40 text-white px-4 py-2 rounded-lg text-xs font-bold hover:from-primary/80 hover:to-primary/60 transition-all duration-300 shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30" type="button">
-              Upgrade
             </button>
           </div>
         </header>
 
-        <div className="pt-6 sm:pt-10 h-full flex flex-col relative">
-          {/* Animated background elements */}
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/8 rounded-full blur-3xl pointer-events-none animate-pulse" style={{ animationDuration: '4s' }}></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-secondary-fixed-dim/5 rounded-full blur-3xl pointer-events-none animate-pulse" style={{ animationDuration: '6s' }}></div>
-
-          <div className="flex-1 overflow-y-auto px-6 sm:px-12 py-8 flex flex-col items-center justify-start space-y-6 relative z-10">
-            {activeSession && activeSession.messages.length === 0 ? (
-              <div className="max-w-4xl w-full space-y-8">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-primary/15 to-primary/5 text-primary text-xs font-bold uppercase tracking-widest border border-primary/30 hover:border-primary/50 transition-all">
-                  <span className="material-symbols-outlined text-base" style={{ fontVariationSettings: "'FILL' 1" }}>
-                    auto_awesome
-                  </span>
-                  Interactive Learning
+        {/* Messages Area */}
+        <div className="flex-1 overflow-y-auto px-8 py-8 space-y-8">
+          {activeSession && activeSession.messages.length === 0 ? (
+            <div className="flex items-center justify-center h-full">
+              <div className="text-center max-w-2xl">
+                <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-neutral-800 flex items-center justify-center border border-neutral-700">
+                  <span className="material-symbols-outlined text-3xl text-neutral-400" style={{ fontVariationSettings: "'FILL' 1" }}>psychology</span>
                 </div>
-                <h1 className="text-5xl md:text-6xl font-black text-white leading-tight tracking-tight">
-                  Let's master <span className="bg-gradient-to-r from-primary via-primary to-primary/80 bg-clip-text text-transparent">{activeSession?.topic || 'algorithms'}</span>
-                </h1>
-                <div className="bg-gradient-to-br from-surface-container-high/80 via-surface-container to-surface-container-low p-8 sm:p-10 rounded-2xl border border-primary/20 shadow-2xl shadow-primary/10 hover:shadow-2xl hover:shadow-primary/15 transition-all duration-500 backdrop-blur-sm">
-                  <div className="flex gap-4 sm:gap-6">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/30 to-primary/10 flex items-center justify-center flex-shrink-0 border border-primary/30">
-                      <span className="material-symbols-outlined text-primary text-xl" style={{ fontVariationSettings: "'FILL' 1" }}>
-                        psychology
-                      </span>
-                    </div>
-                    <p className="text-lg sm:text-xl text-on-surface-variant/90 leading-relaxed font-medium">"{lastAssistantMessage}"</p>
-                  </div>
-                </div>
+                <h2 className="text-2xl font-black mb-4">Ready to Learn?</h2>
+                <p className="text-neutral-500 mb-8">{lastAssistantMessage}</p>
               </div>
-            ) : (
-              <div className="w-full max-w-2xl space-y-6 sm:space-y-8">
-                {activeSession?.messages.map((msg, idx) => (
-                  <div key={idx} className={`animate-fadeIn flex gap-3 sm:gap-4 ${msg.role === 'assistant' ? 'items-start' : 'items-end justify-end'}`}>
-                    {msg.role === 'assistant' && (
-                      <div className="w-9 h-9 flex-shrink-0 bg-gradient-to-br from-primary/40 to-primary/20 rounded-full flex items-center justify-center border border-primary/30 shadow-lg shadow-primary/10">
-                        <span className="material-symbols-outlined text-base text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>psychology</span>
-                      </div>
-                    )}
-                    <div className={`max-w-xl rounded-2xl transition-all duration-300 ${
-                      msg.role === 'user' 
-                        ? 'px-5 sm:px-6 py-3 sm:py-4 bg-gradient-to-br from-primary/30 to-primary/15 text-white rounded-br-sm border border-primary/40 shadow-lg shadow-primary/10 hover:shadow-xl hover:shadow-primary/15'
-                        : 'px-5 sm:px-6 py-3 sm:py-4 bg-gradient-to-br from-surface-container-high/60 to-surface-container/80 border border-primary/15 text-on-surface-variant/95 shadow-lg hover:shadow-xl transition-all'
-                    }`}>
-                      {msg.role === 'assistant' ? (
-                        <div className="group relative">
-                          <div className="whitespace-pre-line leading-relaxed">{msg.content}</div>
-                          {/* TTS speaker button — appears on hover or when speaking */}
-                          <div className={`flex items-center gap-1.5 pt-2 transition-opacity duration-200 ${
-                            speakingIdx === idx ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-                          }`}>
-                            <button
-                              onClick={() => speakingIdx === idx ? stopSpeech() : speakText(msg.content, idx)}
-                              className={`flex items-center gap-1 text-[11px] font-medium rounded-md px-2.5 py-1.5 transition-all duration-300 border ${
-                                speakingIdx === idx
-                                  ? 'bg-gradient-to-r from-emerald-500/30 to-emerald-500/15 text-emerald-300 border-emerald-500/40 shadow-md shadow-emerald-500/10'
-                                  : 'text-on-surface-variant/70 hover:text-on-surface-variant/90 hover:bg-white/8 border-white/10'
-                              }`}
-                              title={speakingIdx === idx ? 'Stop speaking' : 'Listen to explanation'}
-                              type="button"
-                            >
-                              <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: speakingIdx === idx ? "'FILL' 1" : undefined }}>
-                                {speakingIdx === idx ? 'stop_circle' : 'volume_up'}
-                              </span>
-                              {speakingIdx === idx ? 'Stop' : 'Listen'}
-                            </button>
-                            {speakingIdx === idx && (
-                              <span className="flex gap-0.5 ml-0.5">
-                                <span className="w-1 h-2.5 bg-emerald-400 rounded-full animate-pulse" />
-                                <span className="w-1 h-3.5 bg-emerald-400 rounded-full animate-pulse" style={{ animationDelay: '150ms' }} />
-                                <span className="w-1 h-2 bg-emerald-400 rounded-full animate-pulse" style={{ animationDelay: '300ms' }} />
-                                <span className="w-1 h-2.5 bg-emerald-400 rounded-full animate-pulse" style={{ animationDelay: '100ms' }} />
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="leading-relaxed">{msg.content}</div>
-                      )}
-                    </div>
-                  </div>
-                ))}
-                {isThinking && (
-                  <div className="animate-fadeIn flex gap-3 sm:gap-4 items-start">
-                    <div className="w-9 h-9 flex-shrink-0 bg-gradient-to-br from-primary/40 to-primary/20 rounded-full flex items-center justify-center border border-primary/30 shadow-lg shadow-primary/10">
-                      <span className="material-symbols-outlined text-base text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>psychology</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-on-surface-variant/80 text-sm bg-gradient-to-br from-surface-container-high/60 to-surface-container/80 border border-primary/15 px-5 sm:px-6 py-3 rounded-2xl shadow-lg">
-                      <span className="font-medium">Socratiq is thinking</span>
-                      <div className="flex gap-1">
-                        <span className="w-1.5 h-1.5 bg-on-surface-variant/60 rounded-full animate-bounce"></span>
-                        <span className="w-1.5 h-1.5 bg-on-surface-variant/60 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></span>
-                        <span className="w-1.5 h-1.5 bg-on-surface-variant/60 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></span>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-
-          <div className="sticky bottom-0 z-20 bg-gradient-to-t from-surface via-surface to-transparent border-t border-primary/10 p-6 sm:p-8 backdrop-blur-sm">
-            <div className="max-w-2xl mx-auto">
-              <div className="flex gap-3">
-                <input
-                  type="text"
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
-                  placeholder="What would you like to explore?"
-                  className="flex-1 bg-gradient-to-br from-surface-container-high/60 to-surface-container/80 border border-primary/20 rounded-full px-6 py-3 sm:py-4 text-white placeholder:text-white/40 focus:outline-none focus:border-primary/40 focus:ring-2 focus:ring-primary/10 transition-all duration-300 shadow-lg hover:shadow-xl hover:border-primary/30"
-                />
-                <button
-                  onClick={sendMessage}
-                  disabled={loading || !input.trim()}
-                  className="bg-gradient-to-r from-primary via-primary to-primary/80 hover:from-primary/90 hover:via-primary/90 hover:to-primary/70 disabled:opacity-50 disabled:cursor-not-allowed text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-bold transition-all duration-300 active:scale-95 shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/40"
-                >
-                  <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>send</span>
-                </button>
-              </div>
-              <p className="text-xs text-on-surface-variant/50 mt-3 text-center">Press Enter or click Send to continue the conversation</p>
             </div>
+          ) : (
+            <>
+              {activeSession?.messages.map((msg, idx) => (
+                <div key={idx} className={`flex gap-4 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                  {msg.role === 'assistant' && (
+                    <div className="w-10 h-10 rounded-full bg-neutral-800 flex-shrink-0 flex items-center justify-center border border-neutral-700">
+                      <span className="material-symbols-outlined text-lg text-neutral-400" style={{ fontVariationSettings: "'FILL' 1" }}>psychology</span>
+                    </div>
+                  )}
+                  <div className={`max-w-lg ${msg.role === 'user' ? 'text-right' : 'text-left'}`}>
+                    <div className={`px-5 py-4 rounded-2xl ${
+                      msg.role === 'user'
+                        ? 'bg-neutral-800 text-white'
+                        : 'bg-neutral-800 text-neutral-200 border border-neutral-700'
+                    }`}>
+                      <div className="whitespace-pre-line leading-relaxed text-sm md:text-base break-words">{msg.content}</div>
+                    </div>
+                    <div className="text-xs text-neutral-600 mt-2 uppercase tracking-widest font-medium">
+                      {msg.role === 'assistant' ? 'Socratical' : 'Me'} • {idx === activeSession?.messages.length - 1 ? 'NOW' : 'JUST NOW'}
+                    </div>
+                    {msg.role === 'assistant' && (
+                      <button
+                        onClick={() => speakingIdx === idx ? stopSpeech() : speakText(msg.content, idx)}
+                        className="mt-2 text-xs font-bold text-neutral-600 hover:text-neutral-300 transition-colors flex items-center gap-1"
+                      >
+                        <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: speakingIdx === idx ? "'FILL' 1" : undefined }}>
+                          {speakingIdx === idx ? 'stop_circle' : 'volume_up'}
+                        </span>
+                        {speakingIdx === idx ? 'Stop' : 'Listen'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+              {isThinking && (
+                <div className="flex gap-4">
+                  <div className="w-10 h-10 rounded-full bg-neutral-800 flex-shrink-0 flex items-center justify-center border border-neutral-700">
+                    <span className="material-symbols-outlined text-lg text-neutral-400" style={{ fontVariationSettings: "'FILL' 1" }}>psychology</span>
+                  </div>
+                  <div className="flex items-center gap-2 px-5 py-4 rounded-2xl bg-neutral-800 border border-neutral-700">
+                    <span className="text-sm text-neutral-400">Analyzing your response</span>
+                    <div className="flex gap-1">
+                      <span className="w-1.5 h-1.5 bg-neutral-400 rounded-full animate-bounce"></span>
+                      <span className="w-1.5 h-1.5 bg-neutral-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></span>
+                      <span className="w-1.5 h-1.5 bg-neutral-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
+        {/* Input Area */}
+        <div className="sticky bottom-0 bg-gradient-to-t from-neutral-900 via-neutral-900 to-transparent border-t border-neutral-800 px-8 py-6">
+          <div className="flex gap-3">
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
+              placeholder="Type your logical inquiry..."
+              disabled={loading}
+              className="flex-1 bg-neutral-800 border border-neutral-700 rounded-full px-6 py-3 text-white placeholder:text-neutral-600 focus:outline-none focus:border-neutral-600 focus:ring-2 focus:ring-neutral-700 transition-all disabled:opacity-50"
+            />
+            <button
+              onClick={sendMessage}
+              disabled={loading || !input.trim()}
+              className="w-11 h-11 rounded-full bg-neutral-800 hover:bg-neutral-700 disabled:opacity-40 flex items-center justify-center text-white transition-all"
+            >
+              <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>arrow_forward</span>
+            </button>
           </div>
         </div>
       </main>
+
+      {/* Right Sidebar - Cognitive Mastery */}
+      <aside className="w-64 bg-neutral-800/40 border-l border-neutral-800 flex flex-col overflow-hidden">
+        <div className="flex-1 overflow-y-auto p-6 space-y-8">
+          <div>
+            <h3 className="text-xs font-black uppercase tracking-widest text-neutral-600 mb-6">Cognitive Mastery</h3>
+            
+            <div className="space-y-6">
+              <div>
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-xs font-bold text-neutral-400">Conceptual Depth</span>
+                  <span className="text-sm font-black text-white">85%</span>
+                </div>
+                <div className="h-1.5 bg-neutral-700 rounded-full overflow-hidden">
+                  <div className="w-[85%] h-full bg-neutral-400"></div>
+                </div>
+              </div>
+
+              <div>
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-xs font-bold text-neutral-400">Implementation Skill</span>
+                  <span className="text-sm font-black text-white">62%</span>
+                </div>
+                <div className="h-1.5 bg-neutral-700 rounded-full overflow-hidden">
+                  <div className="w-[62%] h-full bg-neutral-500"></div>
+                </div>
+              </div>
+
+              <div>
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-xs font-bold text-neutral-400">Critical Reasoning</span>
+                  <span className="text-sm font-black text-white">84%</span>
+                </div>
+                <div className="h-1.5 bg-neutral-700 rounded-full overflow-hidden">
+                  <div className="w-[84%] h-full bg-neutral-300"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t border-neutral-800 pt-6">
+            <h3 className="text-xs font-black uppercase tracking-widest text-neutral-600 mb-4">Next Milestone</h3>
+            <div className="bg-neutral-800 border border-neutral-700 rounded-lg p-4">
+              <div className="flex items-center gap-3 mb-3">
+                <span className="material-symbols-outlined text-neutral-500">flag</span>
+                <div>
+                  <p className="text-sm font-bold text-white">Master Recursive Splits</p>
+                  <p className="text-xs text-neutral-600">Milestone 3</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t border-neutral-800 pt-6">
+            <h3 className="text-xs font-black uppercase tracking-widest text-neutral-600 mb-4">Historical Context</h3>
+            <ul className="space-y-3 text-xs text-neutral-500">
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 bg-neutral-600 rounded-full"></span>
+                Linear Search Deficiencies
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 bg-neutral-600 rounded-full"></span>
+                Sorting Algorithms Intro
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 bg-neutral-600 rounded-full"></span>
+                Time Complexity Basics
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="border-t border-neutral-800 p-6 bg-gradient-to-t from-neutral-900 to-transparent">
+          <button 
+            onClick={handleLogout}
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-neutral-800 hover:bg-neutral-700 text-white rounded-lg font-bold text-sm uppercase tracking-widest transition-all border border-neutral-700 hover:border-neutral-600">
+            <span className="material-symbols-outlined text-base">logout</span>
+            Logout
+          </button>
+        </div>
+      </aside>
 
       <style>{`
         @keyframes fadeIn {
