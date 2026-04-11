@@ -6,6 +6,7 @@ export interface ChatMessage {
   role: ChatRole;
   content: string;
   topic?: string | null;
+  mode?: string | null;
   created_at?: string;
 }
 
@@ -13,8 +14,29 @@ export interface ChatRequestBody {
   sessionId: string;
   message: string;
   topic?: string;
+  mode?: "dsa" | "aptitude";
 }
 
 export interface AnalyzeRequestBody {
+  sessionId?: string;
+  userId?: string;
+}
+
+export interface ProgressRequestBody {
   sessionId: string;
+  topic: string;
+  mode: "dsa" | "aptitude";
+  isCorrect: boolean;
+  hintLevel?: number;
+  difficulty?: "easy" | "medium" | "hard";
+}
+
+export interface AssessmentUnlockBody {
+  topic: string;
+}
+
+export interface AssessmentSubmitBody {
+  topic: string;
+  mode: "dsa" | "aptitude";
+  answers: Record<string, number>;
 }

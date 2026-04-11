@@ -1,9 +1,12 @@
 import { getSessionHistory } from "./chat.service";
+import { getProgressByUser } from "./progress.service";
 import type { ChatMessage } from "../types/chat.types";
 
 export interface AnalysisResult {
   weakTopics: string[];
+  strengths: string[];
   mistakePatterns: string[];
+  readinessScore: number;
   recommendation: string;
 }
 
@@ -56,6 +59,8 @@ function analyzeMessages(messages: ChatMessage[]): AnalysisResult {
     .map(([topic]) => topic)
     .slice(0, 5);
 
+  const strengths: string[] = [];
+
   if (weakTopics.length === 0 && userMessages.length > 0) {
     weakTopics.push("general");
   }
@@ -67,12 +72,57 @@ function analyzeMessages(messages: ChatMessage[]): AnalysisResult {
 
   return {
     weakTopics,
+    strengths,
     mistakePatterns: Array.from(mistakePatterns),
+    readinessScore: 0,
     recommendation,
   };
+}
+
+function analyzeProgress(progress: Array<{ topic: string; is_correct: boolean }>): Pick<AnalysisResult, "weakTopics" | "strengths" | "readinessScore"> {
+  const topicStats = new Map<string, { attempts: number; correct: number }>();
+  for (const record of progress) {
+    const stats = topicStats.get(record.topic) || { attempts: 0, correct: 0 };
+    stats.attempts += 1;
+    if (record.is_correct) stats.correct += 1;
+    topicStats.set(record.topic, stats);
+  }
+
+  const strengths: string[] = [];
+  const weakTopics: string[] = [];
+  let totalAttempts = 0;
+  let totalCorrect = 0;
+
+  for (const [topic, stats] of topicStats.entries()) {
+    totalAttempts += stats.attempts;
+    totalCorrect += stats.correct;
+    const accuracy = stats.attempts > 0 ? stats.correct / stats.attempts : 0;
+    if (accuracy >= 0.7) strengths.push(topic);
+    if (accuracy < 0.5) weakTopics.push(topic);
+  }
+
+  const readinessScore = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
+
+  return { weakTopics, strengths, readinessScore };
 }
 
 export async function analyzeSession(sessionId: string): Promise<AnalysisResult> {
   const history = await getSessionHistory(sessionId);
   return analyzeMessages(history);
+}
+
+export async function analyzeUser(userId: string): Promise<AnalysisResult> {
+  const progress = await getProgressByUser(userId);
+  const derived = analyzeProgress(progress);
+
+  return {
+    weakTopics: derived.weakTopics,
+    strengths: derived.strengths,
+    mistakePatterns: [],
+    readinessScore: derived.readinessScore,
+    recommendation:
+      derived.weakTopics.length > 0
+        ? `Spend extra time on ${derived.weakTopics.join(", ")}. Aim for 70%+ accuracy before assessment.`
+        : "Keep pushing into harder problems and summarize your solution approach.",
+  };
 }

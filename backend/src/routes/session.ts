@@ -3,15 +3,16 @@
  */
 import { Router, Request, Response } from "express";
 import { generateAIResponse } from "../ai/engine";
+import { requireAuth } from "../middleware/auth.middleware";
 
 const router = Router();
 
 // POST /session/respond
-router.post("/respond", async (req: Request, res: Response) => {
+router.post("/respond", requireAuth, async (req: Request, res: Response) => {
   console.log("POST /session/respond hit");
   try {
     const { question, userAnswer, isCorrect, attempts, difficulty, mistakes } = req.body;
-    
+
     // Validate minimal requirements
     if (!question || typeof userAnswer !== 'string') {
       return res.status(400).json({ error: "Missing required fields (question/userAnswer)" });
