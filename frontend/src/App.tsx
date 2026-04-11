@@ -1,7 +1,6 @@
 import { BrowserRouter, Routes, Route, Link, Outlet } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ProtectedRoute } from './routes/ProtectedRoute';
-import { AppTopNav } from './components/AppTopNav';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -27,7 +26,6 @@ function AppLayout() {
   useAuth();
   return (
     <div className="min-h-screen dark bg-black text-on-surface">
-      <AppTopNav />
       <Outlet />
     </div>
   );

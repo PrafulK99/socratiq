@@ -38,7 +38,7 @@ export function saveSession(session: ChatSession): void {
   }
 }
 
-export function createSession(topic: string, mode: 'dsa' | 'aptitude' = 'dsa'): ChatSession {
+export function createSession(topic: string): ChatSession {
   const newSession: ChatSession = {
     id: crypto.randomUUID(),
     topic,
