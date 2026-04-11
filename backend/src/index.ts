@@ -9,6 +9,7 @@ import topicsRoutes from "./routes/topics.routes";
 import progressRoutes from "./routes/progress.routes";
 import dashboardRoutes from "./routes/dashboard.routes";
 import assessmentRoutes from "./routes/assessment.routes";
+import authRoutes from "./routes/auth.routes";
 import { errorMiddleware } from "./middleware/error.middleware";
 
 const app = express();
@@ -25,6 +26,7 @@ app.use("/progress", progressRoutes);
 app.use("/dashboard", dashboardRoutes);
 app.use("/assessment", assessmentRoutes);
 app.use("/session", sessionRoutes);
+app.use("/api/auth", authRoutes);
 
 app.get("/", (_req, res) => {
   res.send("Socratiq Backend Running");
