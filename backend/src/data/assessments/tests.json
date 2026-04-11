@@ -10,7 +10,8 @@
     "totalMarks": 20,
     "mcqMarks": 10,
     "codingMarks": 10,
-    "durationMinutes": 20
+    "durationMinutes": 20,
+    "pool": [{"topic": "Binary Search", "count": 10}]
   },
   {
     "id": "test-ms",
@@ -23,7 +24,8 @@
     "totalMarks": 20,
     "mcqMarks": 10,
     "codingMarks": 10,
-    "durationMinutes": 20
+    "durationMinutes": 20,
+    "pool": [{"topic": "Merge Sort", "count": 10}]
   },
   {
     "id": "test-pc",
@@ -34,7 +36,8 @@
     "mcqFile": "percentages.mcq.json",
     "totalMarks": 10,
     "mcqMarks": 10,
-    "durationMinutes": 15
+    "durationMinutes": 15,
+    "pool": [{"topic": "Percentages", "count": 10}]
   },
   {
     "id": "test-tw",
@@ -45,7 +48,8 @@
     "mcqFile": "timeAndWork.mcq.json",
     "totalMarks": 10,
     "mcqMarks": 10,
-    "durationMinutes": 15
+    "durationMinutes": 15,
+    "pool": [{"topic": "Time and Work", "count": 10}]
   },
   {
     "id": "test-dsa-cum",
@@ -58,7 +62,11 @@
     "totalMarks": 25,
     "mcqMarks": 15,
     "codingMarks": 10,
-    "durationMinutes": 25
+    "durationMinutes": 25,
+    "pool": [
+      {"topic": "Binary Search", "count": 5},
+      {"topic": "Merge Sort", "count": 5}
+    ]
   },
   {
     "id": "test-apt-cum",
@@ -69,7 +77,11 @@
     "mcqFile": "aptitudeCumulative.mcq.json",
     "totalMarks": 15,
     "mcqMarks": 15,
-    "durationMinutes": 20
+    "durationMinutes": 20,
+    "pool": [
+      {"topic": "Percentages", "count": 5},
+      {"topic": "Time and Work", "count": 5}
+    ]
   },
   {
     "id": "test-mixed-cum",
@@ -82,6 +94,12 @@
     "totalMarks": 25,
     "mcqMarks": 15,
     "codingMarks": 10,
-    "durationMinutes": 30
+    "durationMinutes": 30,
+    "pool": [
+      {"topic": "Binary Search", "count": 3},
+      {"topic": "Merge Sort", "count": 3},
+      {"topic": "Percentages", "count": 2},
+      {"topic": "Time and Work", "count": 2}
+    ]
   }
 ]

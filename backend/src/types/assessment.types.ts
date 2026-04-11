@@ -1,9 +1,15 @@
 export interface McqQuestion {
   id: string;
+  domain: "dsa" | "aptitude";
+  topic: string;
+  type: "mcq";
   question: string;
   options: string[];
+  correctAnswer: string;
   correctIndex: number;
   explanation: string;
+  difficulty: "easy" | "medium" | "hard";
+  tags: string[];
 }
 
 export interface CodingQuestion {
@@ -19,6 +25,11 @@ export interface CodingQuestion {
   testCases: Array<{ input: string; expected: string }>;
 }
 
+export interface AssessmentTestPoolItem {
+  topic: string;
+  count: number;
+}
+
 export interface AssessmentTest {
   id: string;
   title: string;
@@ -31,4 +42,5 @@ export interface AssessmentTest {
   mcqMarks: number;
   codingMarks?: number;
   durationMinutes: number;
+  pool?: AssessmentTestPoolItem[];
 }
