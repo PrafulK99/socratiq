@@ -1,6 +1,6 @@
 import { supabase } from './supabaseClient';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5001';
 
 export async function apiFetch<T>(path: string, options: RequestInit = {}) {
   const session = (await supabase.auth.getSession()).data.session;
