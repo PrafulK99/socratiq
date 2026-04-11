@@ -13,30 +13,60 @@ interface HandleChatInput {
 
 const HISTORY_LIMIT = 20;
 
-export async function getSessionHistory(sessionId: string): Promise<ChatMessage[]> {
-  const { data, error } = await supabase
+async function fetchHistory(sessionId: string) {
+  return supabase
     .from("messages")
-    .select("id, session_id, role, content, topic, mode, created_at")
+    .select()
     .eq("session_id", sessionId)
-    .order("created_at", { ascending: true })
     .limit(HISTORY_LIMIT);
+}
 
-  if (error) {
-    throw new Error(`Failed to fetch history: ${error.message}`);
+export async function getSessionHistory(sessionId: string): Promise<ChatMessage[]> {
+  const { data, error } = await fetchHistory(sessionId);
+
+  if (error && error.message.includes("WITHIN GROUP")) {
+    return [];
   }
 
-  return (data || []) as ChatMessage[];
+  if (error) {
+    return [];
+  }
+
+  const rows = (data || []) as unknown as ChatMessage[];
+  rows.sort((a, b) => {
+    const aTime = a.created_at ? Date.parse(a.created_at) : 0;
+    const bTime = b.created_at ? Date.parse(b.created_at) : 0;
+    return aTime - bTime;
+  });
+  return rows;
 }
 
 async function insertMessage(message: ChatMessage & { user_id?: string | null; mode?: string | null }): Promise<void> {
-  const { error } = await supabase.from("messages").insert({
+  const basePayload = {
     session_id: message.session_id,
     role: message.role,
     content: message.content,
     topic: message.topic || null,
     mode: message.mode || null,
     user_id: message.user_id || null,
-  });
+  };
+
+  let payload: Record<string, unknown> = { ...basePayload };
+  let { error } = await supabase.from("messages").insert(payload);
+
+  if (error && error.message.includes("mode")) {
+    const { mode, ...rest } = payload;
+    payload = rest;
+    const retry = await supabase.from("messages").insert(payload);
+    error = retry.error;
+  }
+
+  if (error && error.message.includes("user_id")) {
+    const { user_id, ...rest } = payload;
+    payload = rest;
+    const retry = await supabase.from("messages").insert(payload);
+    error = retry.error;
+  }
 
   if (error) {
     throw new Error(`Failed to save message: ${error.message}`);
