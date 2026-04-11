@@ -8,6 +8,9 @@ interface TopicCardProps {
   difficulty: 'Fundamental' | 'Intermediate' | 'Critical';
   icon: string;
   imageUrl?: string;
+  assessmentCount?: number;
+  assessmentTime?: string;
+  averageScore?: number;
   isWide?: boolean;
 }
 
@@ -19,6 +22,9 @@ export function TopicCard({
   difficulty,
   icon,
   imageUrl,
+  assessmentCount = 0,
+  assessmentTime = '30 mins',
+  averageScore = 0,
   isWide = false,
 }: TopicCardProps) {
   return (
@@ -41,7 +47,23 @@ export function TopicCard({
 
         <h2 className="text-4xl font-bold tracking-tight text-white mb-4">{title}</h2>
 
-        <p className="text-neutral-400 text-lg leading-relaxed mb-12 max-w-sm">{description}</p>
+        <p className="text-neutral-400 text-lg leading-relaxed mb-8 max-w-sm">{description}</p>
+
+        {/* Assessment Stats */}
+        <div className="grid grid-cols-3 gap-4 mb-8 p-4 bg-white/5 rounded-2xl border border-white/10">
+          <div className="text-center">
+            <div className="text-2xl font-bold text-white">{assessmentCount}</div>
+            <div className="text-xs text-neutral-400 tracking-widest uppercase font-bold mt-1">Questions</div>
+          </div>
+          <div className="text-center">
+            <div className="text-2xl font-bold text-white">{assessmentTime}</div>
+            <div className="text-xs text-neutral-400 tracking-widest uppercase font-bold mt-1">Duration</div>
+          </div>
+          <div className="text-center">
+            <div className="text-2xl font-bold text-white">{averageScore}%</div>
+            <div className="text-xs text-neutral-400 tracking-widest uppercase font-bold mt-1">Your Score</div>
+          </div>
+        </div>
 
         <div className="flex flex-wrap items-center gap-4 relative z-10">
           <Link
@@ -54,7 +76,7 @@ export function TopicCard({
             to={`/assessment/${id}`}
             className="px-8 py-4 border border-white/10 text-white font-bold text-xs uppercase tracking-widest rounded-2xl hover:bg-white/5 transition-all active:scale-95 backdrop-blur-sm inline-block"
           >
-            Assessment
+            Take Assessment
           </Link>
         </div>
       </div>
