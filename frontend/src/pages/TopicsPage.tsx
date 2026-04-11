@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { SideNav } from '../components/SideNav';
+import { TopicCard } from '../components/TopicCard';
+import { MobileBottomNav } from '../components/MobileBottomNav';
 import { apiFetch } from '../lib/api';
 
 interface Topic {
@@ -7,6 +9,10 @@ interface Topic {
   mode: 'dsa' | 'aptitude';
   title: string;
   description: string;
+  category: string;
+  difficulty: 'Fundamental' | 'Intermediate' | 'Critical';
+  icon: string;
+  imageUrl?: string;
   conceptText: string;
   videoUrl?: string;
   audioUrl?: string;
@@ -23,45 +29,62 @@ export function TopicsPage() {
   const filtered = topics.filter((t) => t.mode === mode);
 
   return (
-    <div className="min-h-screen bg-white p-8">
-      <div className="max-w-5xl mx-auto space-y-6">
-        <header>
-          <h1 className="text-3xl font-bold">Choose a Topic</h1>
-          <p className="text-slate-600">DSA and aptitude topics with guided practice.</p>
-        </header>
+    <div className="min-h-screen bg-black">
+      <SideNav />
 
-        <div className="flex gap-2">
-          <button
-            className={`px-4 py-2 rounded-lg border ${mode === 'dsa' ? 'bg-black text-white' : ''}`}
-            onClick={() => setMode('dsa')}
-          >
-            DSA
-          </button>
-          <button
-            className={`px-4 py-2 rounded-lg border ${mode === 'aptitude' ? 'bg-black text-white' : ''}`}
-            onClick={() => setMode('aptitude')}
-          >
-            Aptitude
-          </button>
-        </div>
+      <main className="lg:pl-72 pt-28 min-h-screen">
+        <div className="max-w-6xl mx-auto px-8 pb-20">
+          <header className="mb-16">
+            <h1 className="text-5xl lg:text-7xl font-extrabold tracking-tighter text-white mb-6">
+              Choose a Topic
+            </h1>
+            <p className="text-xl text-neutral-400 max-w-2xl font-medium leading-relaxed">
+              Master DSA and aptitude through guided Socratic dialogue and interactive practice.
+            </p>
+          </header>
 
-        <div className="grid md:grid-cols-2 gap-4">
-          {filtered.map((topic) => (
-            <div key={topic.id} className="border rounded-xl p-5 shadow-sm">
-              <h3 className="text-lg font-semibold">{topic.title}</h3>
-              <p className="text-sm text-slate-600 mb-3">{topic.description}</p>
-              <div className="flex gap-2">
-                <Link className="text-sm font-semibold text-white bg-black px-4 py-2 rounded-lg" to={`/chat/${topic.id}`}>
-                  Start Tutor
-                </Link>
-                <Link className="text-sm font-semibold border px-4 py-2 rounded-lg" to={`/assessment/${topic.id}`}>
-                  Assessment
-                </Link>
-              </div>
-            </div>
-          ))}
+          <div className="flex items-center gap-12 mb-12 border-b border-white/5">
+            <button
+              onClick={() => setMode('dsa')}
+              className={`pb-5 font-bold tracking-widest text-xs uppercase transition-colors ${
+                mode === 'dsa'
+                  ? 'text-white border-b-2 border-white'
+                  : 'text-neutral-500 hover:text-white'
+              }`}
+            >
+              DSA Concepts
+            </button>
+            <button
+              onClick={() => setMode('aptitude')}
+              className={`pb-5 font-bold tracking-widest text-xs uppercase transition-colors ${
+                mode === 'aptitude'
+                  ? 'text-white border-b-2 border-white'
+                  : 'text-neutral-500 hover:text-white'
+              }`}
+            >
+              Aptitude Tests
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {filtered.map((topic, index) => (
+              <TopicCard
+                key={topic.id}
+                id={topic.id}
+                title={topic.title}
+                description={topic.description}
+                category={topic.category || 'Algorithms'}
+                difficulty={topic.difficulty || 'Intermediate'}
+                icon={topic.icon || 'search'}
+                imageUrl={topic.imageUrl}
+                isWide={index === filtered.length - 1 && filtered.length % 2 === 1}
+              />
+            ))}
+          </div>
         </div>
-      </div>
+      </main>
+
+      <MobileBottomNav />
     </div>
   );
 }
