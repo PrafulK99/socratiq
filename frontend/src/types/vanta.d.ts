@@ -1,4 +1,4 @@
-declare module 'vanta/dist/vanta.net.min' {
-  function NET(config: any): any;
-  export = NET;
+declare module 'vanta/dist/vanta.net.min.js' {
+  const VantaNet: any;
+  export default VantaNet;
 }

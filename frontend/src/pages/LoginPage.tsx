@@ -1,16 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth, type UserRole } from '../context/AuthContext';
 import VantaBackground from '../components/VantaBackground';
+import { GoogleAuthButton } from '../components/GoogleAuthButton';
 
 export function LoginPage() {
-  const { signIn, session, role: userRole, loading: authLoading } = useAuth();
+  const { signIn, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<UserRole>('student');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -31,9 +33,14 @@ export function LoginPage() {
     }
   };
 
-  const handleGoogleSignIn = () => {
-    // TODO: Implement Google OAuth
-    console.log('Google sign-in not yet implemented');
+  const handleGoogleSignIn = async () => {
+    try {
+      setGoogleLoading(true);
+      await signInWithGoogle(`${window.location.origin}/auth/callback`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Google sign-in failed');
+      setGoogleLoading(false);
+    }
   };
 
   const handleAppleSignIn = () => {
@@ -181,18 +188,8 @@ export function LoginPage() {
             </div>
 
             {/* Social Buttons */}
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={handleGoogleSignIn}
-                className="py-2 bg-white/10 border border-white/10 hover:bg-white/15 hover:border-white/20 text-white rounded-lg flex items-center justify-center gap-1.5 transition-all duration-300 group"
-              >
-                <svg className="w-3 h-3" viewBox="0 0 24 24" fill="currentColor">
-                  <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="2"/>
-                  <text x="12" y="14" textAnchor="middle" fill="currentColor" fontSize="8" fontWeight="bold">G</text>
-                </svg>
-                <span className="text-[10px] font-semibold hidden sm:inline">Google</span>
-              </button>
+            <div className="grid grid-cols-1 gap-2">
+              <GoogleAuthButton onClick={handleGoogleSignIn} loading={googleLoading} />
               <button
                 type="button"
                 onClick={handleAppleSignIn}
@@ -207,7 +204,7 @@ export function LoginPage() {
             <div className="mt-3 pt-3 border-t border-white/10 text-center">
               <p className="text-white/70 text-xs">
                 Don't have an account?
-                <Link to="/register" className="text-white font-bold ml-1 hover:text-white/90 transition-colors">Sign up</Link>
+                <Link to="/signup" className="text-white font-bold ml-1 hover:text-white/90 transition-colors">Sign up</Link>
               </p>
             </div>
           </div>

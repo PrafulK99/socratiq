@@ -1,19 +1,40 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { Celebration } from '../components/Celebration';
 
 export function StudentDashboardPage() {
   const [hoveredZone, setHoveredZone] = useState<string | null>(null);
+  const [showCelebration, setShowCelebration] = useState(false);
   const navigate = useNavigate();
-  const { signOut } = useAuth();
+  const { signOut, user } = useAuth();
+
+  const userName =
+    (user?.user_metadata?.full_name as string | undefined) ||
+    (user?.user_metadata?.name as string | undefined) ||
+    user?.email?.split('@')[0] ||
+    'Student';
+  const avatarUrl =
+    (user?.user_metadata?.avatar_url as string | undefined) ||
+    (user?.user_metadata?.picture as string | undefined) ||
+    'https://api.dicebear.com/7.x/avataaars/svg?seed=student';
 
   const handleLogout = async () => {
     await signOut();
     navigate('/login', { replace: true });
   };
 
+  useEffect(() => {
+    const shouldShow = localStorage.getItem('socratiq-show-welcome') === '1';
+    if (shouldShow) {
+      setShowCelebration(true);
+      localStorage.removeItem('socratiq-show-welcome');
+    }
+  }, []);
+
   return (
     <div className="min-h-screen bg-background text-on-surface flex">
+      {showCelebration && <Celebration onComplete={() => setShowCelebration(false)} />}
       {/* ========== SIDEBAR ========== */}
       <aside className="hidden lg:flex fixed left-0 top-0 h-full w-64 bg-black/40 backdrop-blur-3xl flex-col p-8 z-50 border-r border-white/5 overflow-y-auto">
         {/* Logo */}
@@ -69,12 +90,19 @@ export function StudentDashboardPage() {
             <span className="material-symbols-outlined text-[20px]">settings</span> Settings
           </Link>
           <div className="flex items-center gap-3.5 p-1">
-            <img alt="Student" className="w-10 h-10 rounded-xl border border-white/10 object-cover" src="https://api.dicebear.com/7.x/avataaars/svg?seed=student"/>
+            <img alt={userName} className="w-10 h-10 rounded-xl border border-white/10 object-cover" src={avatarUrl}/>
             <div className="flex flex-col min-w-0">
-              <span className="text-[13px] font-bold text-white truncate">Student</span>
-              <span className="text-[9px] text-neutral-500 uppercase tracking-widest font-bold">ID: 8821</span>
+              <span className="text-[13px] font-bold text-white truncate">{userName}</span>
+              <span className="text-[9px] text-neutral-500 uppercase tracking-widest font-bold">{user?.email || 'Signed in user'}</span>
             </div>
           </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full py-2 rounded-lg border border-white/15 text-white/80 hover:text-white hover:bg-white/10 transition-all text-xs font-bold uppercase tracking-widest"
+          >
+            Logout
+          </button>
         </div>
       </aside>
 
@@ -90,6 +118,11 @@ export function StudentDashboardPage() {
           <div className="flex-1">
             <h1 className="text-3xl lg:text-[4rem] font-black tracking-[-0.05em] text-white leading-tight lg:leading-[0.9] mb-3 lg:mb-4">Student Insight</h1>
             <p className="text-neutral-400 text-base lg:text-lg font-medium max-w-xl tracking-tight">AI-curated learning trajectory from your recent sessions.</p>
+            {showCelebration && (
+              <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3 py-2 text-emerald-200 text-sm font-semibold">
+                Welcome to Socratiq 🚀
+              </div>
+            )}
           </div>
           <div className="flex items-center gap-3 lg:gap-4 lg:mb-2 order-last lg:order-none">
             <button className="glass-panel w-12 h-12 rounded-xl flex items-center justify-center text-neutral-400 hover:text-white hover:shadow-[0_8px_24px_rgba(255,255,255,0.1)] transition-all active:scale-95" style={{ background: 'rgba(255, 255, 255, 0.02)', backdropFilter: 'blur(24px)' }}>

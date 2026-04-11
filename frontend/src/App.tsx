@@ -1,10 +1,10 @@
-import { BrowserRouter, Routes, Route, Link, Outlet, useNavigate } from 'react-router-dom';
-import { useEffect } from 'react';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { BrowserRouter, Routes, Route, Link, Outlet } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './routes/ProtectedRoute';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
-import { RegisterPage } from './pages/RegisterPage';
+import { SignupPage } from './pages/SignupPage';
+import { AuthCallbackPage } from './pages/AuthCallbackPage';
 import { StudentDashboardPage } from './pages/StudentDashboardPage';
 import { InstructorDashboardPage } from './pages/InstructorDashboardPage';
 import { TopicsPage } from './pages/TopicsPage';
@@ -25,14 +25,6 @@ function AuthLayoutPage() {
 }
 
 function AppLayout() {
-  const { session, signOut } = useAuth();
-  const navigate = useNavigate();
-
-  const handleLogout = async () => {
-    await signOut();
-    navigate('/login', { replace: true });
-  };
-
   return (
     <div className="min-h-screen dark bg-black text-on-surface">
       <Outlet />
@@ -47,10 +39,16 @@ function AppRoutes() {
 
       <Route element={<AuthLayoutPage />}>
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/signup" element={<SignupPage />} />
+        <Route path="/register" element={<SignupPage />} />
+        <Route path="/auth/callback" element={<AuthCallbackPage />} />
       </Route>
 
       <Route element={<AppLayout />}>
+        <Route element={<ProtectedRoute />}>
+          <Route path="/dashboard" element={<StudentDashboardPage />} />
+        </Route>
+
         <Route element={<ProtectedRoute role="student" />}>
           <Route path="/student" element={<StudentDashboardPage />} />
           <Route path="/topics" element={<TopicsPage />} />

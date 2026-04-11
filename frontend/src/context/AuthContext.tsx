@@ -11,6 +11,7 @@ interface AuthContextValue {
   loading: boolean;
   signIn: (email: string, password: string) => Promise<UserRole | null>;
   signUp: (email: string, password: string, role: UserRole) => Promise<void>;
+  signInWithGoogle: (redirectTo?: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -76,6 +77,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           await ensureProfile(data.user, nextRole);
           setRole(nextRole);
         }
+      },
+      signInWithGoogle: async (redirectTo) => {
+        const { error } = await supabase.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: redirectTo ?? `${window.location.origin}/auth/callback`,
+          },
+        });
+        if (error) throw error;
       },
       signOut: async () => {
         await supabase.auth.signOut();
