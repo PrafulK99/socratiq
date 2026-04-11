@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 interface TopicCardProps {
   id: string;
@@ -12,6 +12,7 @@ interface TopicCardProps {
   assessmentTime?: string;
   averageScore?: number;
   isWide?: boolean;
+  assessmentNote?: string;
 }
 
 export function TopicCard({
@@ -26,7 +27,10 @@ export function TopicCard({
   assessmentTime = '30 mins',
   averageScore = 0,
   isWide = false,
+  assessmentNote,
 }: TopicCardProps) {
+  const navigate = useNavigate();
+
   return (
     <div
       className={`glass-card p-10 rounded-3xl flex ${isWide ? 'md:flex-row' : 'flex-col'} ${isWide ? 'md:col-span-2' : ''} justify-between group transition-all duration-500 hover:bg-white/[0.06] hover:-translate-y-1 relative overflow-hidden`}
@@ -66,13 +70,24 @@ export function TopicCard({
         </div>
 
         <div className="flex flex-wrap items-center gap-4 relative z-10">
-          <Link
-            to={`/assessment/${id}`}
+          <button
+            type="button"
+            onClick={() => {
+              if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(() => {});
+              }
+              navigate(`/assessment/${id}`);
+            }}
             className="px-8 py-4 border border-white/10 text-white font-bold text-xs uppercase tracking-widest rounded-2xl hover:bg-white/5 transition-all active:scale-95 backdrop-blur-sm inline-block"
           >
             Take Assessment
-          </Link>
+          </button>
         </div>
+        {assessmentNote && (
+          <div className="mt-3 text-[11px] text-red-400 font-semibold tracking-wide">
+            {assessmentNote}
+          </div>
+        )}
       </div>
 
       {isWide && imageUrl && (
