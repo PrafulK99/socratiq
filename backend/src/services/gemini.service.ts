@@ -1,10 +1,32 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { geminiModel } from "../lib/gemini";
+import type { ChatMessage } from "../types/chat.types";
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+interface GenerateTutorReplyInput {
+  message: string;
+  topic?: string;
+  history: ChatMessage[];
+}
 
-export const generateResponse = async (prompt: string) => {
-  const model = genAI.getGenerativeModel({ model: "gemini-pro" });
+const SYSTEM_INSTRUCTIONS = `You are Socratiq, an AI thinking coach and Socratic tutor.
+Rules:
+- Never provide direct answers immediately.
+- Guide the learner with questions first.
+- Offer hints step by step.
+- Encourage reasoning and reflection.
+- Be concise, supportive, and friendly.
+- If the user asks for the final answer, ask them to attempt a step before proceeding.`;
 
-  const result = await model.generateContent(prompt);
-  return result.response.text();
-};
+export async function generateTutorReply(input: GenerateTutorReplyInput): Promise<string> {
+  const { message, topic, history } = input;
+
+  const topicLine = topic ? `Topic: ${topic}` : "Topic: (not provided)";
+  const historyText = history
+    .map((m) => `${m.role === "assistant" ? "Assistant" : "User"}: ${m.content}`)
+    .join("\n");
+
+  const prompt = `${SYSTEM_INSTRUCTIONS}\n${topicLine}\n\nConversation so far:\n${historyText}\n\nUser: ${message}\nAssistant:`;
+
+  const result = await geminiModel.generateContent(prompt);
+  const text = result.response.text();
+  return text.trim();
+}
