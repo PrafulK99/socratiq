@@ -26,8 +26,12 @@ function getSessionId(req: AuthenticatedRequest) {
 const LEGACY_TOPIC_TO_TEST: Record<string, string> = {
   "binary-search": "test-bs",
   "merge-sort": "test-ms",
+  "two-pointers": "test-tp",
+  "sliding-window": "test-sw",
+  "dynamic-programming": "test-dp",
   percentages: "test-pc",
   "time-work": "test-tw",
+  "profit-loss": "test-pl",
 };
 
 function resolveLegacyTestId(topic?: string | null): string | null {

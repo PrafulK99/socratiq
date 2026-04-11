@@ -99,10 +99,15 @@ function getPoolByTopic(topic: string) {
   const topicKey = topic.toLowerCase();
   if (topicKey.includes("binary")) return loadMcqFile("binarySearch.mcq.json") as McqQuestionFull[];
   if (topicKey.includes("merge")) return loadMcqFile("mergeSort.mcq.json") as McqQuestionFull[];
+  if (topicKey.includes("two") || topicKey.includes("pointer")) return loadMcqFile("twoPointers.mcq.json") as McqQuestionFull[];
+  if (topicKey.includes("sliding") || topicKey.includes("window")) return loadMcqFile("slidingWindow.mcq.json") as McqQuestionFull[];
+  if (topicKey.includes("dynamic") || topicKey.includes("dp")) return loadMcqFile("dynamicProgramming.mcq.json") as McqQuestionFull[];
   if (topicKey.includes("percent")) return loadMcqFile("percentages.mcq.json") as McqQuestionFull[];
   if (topicKey.includes("time")) return loadMcqFile("timeAndWork.mcq.json") as McqQuestionFull[];
+  if (topicKey.includes("profit") || topicKey.includes("loss")) return loadMcqFile("profitLoss.mcq.json") as McqQuestionFull[];
   return [] as McqQuestionFull[];
 }
+
 
 async function countAttemptSets(userId: string, testId: string) {
   const { count, error } = await supabase
@@ -329,3 +334,9 @@ export function submitCodeAttempt(params: { testId: string; questionId: string; 
   if (!question) return null;
   return evaluateCode(question, params.language, params.code);
 }
+
+
+
+
+
+
