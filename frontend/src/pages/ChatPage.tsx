@@ -1,40 +1,117 @@
-import { useEffect, useRef, useState } from 'react';
-import { apiFetch } from '../lib/api';
-import { ChatSidebar } from '../components/ChatSidebar';
+import { useEffect, useMemo, useState } from 'react';
 import { getSessions, createSession, saveSession } from '../lib/chatSession';
 import type { ChatSession, ChatMessage } from '../lib/chatSession';
+import { Sidebar } from '../components/Sidebar';
+import type { RecentSession } from '../components/RecentSessions';
 
 export function ChatPage() {
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  const [activeTopicId, setActiveTopicId] = useState('topic-3');
+  const [recentSessions, setRecentSessions] = useState<RecentSession[]>([]);
   
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const loaded = getSessions();
-    setSessions(loaded);
-    if (loaded.length > 0) {
-      setActiveSessionId(loaded[0].id);
+    if (loaded.length === 0) {
+      const starter = createSession('Binary Search');
+      setSessions([starter]);
+      setActiveSessionId(starter.id);
+      setActiveTopicId('topic-1');
+      setRecentSessions([
+        {
+          id: starter.id,
+          title: starter.title,
+          topic: starter.topic.toUpperCase(),
+          createdAt: new Date(),
+        }
+      ]);
+      return;
     }
+    setSessions(loaded);
+    setActiveSessionId(loaded[0].id);
+    setActiveTopicId(getTopicId(loaded[0].topic));
+    setRecentSessions(
+      loaded.map((session, index) => ({
+        id: session.id,
+        title: session.title,
+        topic: session.topic.toUpperCase(),
+        createdAt: new Date(Date.now() - index * 60000),
+      }))
+    );
   }, []);
 
   const activeSession = sessions.find((s) => s.id === activeSessionId);
+  const sidebarItems = useMemo(() => recentSessions, [recentSessions]);
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  const lastAssistantMessage = useMemo(() => {
+    if (!activeSession?.messages?.length) {
+      return "Welcome to the Binary Search inquiry. I'm your Socratiq coach. What specific problem or concept would you like to explore today?";
+    }
+    const last = [...activeSession.messages].reverse().find((m) => m.role === 'assistant');
+    return last?.content ?? "What specific problem or concept would you like to explore today?";
   }, [activeSession?.messages]);
 
   const handleNewChat = (topic: string) => {
     const newSession = createSession(topic);
     setSessions((prev) => [newSession, ...prev]);
     setActiveSessionId(newSession.id);
+    setActiveTopicId(getTopicId(topic));
+    addRecentSession(newSession);
   };
 
   const handleSelectSession = (id: string) => {
     setActiveSessionId(id);
+    const selected = sessions.find((session) => session.id === id);
+    if (selected) {
+      setActiveTopicId(getTopicId(selected.topic));
+    }
   };
+
+  const handleSelectTopic = (topicId: string) => {
+    const topicLabel = topicIdToLabel(topicId);
+    if (!topicLabel) return;
+    handleNewChat(topicLabel);
+  };
+
+  function addRecentSession(session: ChatSession) {
+    setRecentSessions((prev) => {
+      const next: RecentSession = {
+        id: session.id,
+        title: session.title,
+        topic: session.topic.toUpperCase(),
+        createdAt: new Date(),
+      };
+      const filtered = prev.filter((item) => item.id !== session.id);
+      return [next, ...filtered].slice(0, 8);
+    });
+  }
+
+  function getTopicId(topic: string) {
+    const normalized = topic.toLowerCase();
+    if (normalized.includes('binary')) return 'topic-1';
+    if (normalized.includes('merge')) return 'topic-2';
+    if (normalized.includes('percentage')) return 'topic-3';
+    if (normalized.includes('time') || normalized.includes('work')) return 'topic-4';
+    return 'topic-1';
+  }
+
+  function topicIdToLabel(id: string) {
+    switch (id) {
+      case 'topic-1':
+        return 'Binary Search';
+      case 'topic-2':
+        return 'Merge Sort';
+      case 'topic-3':
+        return 'Percentages';
+      case 'topic-4':
+        return 'Time & Work';
+      default:
+        return null;
+    }
+  }
 
   const sendMessage = async () => {
     if (!input.trim() || !activeSession) return;
@@ -53,6 +130,13 @@ export function ChatPage() {
     
     setSessions((prev) => prev.map((s) => s.id === updatedSession.id ? updatedSession : s));
     saveSession(updatedSession);
+    setRecentSessions((prev) =>
+      prev.map((item) =>
+        item.id === updatedSession.id
+          ? { ...item, title: updatedSession.title, topic: updatedSession.topic.toUpperCase() }
+          : item
+      )
+    );
     
     const inputValue = input;
     setInput('');
@@ -100,115 +184,143 @@ export function ChatPage() {
     }
   };
 
-  const recordProgress = async (isCorrect: boolean) => {
-    if (!activeSession) return;
-    const dbTopicId = activeSession.topic.toLowerCase().replace(/ & /g, '-').replace(/ /g, '-');
-    const mode = (dbTopicId === 'percentages' || dbTopicId === 'time-work') ? 'aptitude' : 'dsa';
-      
-    await apiFetch('/progress', {
-      method: 'POST',
-      body: JSON.stringify({
-        sessionId: activeSession.id,
-        topic: dbTopicId,
-        mode: mode,
-        isCorrect,
-        difficulty: 'easy',
-      }),
-    }).catch(console.error);
-  };
-
   return (
-    <div className="flex h-screen w-full bg-black text-white overflow-hidden pt-[72px]">
-      <ChatSidebar 
-        sessions={sessions} 
-        activeSessionId={activeSessionId} 
-        onNewChat={handleNewChat} 
-        onSelectSession={handleSelectSession} 
+    <div className="bg-surface text-on-background min-h-screen flex">
+      <Sidebar
+        items={sidebarItems}
+        activeId={activeSessionId}
+        activeTopicId={activeTopicId}
+        onSelect={handleSelectSession}
+        onSelectTopic={handleSelectTopic}
       />
 
-      <div className="flex-1 flex flex-col relative bg-surface-container-lowest">
-        {/* Header Title */}
-        {activeSession && (
-          <header className="h-14 border-b border-white/5 flex items-center px-6 shrink-0 bg-surface-container-low/50 backdrop-blur-sm z-10 w-full absolute top-0">
-             <span className="font-medium text-sm text-neutral-200 truncate">{activeSession.title}</span>
-             <span className="ml-4 text-[10px] uppercase tracking-widest px-2 py-1 bg-primary/10 text-primary rounded-full">{activeSession.topic}</span>
-          </header>
-        )}
+      <main className="flex-1 min-w-0 flex flex-col bg-surface relative overflow-hidden">
+        <header className="sticky top-0 z-30 bg-surface/80 backdrop-blur-md flex flex-wrap justify-between items-center gap-4 px-6 sm:px-10 h-20 border-b border-white/5">
+          <div className="flex items-center gap-3">
+            <h2 className="text-lg sm:text-xl font-bold text-white">{activeSession?.topic ?? 'Binary Search inquiry'}</h2>
+            <span className="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-400 text-[10px] font-bold uppercase tracking-widest border border-indigo-500/30">
+              Active Insight
+            </span>
+          </div>
+          <div className="flex items-center gap-4 text-white/40">
+            <button className="hover:text-white transition-colors" type="button">
+              <span className="material-symbols-outlined">notifications</span>
+            </button>
+            <button className="hover:text-white transition-colors" type="button">
+              <span className="material-symbols-outlined">settings</span>
+            </button>
+            <button className="bg-white/10 text-white px-4 py-1.5 rounded-lg text-xs font-bold hover:bg-white/20 transition-all" type="button">
+              Upgrade
+            </button>
+          </div>
+        </header>
 
-        {/* Scrollable Messages Area */}
-        <div className="flex-1 overflow-y-auto pb-32 pt-14 px-4 sm:px-12 w-full max-w-4xl mx-auto scroll-smooth">
-          {!activeSession ? (
-            <div className="h-full flex items-center justify-center flex-col opacity-50">
-               <span className="material-symbols-outlined text-6xl mb-4">forum</span>
-               <p className="text-xl font-medium">Select or create a chat to begin.</p>
-            </div>
-          ) : (
-            <div className="space-y-8 py-8">
-              {activeSession.messages.map((msg, idx) => (
-                <div key={idx} className={`flex gap-4 ${msg.role === 'assistant' ? 'items-start' : 'items-center justify-end'}`}>
-                  {msg.role === 'assistant' && (
-                    <div className="w-8 h-8 flex-shrink-0 bg-emerald-700 rounded-full flex items-center justify-center">
-                      <span className="material-symbols-outlined text-sm text-white">psychology</span>
-                    </div>
-                  )}
-                  <div className={`max-w-xl prose prose-invert prose-p:leading-relaxed ${
-                    msg.role === 'user' 
-                      ? 'bg-surface-container-high px-5 py-3 rounded-3xl rounded-tr-sm text-neutral-200'
-                      : 'text-neutral-300'
-                  }`}>
-                    {msg.content}
+        <div className="pt-6 sm:pt-10 h-full flex flex-col">
+        <div className="flex-1 overflow-y-auto px-12 py-12 flex flex-col items-center justify-center space-y-12">
+          <div className="max-w-4xl w-full grid grid-cols-12 gap-8 items-center">
+            <div className="col-span-12 md:col-span-7 space-y-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 text-teal-400 text-xs font-bold uppercase tracking-widest border border-teal-500/20">
+                <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>
+                  auto_awesome
+                </span>
+                Interactive Coaching
+              </div>
+              <h1 className="text-4xl md:text-5xl font-extrabold text-white leading-tight tracking-tight font-['Manrope']">
+                Unlocking the logic of <span className="text-indigo-400 italic">Divide &amp; Conquer</span>.
+              </h1>
+              <div className="bg-surface-container-low p-8 rounded-2xl border border-white/5 shadow-2xl">
+                <div className="flex gap-4">
+                  <div className="w-8 h-8 rounded-full bg-teal-500/20 flex items-center justify-center shrink-0">
+                    <span className="material-symbols-outlined text-teal-400 text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>
+                      psychology
+                    </span>
                   </div>
+                  <p className="text-xl text-on-surface-variant leading-relaxed font-body">"{lastAssistantMessage}"</p>
                 </div>
-              ))}
-              <div ref={messagesEndRef} />
+              </div>
             </div>
-          )}
+            <div className="hidden md:block col-span-5 relative">
+              <div className="absolute inset-0 bg-gradient-to-tr from-indigo-600/10 to-teal-400/10 rounded-3xl blur-3xl"></div>
+              <div className="relative bg-surface-container-high rounded-3xl p-6 border border-white/10 shadow-xl aspect-square flex flex-col items-center justify-center text-center">
+                <div className="w-20 h-20 bg-indigo-500/10 rounded-full flex items-center justify-center mb-4 border border-indigo-500/20">
+                  <span className="material-symbols-outlined text-indigo-400 text-4xl" style={{ fontVariationSettings: "'FILL' 1" }}>
+                    lightbulb
+                  </span>
+                </div>
+                <h4 className="font-bold text-lg text-white mb-2 font-['Manrope']">Did you know?</h4>
+                <p className="text-sm text-on-surface-variant/70">
+                  Binary search reduces time complexity from <span className="font-mono text-indigo-400">O(n)</span> to{' '}
+                  <span className="font-mono text-indigo-400">O(log n)</span>. Imagine finding a word in a 1,000,000 page book in just 20 steps.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap justify-center gap-3 max-w-2xl">
+            {[
+              "Explain the 'middle' calculation",
+              'Show me an iterative example',
+              'When is it slower than linear search?'
+            ].map((prompt) => (
+              <button
+                key={prompt}
+                className="px-5 py-2.5 bg-surface-container-high hover:bg-surface-container-highest border border-white/5 rounded-full text-sm font-semibold text-on-surface-variant transition-all duration-300 flex items-center gap-2"
+                type="button"
+                onClick={() => setInput(prompt)}
+              >
+                <span className="material-symbols-outlined text-sm text-indigo-400">
+                  {prompt.includes('iterative') ? 'code' : prompt.includes('slower') ? 'timer' : 'lightbulb'}
+                </span>
+                {prompt}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Fixed Input Area relative to the chat pane */}
-        <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black via-surface-container-lowest to-transparent pb-6 pt-12">
-          <div className="max-w-4xl mx-auto flex flex-col gap-2">
-             
-            {/* Quick Action Buttons (Mentor UI) */}
-            {activeSession && activeSession.messages.length > 1 && (
-              <div className="flex justify-end gap-2 mb-1 px-4">
-                 <button onClick={() => recordProgress(true)} className="px-3 py-1 bg-white/5 hover:bg-white/10 rounded-full text-[10px] uppercase tracking-wider text-emerald-400 font-bold transition">Mark Correct</button>
-                 <button onClick={() => recordProgress(false)} className="px-3 py-1 bg-white/5 hover:bg-white/10 rounded-full text-[10px] uppercase tracking-wider text-amber-400 font-bold transition">Need Hint</button>
+        <div className="w-full bg-surface/80 backdrop-blur-md px-12 pb-10 pt-4">
+          <div className="max-w-4xl mx-auto">
+            <div className="relative group">
+              <div className="absolute inset-0 bg-white/5 blur-xl rounded-full opacity-0 group-focus-within:opacity-100 transition-opacity"></div>
+              <div className="relative bg-surface-container-low border border-white/10 rounded-[2rem] flex items-center p-2 shadow-2xl transition-all group-focus-within:border-white/20">
+                <textarea
+                  className="flex-1 pl-6 pr-4 py-3 bg-transparent border-none text-white text-lg focus:ring-0 placeholder:text-white/20 resize-none no-scrollbar h-14 flex items-center"
+                  placeholder="Message Socratiq..."
+                  rows={1}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      sendMessage();
+                    }
+                  }}
+                ></textarea>
+                <button
+                  className="w-12 h-12 bg-white text-black rounded-full flex items-center justify-center transition-all duration-300 hover:bg-white/90 active:scale-95 shrink-0 disabled:opacity-50"
+                  type="button"
+                  onClick={sendMessage}
+                  disabled={loading || !input.trim() || !activeSession}
+                >
+                  {loading ? (
+                    <span className="material-symbols-outlined font-bold animate-spin">sync</span>
+                  ) : (
+                    <span className="material-symbols-outlined font-bold">arrow_upward</span>
+                  )}
+                </button>
               </div>
-            )}
-
-            <div className="relative flex items-end gap-2 bg-surface-container-high rounded-[26px] p-2 border border-white/5 shadow-xl">
-              <textarea
-                className="w-full bg-transparent border-none focus:ring-0 text-white placeholder-neutral-500 px-4 py-3 resize-none max-h-32 text-sm leading-relaxed"
-                placeholder="Message Socratiq..."
-                rows={1}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    sendMessage();
-                  }
-                }}
-              />
-              <button
-                className="w-10 h-10 flex flex-shrink-0 items-center justify-center bg-white text-black rounded-full hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100 transition-all mb-1 mr-1"
-                onClick={sendMessage}
-                disabled={loading || !input.trim() || !activeSession}
-              >
-                {loading ? (
-                  <span className="material-symbols-outlined text-[18px] animate-spin">sync</span>
-                ) : (
-                  <span className="material-symbols-outlined text-[18px]">arrow_upward</span>
-                )}
-              </button>
             </div>
-            <div className="text-center text-[10px] text-neutral-600 mt-1">
-              Socratiq AI can make logical mistakes. Verify complex logic.
+            <div className="mt-4 flex flex-col items-center">
+              <p className="text-white/20 text-[10px] uppercase tracking-[0.2em] font-bold">
+                Socratiq AI can make logical mistakes. Verify complex logic.
+              </p>
             </div>
           </div>
         </div>
-      </div>
+
+        <div className="absolute -top-64 -right-64 w-[32rem] h-[32rem] bg-indigo-500/5 rounded-full blur-[120px] pointer-events-none"></div>
+        <div className="absolute -bottom-64 -left-64 w-[32rem] h-[32rem] bg-teal-500/5 rounded-full blur-[120px] pointer-events-none"></div>
+        </div>
+      </main>
     </div>
   );
 }
