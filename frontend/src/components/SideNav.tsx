@@ -1,4 +1,15 @@
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+
 export function SideNav() {
+  const { signOut } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate('/login', { replace: true });
+  };
+
   return (
     <aside className="fixed left-0 top-0 h-full w-72 border-r border-white/5 bg-neutral-950/20 backdrop-blur-md hidden lg:flex flex-col pt-24 pb-8 px-6 z-40">
       <div className="mb-10 px-4">
@@ -60,15 +71,16 @@ export function SideNav() {
           <span className="font-sans uppercase tracking-widest text-[10px]">Help Center</span>
         </a>
 
-        <a
-          className="text-neutral-500 hover:text-white flex items-center gap-3 px-5 py-3 transition-all rounded-2xl hover:bg-white/5"
-          href="#"
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="text-neutral-500 hover:text-white flex items-center gap-3 px-5 py-3 transition-all rounded-2xl hover:bg-white/5 w-full text-left"
         >
           <span className="material-symbols-outlined text-base" data-icon="logout">
             logout
           </span>
           <span className="font-sans uppercase tracking-widest text-[10px]">Sign Out</span>
-        </a>
+        </button>
       </div>
     </aside>
   );

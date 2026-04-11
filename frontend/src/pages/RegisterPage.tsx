@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth, type UserRole } from '../context/AuthContext';
 import VantaBackground from '../components/VantaBackground';
 
 export function RegisterPage() {
-  const { signUp } = useAuth();
+  const { signUp, session, role: userRole, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -27,9 +27,9 @@ export function RegisterPage() {
     try {
       await signUp(email, password, role);
       if (role === 'instructor') {
-        navigate('/instructor');
+        navigate('/instructor', { replace: true });
       } else {
-        navigate('/student');
+        navigate('/student', { replace: true });
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Registration failed');
@@ -239,3 +239,4 @@ export function RegisterPage() {
     </div>
   );
 }
+

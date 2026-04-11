@@ -4,8 +4,7 @@ import { FeatureCard } from '../components/FeatureCard';
 import { PricingCard } from '../components/PricingCard';
 import { useEffect } from 'react';
 
-export function LandingPage() {
-  useEffect(() => {
+export function LandingPage() {  useEffect(() => {
     const canvas = document.getElementById('bg-canvas') as HTMLCanvasElement;
     if (!canvas) return;
 
@@ -678,3 +677,5 @@ export function LandingPage() {
     </div>
   );
 }
+
+
