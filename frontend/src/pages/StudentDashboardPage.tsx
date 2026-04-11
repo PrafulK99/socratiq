@@ -1,8 +1,16 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 export function StudentDashboardPage() {
   const [hoveredZone, setHoveredZone] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const { signOut } = useAuth();
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate('/login', { replace: true });
+  };
 
   return (
     <div className="min-h-screen bg-background text-on-surface flex">
@@ -287,3 +295,4 @@ export function StudentDashboardPage() {
     </div>
   );
 }
+

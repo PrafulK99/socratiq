@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth, type UserRole } from '../context/AuthContext';
 import VantaBackground from '../components/VantaBackground';
 
 export function LoginPage() {
-  const { signIn } = useAuth();
+  const { signIn, session, role: userRole, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -20,9 +20,9 @@ export function LoginPage() {
     try {
       const nextRole = await signIn(email, password);
       if (nextRole === 'instructor') {
-        navigate('/instructor');
+        navigate('/instructor', { replace: true });
       } else {
-        navigate('/student');
+        navigate('/student', { replace: true });
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed');
@@ -216,3 +216,4 @@ export function LoginPage() {
     </div>
   );
 }
+

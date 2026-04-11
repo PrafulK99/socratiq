@@ -1,69 +1,37 @@
 import { useEffect, useRef } from "react";
+import * as THREE from "three";
 
 const VantaBackground = () => {
   const vantaRef = useRef<HTMLDivElement>(null);
   const vantaEffect = useRef<any>(null);
 
   useEffect(() => {
-    const loadScripts = async () => {
+    let isMounted = true;
+
+    const init = async () => {
+      if (!vantaRef.current || vantaEffect.current) return;
       try {
-        // Load THREE.js from unpkg
-        const threeScript = document.createElement('script');
-        threeScript.src = 'https://unpkg.com/three@0.160.0/build/three.min.js';
-        threeScript.async = true;
-        
-        threeScript.onload = () => {
-          console.log("THREE.js loaded successfully");
-          
-          // Load Vanta after THREE.js is ready
-          const vantaScript = document.createElement('script');
-          vantaScript.src = 'https://unpkg.com/vanta@0.5.24/dist/vanta.net.min.js';
-          vantaScript.async = true;
-          
-          vantaScript.onload = () => {
-            console.log("Vanta loaded, initializing effect...");
-            
-            // Small delay to ensure everything is ready
-            setTimeout(() => {
-              if ((window as any).VANTA && (window as any).VANTA.NET && vantaRef.current && !vantaEffect.current) {
-                try {
-                  vantaEffect.current = (window as any).VANTA.NET({
-                    el: vantaRef.current,
-                    THREE: (window as any).THREE,
-                    color: 0x808080,
-                    backgroundColor: 0x000000,
-                    points: 12,
-                    maxDistance: 25,
-                    spacing: 18,
-                  });
-                  console.log("✓ Vanta NET effect initialized successfully!");
-                } catch (err) {
-                  console.error("Error initializing Vanta NET:", err);
-                }
-              }
-            }, 100);
-          };
-          
-          vantaScript.onerror = () => {
-            console.error("Failed to load Vanta script from unpkg");
-          };
-          
-          document.head.appendChild(vantaScript);
-        };
-        
-        threeScript.onerror = () => {
-          console.error("Failed to load THREE.js from unpkg");
-        };
-        
-        document.head.appendChild(threeScript);
+        const mod = await import("vanta/dist/vanta.net.min.js");
+        const NET = (mod as any).default || mod;
+        if (!isMounted || vantaEffect.current) return;
+        vantaEffect.current = NET({
+          el: vantaRef.current,
+          THREE,
+          color: 0x808080,
+          backgroundColor: 0x000000,
+          points: 12,
+          maxDistance: 25,
+          spacing: 18,
+        });
       } catch (error) {
-        console.error("Script loading error:", error);
+        console.error("Error initializing Vanta NET:", error);
       }
     };
 
-    loadScripts();
+    init();
 
     return () => {
+      isMounted = false;
       if (vantaEffect.current) {
         try {
           vantaEffect.current.destroy();
