@@ -1,8 +1,24 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useRef, useCallback } from 'react';
 import { getSessions, createSession, saveSession } from '../lib/chatSession';
 import type { ChatSession, ChatMessage } from '../lib/chatSession';
 import { Sidebar } from '../components/Sidebar';
 import type { RecentSession } from '../components/RecentSessions';
+
+// ─── Text-to-Speech helpers (browser-native, zero dependencies) ─────────────
+
+/** Strips markdown-style formatting so speech sounds natural */
+function cleanForSpeech(text: string): string {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '$1')       // bold
+    .replace(/\*(.*?)\*/g, '$1')           // italic
+    .replace(/[•●▸►]/g, '')               // bullets
+    .replace(/\[([^\]]+)\]/g, '$1')        // brackets
+    .replace(/#{1,6}\s?/g, '')             // headings
+    .replace(/`([^`]+)`/g, '$1')           // inline code
+    .replace(/\n{2,}/g, '. ')              // double newlines → pause
+    .replace(/\n/g, '. ')                  // single newlines → pause
+    .trim();
+}
 
 export function ChatPage() {
   const [sessions, setSessions] = useState<ChatSession[]>([]);
@@ -13,6 +29,38 @@ export function ChatPage() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [isThinking, setIsThinking] = useState(false);
+
+  // ─── TTS State ──────────────────────────────────────────────────────────
+  const [voiceEnabled, setVoiceEnabled] = useState(false);
+  const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
+  const speakingIdxRef = useRef<number | null>(null);
+
+  /** Speak a message and track which bubble is active */
+  const speakText = useCallback((text: string, msgIdx?: number) => {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(cleanForSpeech(text));
+    utterance.rate = 1;
+    utterance.pitch = 1;
+    utterance.lang = 'en-US';
+
+    const idx = msgIdx ?? null;
+    setSpeakingIdx(idx);
+    speakingIdxRef.current = idx;
+
+    utterance.onend = () => { setSpeakingIdx(null); speakingIdxRef.current = null; };
+    utterance.onerror = () => { setSpeakingIdx(null); speakingIdxRef.current = null; };
+
+    window.speechSynthesis.speak(utterance);
+  }, []);
+
+  const stopSpeech = useCallback(() => {
+    window.speechSynthesis.cancel();
+    setSpeakingIdx(null);
+    speakingIdxRef.current = null;
+  }, []);
+
+  // Stop speech when switching sessions
+  useEffect(() => { stopSpeech(); }, [activeSessionId, stopSpeech]);
 
   useEffect(() => {
     const loaded = getSessions();
@@ -49,11 +97,11 @@ export function ChatPage() {
 
   const lastAssistantMessage = useMemo(() => {
     if (!activeSession?.messages?.length) {
-      return "Welcome to the Binary Search inquiry. I'm your Socratiq coach. What specific problem or concept would you like to explore today?";
+      return `Hey there! 👋 I'm your Socratiq coach. Ready to explore ${activeSession?.topic || 'a new topic'}? Just type your first message and let's get started!`;
     }
     const last = [...activeSession.messages].reverse().find((m) => m.role === 'assistant');
-    return last?.content ?? "What specific problem or concept would you like to explore today?";
-  }, [activeSession?.messages]);
+    return last?.content ?? "What would you like to explore? I'm here to guide you through it step by step!";
+  }, [activeSession?.messages, activeSession?.topic]);
 
   const handleNewChat = (topic: string) => {
     const newSession = createSession(topic);
@@ -93,9 +141,11 @@ export function ChatPage() {
   function getTopicId(topic: string) {
     const normalized = topic.toLowerCase();
     if (normalized.includes('binary')) return 'topic-1';
-    if (normalized.includes('merge')) return 'topic-2';
-    if (normalized.includes('percentage')) return 'topic-3';
-    if (normalized.includes('time') || normalized.includes('work')) return 'topic-4';
+    if (normalized.includes('two pointer') || normalized.includes('2 pointer')) return 'topic-2';
+    if (normalized.includes('sliding')) return 'topic-3';
+    if (normalized.includes('merge')) return 'topic-4';
+    if (normalized.includes('percentage')) return 'topic-5';
+    if (normalized.includes('time') || normalized.includes('work')) return 'topic-6';
     return 'topic-1';
   }
 
@@ -104,10 +154,14 @@ export function ChatPage() {
       case 'topic-1':
         return 'Binary Search';
       case 'topic-2':
-        return 'Merge Sort';
+        return 'Two Pointers';
       case 'topic-3':
-        return 'Percentages';
+        return 'Sliding Window';
       case 'topic-4':
+        return 'Merge Sort';
+      case 'topic-5':
+        return 'Percentages';
+      case 'topic-6':
         return 'Time & Work';
       default:
         return null;
@@ -160,13 +214,19 @@ export function ChatPage() {
 
       const data = await response.json();
 
+      const assistantMsg = data.message as string;
       const finalSession: ChatSession = { 
         ...updatedSession, 
-        messages: [...updatedMsgs, { role: 'assistant', content: data.message } as ChatMessage] 
+        messages: [...updatedMsgs, { role: 'assistant', content: assistantMsg } as ChatMessage] 
       };
       
       setSessions((prev) => prev.map((s) => s.id === finalSession.id ? finalSession : s));
       saveSession(finalSession);
+
+      // Auto-play voice when voice mode is enabled
+      if (voiceEnabled) {
+        speakText(assistantMsg, updatedMsgs.length); // index of the new assistant message
+      }
       
     } catch (err) {
       console.error(err);
@@ -204,6 +264,22 @@ export function ChatPage() {
             </span>
           </div>
           <div className="flex items-center gap-4 text-white/40">
+            {/* Voice toggle */}
+            <button
+              onClick={() => { setVoiceEnabled((v) => !v); if (voiceEnabled) stopSpeech(); }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${
+                voiceEnabled
+                  ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/30'
+                  : 'bg-white/5 text-white/50 border-white/10 hover:bg-white/10 hover:text-white/70'
+              }`}
+              type="button"
+              title={voiceEnabled ? 'Voice auto-play ON — click to turn off' : 'Voice auto-play OFF — click to turn on'}
+            >
+              <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: voiceEnabled ? "'FILL' 1" : undefined }}>
+                {voiceEnabled ? 'volume_up' : 'volume_off'}
+              </span>
+              {voiceEnabled ? 'Voice ON' : 'Voice OFF'}
+            </button>
             <button className="hover:text-white transition-colors" type="button">
               <span className="material-symbols-outlined">notifications</span>
             </button>
@@ -228,7 +304,7 @@ export function ChatPage() {
                     Interactive Coaching
                   </div>
                   <h1 className="text-4xl md:text-5xl font-extrabold text-white leading-tight tracking-tight">
-                    Unlocking the logic of <span className="text-indigo-400 italic">Divide &amp; Conquer</span>.
+                    Let's master <span className="text-indigo-400 italic">{activeSession?.topic || 'algorithms'}</span> together.
                   </h1>
                   <div className="bg-surface-container-low p-8 rounded-2xl border border-white/5 shadow-2xl">
                     <div className="flex gap-4">
@@ -251,12 +327,46 @@ export function ChatPage() {
                         <span className="material-symbols-outlined text-sm text-white">psychology</span>
                       </div>
                     )}
-                    <div className={`max-w-xl px-5 py-3 rounded-3xl ${
+                    <div className={`max-w-xl rounded-3xl ${
                       msg.role === 'user' 
-                        ? 'bg-surface-container-high text-neutral-200 rounded-tr-sm'
+                        ? 'px-5 py-3 bg-surface-container-high text-neutral-200 rounded-tr-sm'
                         : 'bg-blue-900/30 border border-blue-500/30 rounded-xl text-blue-100'
                     }`}>
-                      {msg.content}
+                      {msg.role === 'assistant' ? (
+                        <div className="group relative">
+                          <div className="px-5 py-3 whitespace-pre-line">{msg.content}</div>
+                          {/* TTS speaker button — appears on hover or when speaking */}
+                          <div className={`flex items-center gap-1 px-3 pb-2 pt-0 transition-opacity duration-200 ${
+                            speakingIdx === idx ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                          }`}>
+                            <button
+                              onClick={() => speakingIdx === idx ? stopSpeech() : speakText(msg.content, idx)}
+                              className={`flex items-center gap-1 text-[11px] font-medium rounded-md px-2 py-1 transition-all ${
+                                speakingIdx === idx
+                                  ? 'bg-emerald-500/20 text-emerald-400'
+                                  : 'text-blue-300/60 hover:text-blue-200 hover:bg-white/5'
+                              }`}
+                              title={speakingIdx === idx ? 'Stop speaking' : 'Play explanation'}
+                              type="button"
+                            >
+                              <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: speakingIdx === idx ? "'FILL' 1" : undefined }}>
+                                {speakingIdx === idx ? 'stop_circle' : 'volume_up'}
+                              </span>
+                              {speakingIdx === idx ? 'Stop' : 'Listen'}
+                            </button>
+                            {speakingIdx === idx && (
+                              <span className="flex gap-0.5 ml-1">
+                                <span className="w-1 h-3 bg-emerald-400 rounded-full animate-pulse" />
+                                <span className="w-1 h-4 bg-emerald-400 rounded-full animate-pulse" style={{ animationDelay: '150ms' }} />
+                                <span className="w-1 h-2 bg-emerald-400 rounded-full animate-pulse" style={{ animationDelay: '300ms' }} />
+                                <span className="w-1 h-3 bg-emerald-400 rounded-full animate-pulse" style={{ animationDelay: '100ms' }} />
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="px-5 py-3">{msg.content}</div>
+                      )}
                     </div>
                   </div>
                 ))}

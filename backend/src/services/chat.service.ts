@@ -9,6 +9,7 @@ import {
   evaluateAndProgress,
   isFirstMessage,
   getStagePrompt,
+  detectTopic,
 } from "./session.service";
 
 interface HandleChatInput {
@@ -143,7 +144,9 @@ export async function handleChat(input: HandleChatInput) {
   const history = await getSessionHistory(sessionId);
 
   // --- Session state layer: initialize or retrieve the Socratic session ---
-  const session = getOrCreateSession(sessionId, topic);
+  // On first message, detect topic from user input if not explicitly provided
+  const resolvedTopic = topic || detectTopic(message);
+  const session = getOrCreateSession(sessionId, resolvedTopic);
 
   const userMessage: ChatMessage & {
     user_id?: string | null;
@@ -152,7 +155,7 @@ export async function handleChat(input: HandleChatInput) {
     session_id: sessionId,
     role: "user",
     content: message,
-    topic: topic || null,
+    topic: session.topic || null,
     mode: mode || null,
     user_id: userId,
   };
@@ -168,7 +171,7 @@ export async function handleChat(input: HandleChatInput) {
 
   // --- Stage-based response: first message gets the opening Socratic question ---
   if (isFirstMessage(sessionId, history.length)) {
-    reply = getStagePrompt(session.stage);
+    reply = getStagePrompt(session.stage, session.topic);
     responseSource = "session_stage";
   } else {
     // --- Evaluate user message for stage transitions via keyword rules ---
