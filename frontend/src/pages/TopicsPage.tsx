@@ -101,9 +101,28 @@ const MOCK_TOPICS: Topic[] = [
   },
 ];
 
+const PROCTORING_KEY = 'socratiq_proctoring';
+
 export function TopicsPage() {
   const [topics, setTopics] = useState<Topic[]>(MOCK_TOPICS);
   const [mode, setMode] = useState<'dsa' | 'aptitude'>('dsa');
+  const [proctoringNotes, setProctoringNotes] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    const raw = localStorage.getItem(PROCTORING_KEY);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw) as Record<string, { reason?: string }>;
+        const notes: Record<string, string> = {};
+        Object.entries(parsed).forEach(([key, value]) => {
+          if (value?.reason) notes[key] = value.reason;
+        });
+        setProctoringNotes(notes);
+      } catch {
+        setProctoringNotes({});
+      }
+    }
+  }, []);
 
   useEffect(() => {
     // Try to fetch from API, fall back to mock data if it fails
@@ -242,6 +261,7 @@ export function TopicsPage() {
                 assessmentTime={topic.assessmentTime || '30 mins'}
                 averageScore={topic.averageScore || 0}
                 isWide={index === filtered.length - 1 && filtered.length % 2 === 1}
+                assessmentNote={proctoringNotes[topic.id]}
               />
             ))}
           </div>
