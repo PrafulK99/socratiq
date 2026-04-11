@@ -35,18 +35,6 @@ function AppLayout() {
 
   return (
     <div className="min-h-screen dark bg-black text-on-surface">
-      {session && (
-        <div className="fixed top-4 right-4 z-50">
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white text-black text-xs font-bold uppercase tracking-widest shadow-lg hover:scale-[1.02] active:scale-[0.98]"
-          >
-            <span className="material-symbols-outlined text-sm">logout</span>
-            Logout
-          </button>
-        </div>
-      )}
       <Outlet />
     </div>
   );

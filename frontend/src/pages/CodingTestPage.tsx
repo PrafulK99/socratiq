@@ -106,14 +106,21 @@ export function CodingTestPage() {
   const [loading, setLoading] = useState(true);
   const [timeRemaining, setTimeRemaining] = useState(20 * 60); // 20 minutes
 
+  // Check navigation requirements on mount
   useEffect(() => {
     if (!topicId || !assessmentState) {
       navigate('/topics');
-      return;
+    } else {
+      setLoading(false);
     }
-    initializeCode();
-    setLoading(false);
   }, [topicId, assessmentState, navigate]);
+
+  // Update code when problem or language changes
+  useEffect(() => {
+    const problem = CODING_PROBLEMS[currentProblemIdx];
+    const starter = problem.starterCode[language] || '';
+    setCode(starter);
+  }, [currentProblemIdx, language]);
 
   // Timer logic
   useEffect(() => {
@@ -122,12 +129,6 @@ export function CodingTestPage() {
     }, 1000);
     return () => clearInterval(timer);
   }, []);
-
-  const initializeCode = () => {
-    const problem = CODING_PROBLEMS[currentProblemIdx];
-    const starter = problem.starterCode[language] || '';
-    setCode(starter);
-  };
 
   const handleLanguageChange = (newLanguage: 'javascript' | 'python' | 'java' | 'cpp') => {
     setLanguage(newLanguage);
