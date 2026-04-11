@@ -10,6 +10,18 @@ export interface ProgressRecordInput {
   difficulty?: "easy" | "medium" | "hard";
 }
 
+export interface ProgressRecord {
+  id?: string;
+  user_id: string;
+  session_id: string;
+  topic: string;
+  mode: "dsa" | "aptitude" | string;
+  is_correct: boolean;
+  hint_level?: number | null;
+  difficulty?: string | null;
+  created_at?: string;
+}
+
 export async function recordProgress(input: ProgressRecordInput) {
   const { error } = await supabase.from("progress_records").insert({
     user_id: input.userId,
@@ -28,31 +40,37 @@ export async function recordProgress(input: ProgressRecordInput) {
   return { ok: true };
 }
 
-export async function getProgressByUser(userId: string) {
-  const { data, error } = await supabase
-    .from("progress_records")
-    .select("id, user_id, session_id, topic, mode, is_correct, hint_level, difficulty, created_at")
-    .eq("user_id", userId)
-    .order("created_at", { ascending: true });
-
-  if (error) {
-    throw new Error(`Failed to fetch progress: ${error.message}`);
-  }
-
-  return data || [];
+function sortByCreatedAt<T extends { created_at?: string }>(rows: T[]) {
+  return rows.sort((a, b) => {
+    const aTime = a.created_at ? Date.parse(a.created_at) : 0;
+    const bTime = b.created_at ? Date.parse(b.created_at) : 0;
+    return aTime - bTime;
+  });
 }
 
-export async function getProgressByUserTopic(userId: string, topic: string) {
+export async function getProgressByUser(userId: string): Promise<ProgressRecord[]> {
   const { data, error } = await supabase
     .from("progress_records")
     .select("id, user_id, session_id, topic, mode, is_correct, hint_level, difficulty, created_at")
-    .eq("user_id", userId)
-    .eq("topic", topic)
-    .order("created_at", { ascending: true });
+    .eq("user_id", userId);
 
   if (error) {
     throw new Error(`Failed to fetch progress: ${error.message}`);
   }
 
-  return data || [];
+  return sortByCreatedAt((data || []) as unknown as ProgressRecord[]);
+}
+
+export async function getProgressByUserTopic(userId: string, topic: string): Promise<ProgressRecord[]> {
+  const { data, error } = await supabase
+    .from("progress_records")
+    .select("id, user_id, session_id, topic, mode, is_correct, hint_level, difficulty, created_at")
+    .eq("user_id", userId)
+    .eq("topic", topic);
+
+  if (error) {
+    throw new Error(`Failed to fetch progress: ${error.message}`);
+  }
+
+  return sortByCreatedAt((data || []) as unknown as ProgressRecord[]);
 }
