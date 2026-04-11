@@ -1,0 +1,87 @@
+[
+  {
+    "id": "test-bs",
+    "title": "Binary Search Topic Test",
+    "domain": "DSA",
+    "type": "topic",
+    "topic": "Binary Search",
+    "mcqFile": "binarySearch.mcq.json",
+    "codingQuestionId": "code-bs-1",
+    "totalMarks": 20,
+    "mcqMarks": 10,
+    "codingMarks": 10,
+    "durationMinutes": 20
+  },
+  {
+    "id": "test-ms",
+    "title": "Merge Sort Topic Test",
+    "domain": "DSA",
+    "type": "topic",
+    "topic": "Merge Sort",
+    "mcqFile": "mergeSort.mcq.json",
+    "codingQuestionId": "code-ms-1",
+    "totalMarks": 20,
+    "mcqMarks": 10,
+    "codingMarks": 10,
+    "durationMinutes": 20
+  },
+  {
+    "id": "test-pc",
+    "title": "Percentages Topic Test",
+    "domain": "Aptitude",
+    "type": "topic",
+    "topic": "Percentages",
+    "mcqFile": "percentages.mcq.json",
+    "totalMarks": 10,
+    "mcqMarks": 10,
+    "durationMinutes": 15
+  },
+  {
+    "id": "test-tw",
+    "title": "Time and Work Topic Test",
+    "domain": "Aptitude",
+    "type": "topic",
+    "topic": "Time and Work",
+    "mcqFile": "timeAndWork.mcq.json",
+    "totalMarks": 10,
+    "mcqMarks": 10,
+    "durationMinutes": 15
+  },
+  {
+    "id": "test-dsa-cum",
+    "title": "DSA Cumulative Test",
+    "domain": "DSA",
+    "type": "cumulative",
+    "topic": "Binary Search + Merge Sort",
+    "mcqFile": "dsaCumulative.mcq.json",
+    "codingQuestionId": "code-dsa-1",
+    "totalMarks": 25,
+    "mcqMarks": 15,
+    "codingMarks": 10,
+    "durationMinutes": 25
+  },
+  {
+    "id": "test-apt-cum",
+    "title": "Aptitude Cumulative Test",
+    "domain": "Aptitude",
+    "type": "cumulative",
+    "topic": "Percentages + Time and Work",
+    "mcqFile": "aptitudeCumulative.mcq.json",
+    "totalMarks": 15,
+    "mcqMarks": 15,
+    "durationMinutes": 20
+  },
+  {
+    "id": "test-mixed-cum",
+    "title": "Full Cumulative Test",
+    "domain": "Mixed",
+    "type": "cumulative",
+    "topic": "DSA + Aptitude",
+    "mcqFile": "mixedCumulative.mcq.json",
+    "codingQuestionId": "code-bs-2",
+    "totalMarks": 25,
+    "mcqMarks": 15,
+    "codingMarks": 10,
+    "durationMinutes": 30
+  }
+]

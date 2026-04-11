@@ -1,0 +1,58 @@
+[
+  {
+    "id": "dsa-c-1",
+    "question": "Binary search requires the array to be:",
+    "options": ["Unsorted", "Sorted", "Random", "Reversed only"],
+    "correctIndex": 1,
+    "explanation": "Binary search relies on ordering."
+  },
+  {
+    "id": "dsa-c-2",
+    "question": "Merge sort time complexity is:",
+    "options": ["O(n^2)", "O(n log n)", "O(log n)", "O(n)"],
+    "correctIndex": 1,
+    "explanation": "Each level merges n elements for log n levels."
+  },
+  {
+    "id": "dsa-c-3",
+    "question": "Binary search mid safe formula is:",
+    "options": ["(l+r)/2", "l+(r-l)/2", "(l*r)/2", "(l-r)/2"],
+    "correctIndex": 1,
+    "explanation": "It prevents overflow."
+  },
+  {
+    "id": "dsa-c-4",
+    "question": "Merge sort is stable if:",
+    "options": ["Order of equals preserved", "In-place", "No recursion", "Uses stack"],
+    "correctIndex": 0,
+    "explanation": "Stability preserves equal order."
+  },
+  {
+    "id": "dsa-c-5",
+    "question": "Binary search time complexity is:",
+    "options": ["O(n)", "O(log n)", "O(n log n)", "O(1)"],
+    "correctIndex": 1,
+    "explanation": "Halves each step."
+  },
+  {
+    "id": "dsa-c-6",
+    "question": "Merge step merges:",
+    "options": ["Two sorted arrays", "Two unsorted arrays", "One array", "Three arrays"],
+    "correctIndex": 0,
+    "explanation": "It merges two sorted halves."
+  },
+  {
+    "id": "dsa-c-7",
+    "question": "Iterative binary search space complexity is:",
+    "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+    "correctIndex": 0,
+    "explanation": "No recursion stack."
+  },
+  {
+    "id": "dsa-c-8",
+    "question": "Merge sort space complexity is:",
+    "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+    "correctIndex": 2,
+    "explanation": "Uses auxiliary array."
+  }
+]

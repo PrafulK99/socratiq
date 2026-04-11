@@ -10,6 +10,9 @@ import { TopicsPage } from './pages/TopicsPage';
 import { ChatPage } from './pages/ChatPage';
 import { AssessmentPage } from './pages/AssessmentPage';
 import { ResultsPage } from './pages/ResultsPage';
+import { AssessmentLandingPage } from './pages/assessment/AssessmentLandingPage';
+import { AssessmentTestPage } from './pages/assessment/AssessmentTestPage';
+import { AssessmentResultPage } from './pages/assessment/AssessmentResultPage';
 
 function AuthLayoutPage() {
   return (
@@ -35,7 +38,7 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
-      
+
       <Route element={<AuthLayoutPage />}>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
@@ -48,6 +51,9 @@ function AppRoutes() {
           <Route path="/chat" element={<ChatPage />} />
           <Route path="/assessment/:topicId" element={<AssessmentPage />} />
           <Route path="/results" element={<ResultsPage />} />
+          <Route path="/assessments" element={<AssessmentLandingPage />} />
+          <Route path="/assessments/:testId" element={<AssessmentTestPage />} />
+          <Route path="/assessments/result" element={<AssessmentResultPage />} />
         </Route>
 
         <Route element={<ProtectedRoute role="instructor" />}>
