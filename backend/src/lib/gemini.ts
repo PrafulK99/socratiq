@@ -1,7 +1,7 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 const apiKey = process.env.GEMINI_API_KEY;
-const modelName = process.env.GEMINI_MODEL || "gemini-1.5-flash";
+const modelName = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
 if (!apiKey) {
   throw new Error("Missing GEMINI_API_KEY in environment");
