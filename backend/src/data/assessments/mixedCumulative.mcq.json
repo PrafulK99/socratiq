@@ -1,0 +1,58 @@
+[
+  {
+    "id": "mx-c-1",
+    "question": "Binary search time complexity is:",
+    "options": ["O(n)", "O(log n)", "O(n log n)", "O(1)"],
+    "correctIndex": 1,
+    "explanation": "Binary search halves the array."
+  },
+  {
+    "id": "mx-c-2",
+    "question": "Merge sort space complexity is:",
+    "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+    "correctIndex": 2,
+    "explanation": "Merge uses extra array."
+  },
+  {
+    "id": "mx-c-3",
+    "question": "Percentage formula is:",
+    "options": ["(part/whole)*100", "part/whole", "whole/part", "(whole/part)*100"],
+    "correctIndex": 0,
+    "explanation": "Percent = (part/whole)*100."
+  },
+  {
+    "id": "mx-c-4",
+    "question": "If A finishes in 10 days, one day work is:",
+    "options": ["1/5", "1/10", "1/12", "10"],
+    "correctIndex": 1,
+    "explanation": "One day work = 1/10."
+  },
+  {
+    "id": "mx-c-5",
+    "question": "Binary search requires the array to be:",
+    "options": ["Sorted", "Unsorted", "Random", "Reversed only"],
+    "correctIndex": 0,
+    "explanation": "Binary search relies on ordering."
+  },
+  {
+    "id": "mx-c-6",
+    "question": "Merge step combines:",
+    "options": ["Two sorted arrays", "Two unsorted arrays", "One array", "Three arrays"],
+    "correctIndex": 0,
+    "explanation": "Merge combines sorted halves."
+  },
+  {
+    "id": "mx-c-7",
+    "question": "Percent increase formula is:",
+    "options": ["(new-old)/old*100", "(old-new)/old*100", "(new-old)/new*100", "(old-new)/new*100"],
+    "correctIndex": 0,
+    "explanation": "Increase = (new-old)/old*100."
+  },
+  {
+    "id": "mx-c-8",
+    "question": "Combined work formula for A in x and B in y days is:",
+    "options": ["1/(1/x + 1/y)", "(x+y)/2", "x+y", "x*y"],
+    "correctIndex": 0,
+    "explanation": "Rates add: 1/x + 1/y."
+  }
+]

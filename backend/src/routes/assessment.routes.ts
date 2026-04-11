@@ -1,11 +1,27 @@
 import express from "express";
-import { assessmentUnlockHandler, assessmentSubmitHandler, assessmentQuestionsHandler } from "../controllers/assessment.controller";
+import {
+  assessmentTestsHandler,
+  assessmentTestDetailHandler,
+  submitMcqHandler,
+  submitCodeHandler,
+  submitFullHandler,
+  assessmentUnlockLegacyHandler,
+  assessmentQuestionsLegacyHandler,
+  assessmentSubmitLegacyHandler,
+} from "../controllers/assessment.controller";
 import { requireAuth } from "../middleware/auth.middleware";
 
 const router = express.Router();
 
-router.post("/unlock-check", requireAuth, assessmentUnlockHandler);
-router.post("/submit", requireAuth, assessmentSubmitHandler);
-router.get("/questions", requireAuth, assessmentQuestionsHandler);
+router.get("/tests", requireAuth, assessmentTestsHandler);
+router.get("/tests/:testId", requireAuth, assessmentTestDetailHandler);
+router.post("/submit-mcq", requireAuth, submitMcqHandler);
+router.post("/submit-code", requireAuth, submitCodeHandler);
+router.post("/submit-full", requireAuth, submitFullHandler);
+
+// Legacy endpoints for existing AssessmentPage.tsx
+router.post("/unlock-check", requireAuth, assessmentUnlockLegacyHandler);
+router.get("/questions", requireAuth, assessmentQuestionsLegacyHandler);
+router.post("/submit", requireAuth, assessmentSubmitLegacyHandler);
 
 export default router;

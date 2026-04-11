@@ -1,0 +1,58 @@
+[
+  {
+    "id": "ap-c-1",
+    "question": "Percentage means:",
+    "options": ["Per ten", "Per hundred", "Per thousand", "Per million"],
+    "correctIndex": 1,
+    "explanation": "Percent means per hundred."
+  },
+  {
+    "id": "ap-c-2",
+    "question": "Percent increase formula is:",
+    "options": ["(old-new)/old*100", "(new-old)/old*100", "(old-new)/new*100", "(new-old)/new*100"],
+    "correctIndex": 1,
+    "explanation": "Increase = (new-old)/old*100."
+  },
+  {
+    "id": "ap-c-3",
+    "question": "If A finishes in 10 days, one day work is:",
+    "options": ["1/5", "1/10", "1/12", "10"],
+    "correctIndex": 1,
+    "explanation": "One day work = 1/10."
+  },
+  {
+    "id": "ap-c-4",
+    "question": "LCM method in time and work is used to:",
+    "options": ["Avoid fractions", "Increase time", "Reduce work", "Eliminate rates"],
+    "correctIndex": 0,
+    "explanation": "LCM makes rates integers."
+  },
+  {
+    "id": "ap-c-5",
+    "question": "If 40% of a number is 80, the number is:",
+    "options": ["100", "200", "160", "120"],
+    "correctIndex": 1,
+    "explanation": "80/0.4 = 200."
+  },
+  {
+    "id": "ap-c-6",
+    "question": "If A takes 6 days and B takes 12 days together they take:",
+    "options": ["4", "5", "6", "8"],
+    "correctIndex": 0,
+    "explanation": "1/6+1/12=1/4 => 4 days."
+  },
+  {
+    "id": "ap-c-7",
+    "question": "Successive change: +20% then -10% gives:",
+    "options": ["+10%", "+8%", "+12%", "+9%"],
+    "correctIndex": 1,
+    "explanation": "Net = 20-10-(20*10/100)=8%."
+  },
+  {
+    "id": "ap-c-8",
+    "question": "Men-days concept implies work is proportional to:",
+    "options": ["Men only", "Days only", "Men x Days", "Speed only"],
+    "correctIndex": 2,
+    "explanation": "Work = men x days."
+  }
+]

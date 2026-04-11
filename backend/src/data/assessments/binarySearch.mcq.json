@@ -1,0 +1,58 @@
+[
+  {
+    "id": "bs-mcq-1",
+    "question": "Binary search works only when the array is:",
+    "options": ["Unsorted", "Sorted", "Random", "Reversed only"],
+    "correctIndex": 1,
+    "explanation": "Binary search relies on ordering to discard half the search space."
+  },
+  {
+    "id": "bs-mcq-2",
+    "question": "Time complexity of binary search (worst case) is:",
+    "options": ["O(n)", "O(log n)", "O(n log n)", "O(1)"],
+    "correctIndex": 1,
+    "explanation": "Each step halves the search space."
+  },
+  {
+    "id": "bs-mcq-3",
+    "question": "Space complexity of iterative binary search is:",
+    "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+    "correctIndex": 0,
+    "explanation": "Iterative uses constant extra memory."
+  },
+  {
+    "id": "bs-mcq-4",
+    "question": "Which mid computation avoids overflow?",
+    "options": ["(l+r)/2", "l+(r-l)/2", "(l*r)/2", "(l-r)/2"],
+    "correctIndex": 1,
+    "explanation": "l+(r-l)/2 prevents l+r overflow."
+  },
+  {
+    "id": "bs-mcq-5",
+    "question": "Binary search is an example of:",
+    "options": ["Greedy", "Divide and Conquer", "Dynamic Programming", "Backtracking"],
+    "correctIndex": 1,
+    "explanation": "It divides the problem into halves recursively/iteratively."
+  },
+  {
+    "id": "bs-mcq-6",
+    "question": "If target < mid value, which side do you search next (ascending array)?",
+    "options": ["Right", "Left", "Both", "Random"],
+    "correctIndex": 1,
+    "explanation": "All values to the right are larger."
+  },
+  {
+    "id": "bs-mcq-7",
+    "question": "A common bug in binary search is:",
+    "options": ["Using l<r loop and missing last element", "Using <= for comparison", "Sorting array first", "Using mid variable"],
+    "correctIndex": 0,
+    "explanation": "Using l<r can miss the last candidate."
+  },
+  {
+    "id": "bs-mcq-8",
+    "question": "Binary search vs linear search: which is true?",
+    "options": ["Binary search works on unsorted arrays", "Binary search is O(log n), linear is O(n)", "Linear search is always faster", "Binary search uses more space"],
+    "correctIndex": 1,
+    "explanation": "Binary search needs sorting but is logarithmic time."
+  }
+]

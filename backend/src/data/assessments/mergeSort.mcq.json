@@ -1,0 +1,58 @@
+[
+  {
+    "id": "ms-mcq-1",
+    "question": "Merge sort follows which paradigm?",
+    "options": ["Greedy", "Divide and Conquer", "Dynamic Programming", "Backtracking"],
+    "correctIndex": 1,
+    "explanation": "It splits, sorts, and merges."
+  },
+  {
+    "id": "ms-mcq-2",
+    "question": "Time complexity of merge sort is:",
+    "options": ["O(n^2)", "O(n log n)", "O(log n)", "O(n)"],
+    "correctIndex": 1,
+    "explanation": "Each level merges n elements for log n levels."
+  },
+  {
+    "id": "ms-mcq-3",
+    "question": "Space complexity of merge sort is:",
+    "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+    "correctIndex": 2,
+    "explanation": "Merge uses an auxiliary array of size n."
+  },
+  {
+    "id": "ms-mcq-4",
+    "question": "Merge sort is stable if:",
+    "options": ["It always swaps", "It preserves order of equal elements", "It is in-place", "It is recursive"],
+    "correctIndex": 1,
+    "explanation": "Stability means equal elements keep relative order."
+  },
+  {
+    "id": "ms-mcq-5",
+    "question": "The merge step combines:",
+    "options": ["Two unsorted arrays", "Two sorted arrays", "Three arrays", "A sorted and unsorted array"],
+    "correctIndex": 1,
+    "explanation": "The merge step merges two sorted halves."
+  },
+  {
+    "id": "ms-mcq-6",
+    "question": "Base case of merge sort recursion is:",
+    "options": ["Array size 0 or 1", "Array size 2", "Array size 3", "Array size n"],
+    "correctIndex": 0,
+    "explanation": "An array of size 0 or 1 is already sorted."
+  },
+  {
+    "id": "ms-mcq-7",
+    "question": "Which is a common mistake in merge sort implementation?",
+    "options": ["Wrong mid calculation", "Using recursion", "Using comparisons", "Using a temp array"],
+    "correctIndex": 0,
+    "explanation": "Incorrect mid leads to infinite recursion or missed elements."
+  },
+  {
+    "id": "ms-mcq-8",
+    "question": "Merge sort vs quicksort: which is true?",
+    "options": ["Merge sort is in-place", "Quicksort guarantees O(n log n)", "Merge sort uses extra space", "Quicksort is always stable"],
+    "correctIndex": 2,
+    "explanation": "Merge sort uses extra memory but guarantees O(n log n)."
+  }
+]
