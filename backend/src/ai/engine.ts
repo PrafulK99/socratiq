@@ -62,6 +62,21 @@ async function callGemini(prompt: string, demoMode?: boolean): Promise<string> {
   }
 }
 
+function detectIntent(input: string): "learn" | "answer" {
+  const lower = input.toLowerCase();
+
+  if (
+    lower.includes("learn") ||
+    lower.includes("what is") ||
+    lower.includes("explain") ||
+    lower.includes("help me")
+  ) {
+    return "learn";
+  }
+
+  return "answer";
+}
+
 export async function generateAIResponse(input: {
   question: string;
   userAnswer: string;
@@ -76,6 +91,18 @@ export async function generateAIResponse(input: {
   hintLevel: number;
   weaknesses: string[];
 }> {
+  const intent = detectIntent(input.userAnswer);
+
+  if (intent === "learn") {
+    return {
+      message:
+        "Great — let's build this step by step. Binary search works on a specific type of array. What property must the array have for binary search to work?",
+      nextDifficulty: "easy",
+      hintLevel: 0,
+      weaknesses: [],
+    };
+  }
+
   // 1. Get current hint level based on current failed attempts
   let hintLevel = getHintLevel(input.attempts) as 0 | 1 | 2 | 3;
   if (input.demoMode) {
