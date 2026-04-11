@@ -11,18 +11,17 @@ const VantaBackground = () => {
     const init = async () => {
       if (!vantaRef.current || vantaEffect.current) return;
       try {
-        const mod = await import("vanta/dist/vanta.net.min.js");
-        const NET = (mod as any).default;
-        if (!isMounted || vantaEffect.current) return;
-        
+        (window as any).THREE = { ...THREE, VertexColors: true };
+        await import("vanta/dist/vanta.net.min.js");
+        const NET = (window as any).VANTA?.NET;
         if (typeof NET !== 'function') {
-          console.error("NET export is not a function");
+          console.error('NET export is not a function', (window as any).VANTA);
           return;
         }
-
+        if (!isMounted || vantaEffect.current) return;
         vantaEffect.current = NET({
           el: vantaRef.current,
-          THREE,
+          THREE: (window as any).THREE,
           color: 0x808080,
           backgroundColor: 0x000000,
           points: 12,
