@@ -37,9 +37,6 @@ export function StudentDashboardPage() {
           <Link to="/topics" className="flex items-center gap-3.5 p-3 text-neutral-400 hover:text-white hover:bg-white/5 rounded-xl transition-all cursor-pointer text-sm font-medium">
             <span className="material-symbols-outlined text-[20px]">lightbulb</span> Topics
           </Link>
-          <Link to="/progress" className="flex items-center gap-3.5 p-3 text-neutral-400 hover:text-white hover:bg-white/5 rounded-xl transition-all cursor-pointer text-sm font-medium">
-            <span className="material-symbols-outlined text-[20px]">history</span> History
-          </Link>
 
           {/* Recent Activity */}
           <div className="mt-10 pt-8 border-t border-white/5">

@@ -143,7 +143,6 @@ export function ChatPage() {
     setLoading(true);
 
     try {
-      console.log("Sending request...");
       const response = await fetch("http://localhost:5000/session/respond", {
         method: "POST",
         headers: {
@@ -158,7 +157,6 @@ export function ChatPage() {
       });
 
       const data = await response.json();
-      console.log("Response:", data);
 
       const finalSession: ChatSession = { 
         ...updatedSession, 
@@ -171,7 +169,7 @@ export function ChatPage() {
     } catch (err) {
       console.error(err);
       
-      // Fallback response explicitly handled
+      // Fallback response
       const fallbackSession: ChatSession = { 
         ...updatedSession, 
         messages: [...updatedMsgs, { role: 'assistant', content: "You're on the right track — what could you refine?" } as ChatMessage] 
@@ -216,109 +214,86 @@ export function ChatPage() {
         </header>
 
         <div className="pt-6 sm:pt-10 h-full flex flex-col">
-        <div className="flex-1 overflow-y-auto px-12 py-12 flex flex-col items-center justify-center space-y-12">
-          <div className="max-w-4xl w-full grid grid-cols-12 gap-8 items-center">
-            <div className="col-span-12 md:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 text-teal-400 text-xs font-bold uppercase tracking-widest border border-teal-500/20">
-                <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>
-                  auto_awesome
-                </span>
-                Interactive Coaching
-              </div>
-              <h1 className="text-4xl md:text-5xl font-extrabold text-white leading-tight tracking-tight font-['Manrope']">
-                Unlocking the logic of <span className="text-indigo-400 italic">Divide &amp; Conquer</span>.
-              </h1>
-              <div className="bg-surface-container-low p-8 rounded-2xl border border-white/5 shadow-2xl">
-                <div className="flex gap-4">
-                  <div className="w-8 h-8 rounded-full bg-teal-500/20 flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-teal-400 text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>
-                      psychology
+          <div className="flex-1 overflow-y-auto px-6 sm:px-12 py-8 flex flex-col items-center justify-start space-y-6">
+            {activeSession && activeSession.messages.length === 0 ? (
+              <div className="max-w-4xl w-full grid grid-cols-12 gap-8 items-center">
+                <div className="col-span-12 md:col-span-7 space-y-6">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 text-teal-400 text-xs font-bold uppercase tracking-widest border border-teal-500/20">
+                    <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>
+                      auto_awesome
                     </span>
+                    Interactive Coaching
                   </div>
-                  <p className="text-xl text-on-surface-variant leading-relaxed font-body">"{lastAssistantMessage}"</p>
+                  <h1 className="text-4xl md:text-5xl font-extrabold text-white leading-tight tracking-tight">
+                    Unlocking the logic of <span className="text-indigo-400 italic">Divide &amp; Conquer</span>.
+                  </h1>
+                  <div className="bg-surface-container-low p-8 rounded-2xl border border-white/5 shadow-2xl">
+                    <div className="flex gap-4">
+                      <div className="w-8 h-8 rounded-full bg-teal-500/20 flex items-center justify-center shrink-0">
+                        <span className="material-symbols-outlined text-teal-400 text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>
+                          psychology
+                        </span>
+                      </div>
+                      <p className="text-xl text-on-surface-variant leading-relaxed font-body">"{lastAssistantMessage}"</p>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div className="hidden md:block col-span-5 relative">
-              <div className="absolute inset-0 bg-gradient-to-tr from-indigo-600/10 to-teal-400/10 rounded-3xl blur-3xl"></div>
-              <div className="relative bg-surface-container-high rounded-3xl p-6 border border-white/10 shadow-xl aspect-square flex flex-col items-center justify-center text-center">
-                <div className="w-20 h-20 bg-indigo-500/10 rounded-full flex items-center justify-center mb-4 border border-indigo-500/20">
-                  <span className="material-symbols-outlined text-indigo-400 text-4xl" style={{ fontVariationSettings: "'FILL' 1" }}>
-                    lightbulb
-                  </span>
-                </div>
-                <h4 className="font-bold text-lg text-white mb-2 font-['Manrope']">Did you know?</h4>
-                <p className="text-sm text-on-surface-variant/70">
-                  Binary search reduces time complexity from <span className="font-mono text-indigo-400">O(n)</span> to{' '}
-                  <span className="font-mono text-indigo-400">O(log n)</span>. Imagine finding a word in a 1,000,000 page book in just 20 steps.
-                </p>
+            ) : (
+              <div className="w-full max-w-2xl space-y-8">
+                {activeSession?.messages.map((msg, idx) => (
+                  <div key={idx} className={`flex gap-4 ${msg.role === 'assistant' ? 'items-start' : 'items-end justify-end'}`}>
+                    {msg.role === 'assistant' && (
+                      <div className="w-8 h-8 flex-shrink-0 bg-emerald-700 rounded-full flex items-center justify-center">
+                        <span className="material-symbols-outlined text-sm text-white">psychology</span>
+                      </div>
+                    )}
+                    <div className={`max-w-xl px-5 py-3 rounded-3xl ${
+                      msg.role === 'user' 
+                        ? 'bg-surface-container-high text-neutral-200 rounded-tr-sm'
+                        : 'text-neutral-300'
+                    }`}>
+                      {msg.content}
+                    </div>
+                  </div>
+                ))}
+                {loading && (
+                  <div className="flex gap-4 items-start">
+                    <div className="w-8 h-8 flex-shrink-0 bg-emerald-700 rounded-full flex items-center justify-center">
+                      <span className="material-symbols-outlined text-sm text-white">psychology</span>
+                    </div>
+                    <div className="text-neutral-300 flex gap-2">
+                      <div className="w-2 h-2 bg-neutral-400 rounded-full animate-bounce"></div>
+                      <div className="w-2 h-2 bg-neutral-400 rounded-full animate-bounce delay-100"></div>
+                      <div className="w-2 h-2 bg-neutral-400 rounded-full animate-bounce delay-200"></div>
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
+            )}
           </div>
 
-          <div className="flex flex-wrap justify-center gap-3 max-w-2xl">
-            {[
-              "Explain the 'middle' calculation",
-              'Show me an iterative example',
-              'When is it slower than linear search?'
-            ].map((prompt) => (
-              <button
-                key={prompt}
-                className="px-5 py-2.5 bg-surface-container-high hover:bg-surface-container-highest border border-white/5 rounded-full text-sm font-semibold text-on-surface-variant transition-all duration-300 flex items-center gap-2"
-                type="button"
-                onClick={() => setInput(prompt)}
-              >
-                <span className="material-symbols-outlined text-sm text-indigo-400">
-                  {prompt.includes('iterative') ? 'code' : prompt.includes('slower') ? 'timer' : 'lightbulb'}
-                </span>
-                {prompt}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="w-full bg-surface/80 backdrop-blur-md px-12 pb-10 pt-4">
-          <div className="max-w-4xl mx-auto">
-            <div className="relative group">
-              <div className="absolute inset-0 bg-white/5 blur-xl rounded-full opacity-0 group-focus-within:opacity-100 transition-opacity"></div>
-              <div className="relative bg-surface-container-low border border-white/10 rounded-[2rem] flex items-center p-2 shadow-2xl transition-all group-focus-within:border-white/20">
-                <textarea
-                  className="flex-1 pl-6 pr-4 py-3 bg-transparent border-none text-white text-lg focus:ring-0 placeholder:text-white/20 resize-none no-scrollbar h-14 flex items-center"
-                  placeholder="Message Socratiq..."
-                  rows={1}
+          <div className="sticky bottom-0 bg-surface border-t border-white/5 p-6">
+            <div className="max-w-2xl mx-auto">
+              <div className="flex gap-3">
+                <input
+                  type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault();
-                      sendMessage();
-                    }
-                  }}
-                ></textarea>
+                  onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
+                  placeholder="What would you like to explore?"
+                  className="flex-1 bg-surface-container-high border border-white/10 rounded-full px-6 py-3 text-white placeholder:text-white/40 focus:outline-none focus:border-white/30 transition-all"
+                />
                 <button
-                  className="w-12 h-12 bg-white text-black rounded-full flex items-center justify-center transition-all duration-300 hover:bg-white/90 active:scale-95 shrink-0 disabled:opacity-50"
-                  type="button"
                   onClick={sendMessage}
-                  disabled={loading || !input.trim() || !activeSession}
+                  disabled={loading || !input.trim()}
+                  className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white px-6 py-3 rounded-full font-bold transition-all active:scale-95"
                 >
-                  {loading ? (
-                    <span className="material-symbols-outlined font-bold animate-spin">sync</span>
-                  ) : (
-                    <span className="material-symbols-outlined font-bold">arrow_upward</span>
-                  )}
+                  <span className="material-symbols-outlined">send</span>
                 </button>
               </div>
             </div>
-            <div className="mt-4 flex flex-col items-center">
-              <p className="text-white/20 text-[10px] uppercase tracking-[0.2em] font-bold">
-                Socratiq AI can make logical mistakes. Verify complex logic.
-              </p>
-            </div>
           </div>
-        </div>
-
-        <div className="absolute -top-64 -right-64 w-[32rem] h-[32rem] bg-indigo-500/5 rounded-full blur-[120px] pointer-events-none"></div>
-        <div className="absolute -bottom-64 -left-64 w-[32rem] h-[32rem] bg-teal-500/5 rounded-full blur-[120px] pointer-events-none"></div>
         </div>
       </main>
     </div>
