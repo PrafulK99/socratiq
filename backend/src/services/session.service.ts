@@ -3,11 +3,12 @@
  * Manages Socratic learning session progression using rule-based keyword matching.
  * Each session tracks its current stage and progress through a guided learning flow.
  *
- * Stage flow: start → concept → implementation → edge
+ * Stage flow: prerequisite → intuition → problem → concept → reinforcement → assessment
  * Transitions are driven by keyword detection in user messages (no ML).
+ * Tailored for Binary Search learning.
  */
 
-export type SessionStage = "start" | "prerequisite" | "concept" | "implementation" | "edge";
+import type { SessionStage } from "../types/chat.types";
 
 export interface SessionState {
   sessionId: string;
@@ -20,56 +21,64 @@ export interface SessionState {
 const sessionStore = new Map<string, SessionState>();
 
 /**
- * Stage-specific Socratic prompts.
- * These are the guided questions returned at each stage before Gemini is invoked.
+ * Stage-specific Socratic prompts for Binary Search learning.
+ * Each prompt is a guiding question that leads the student through the learning journey.
  */
 const STAGE_PROMPTS: Record<SessionStage, string> = {
-  start:
-    "Let's build this step by step. What property must the array have for binary search to work?",
   prerequisite:
-    "Good — the array needs to be sorted. Now, why does that matter for how we search?",
+    "Do you know what a sorted array is? Why might that be important for searching?",
+  intuition:
+    "Good! Now imagine you have a phone book with names in alphabetical order. How would you find a specific person — would you check every page one by one?",
+  problem:
+    "Right! So a smarter approach exists. Can you think of a way to eliminate half the search space with just one comparison?",
   concept:
-    "Good. Now think about this — how do we reduce the search space at each step?",
-  implementation:
-    "Nice. Now how do you update your low and high pointers?",
-  edge:
-    "What happens if there are duplicate elements? How would you find the first occurrence?",
+    "Excellent insight! We split the array in half and eliminate one half. Can you explain what happens when we find the middle element?",
+  reinforcement:
+    "Great! Now, if the middle element is smaller than our target, which half do we search next — left or right? Why?",
+  assessment:
+    "Perfect! Let's verify your understanding. If we're searching for 7 in the array [1, 3, 5, 7, 9, 11], what would be our first middle value check?",
 };
 
 /**
  * Keyword rules that trigger stage transitions.
- * Each entry maps a set of keywords → the stage the user has just demonstrated understanding of.
- * The transition target is the NEXT stage after the demonstrated one.
+ * Detects when student demonstrates understanding and progresses to next stage.
  */
 const TRANSITION_RULES: { keywords: string[]; fromStage: SessionStage; toStage: SessionStage; progressValue: number }[] = [
   {
-    keywords: ["sorted", "sort", "order", "ordered", "ascending", "descending"],
-    fromStage: "start",
+    keywords: ["sorted", "sort", "order", "ordered", "ascending", "alphabetical", "sequence"],
+    fromStage: "prerequisite",
+    toStage: "intuition",
+    progressValue: 20,
+  },
+  {
+    keywords: ["half", "halve", "middle", "skip", "eliminate", "smart", "faster", "efficient", "divide"],
+    fromStage: "intuition",
+    toStage: "problem",
+    progressValue: 40,
+  },
+  {
+    keywords: ["left", "right", "half", "middle", "compare", "division", "compare"],
+    fromStage: "problem",
     toStage: "concept",
-    progressValue: 25,
+    progressValue: 60,
   },
   {
-    keywords: ["mid", "middle", "half", "halve", "divide", "split", "binary"],
+    keywords: ["smaller", "larger", "greater", "less", "left side", "right side", "side", "narrow", "search space"],
     fromStage: "concept",
-    toStage: "implementation",
-    progressValue: 50,
+    toStage: "reinforcement",
+    progressValue: 80,
   },
   {
-    keywords: ["low", "high", "left", "right", "pointer", "pointers", "lo", "hi", "start", "end", "bound"],
-    fromStage: "implementation",
-    toStage: "edge",
-    progressValue: 75,
-  },
-  {
-    keywords: ["duplicate", "duplicates", "first", "last", "occurrence", "leftmost", "rightmost"],
-    fromStage: "edge",
-    toStage: "edge", // stays at edge — final stage
+    keywords: ["array", "example", "test", "trace", "step", "walk through", "7", "check"],
+    fromStage: "reinforcement",
+    toStage: "assessment",
     progressValue: 100,
   },
 ];
 
 /**
  * Retrieves or initializes a session state.
+ * Default stage is "prerequisite" for Binary Search learning flow.
  */
 export function getOrCreateSession(sessionId: string, topic?: string): SessionState {
   const existing = sessionStore.get(sessionId);
@@ -78,7 +87,7 @@ export function getOrCreateSession(sessionId: string, topic?: string): SessionSt
   const newSession: SessionState = {
     sessionId,
     topic: topic || "binary-search",
-    stage: "start",
+    stage: "prerequisite",
     progress: 0,
   };
   sessionStore.set(sessionId, newSession);
@@ -142,7 +151,7 @@ export function getStagePrompt(stage: SessionStage): string {
  */
 export function isFirstMessage(sessionId: string, historyLength: number): boolean {
   const session = sessionStore.get(sessionId);
-  return !!session && session.stage === "start" && historyLength === 0;
+  return !!session && session.stage === "prerequisite" && historyLength === 0;
 }
 
 /**

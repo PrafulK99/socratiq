@@ -42,7 +42,7 @@ export interface AssessmentSubmitBody {
 }
 
 /** Socratic session stage type for guided learning flow */
-export type SessionStage = "start" | "prerequisite" | "concept" | "implementation" | "edge";
+export type SessionStage = "prerequisite" | "intuition" | "problem" | "concept" | "reinforcement" | "assessment";
 
 /** Response shape returned by the chat endpoint */
 export interface ChatResponseBody {

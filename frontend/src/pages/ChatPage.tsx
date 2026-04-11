@@ -12,6 +12,7 @@ export function ChatPage() {
   
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [isThinking, setIsThinking] = useState(false);
 
   useEffect(() => {
     const loaded = getSessions();
@@ -141,6 +142,7 @@ export function ChatPage() {
     const inputValue = input;
     setInput('');
     setLoading(true);
+    setIsThinking(true);
 
     try {
       const response = await fetch("http://localhost:5000/session/respond", {
@@ -172,13 +174,14 @@ export function ChatPage() {
       // Fallback response
       const fallbackSession: ChatSession = { 
         ...updatedSession, 
-        messages: [...updatedMsgs, { role: 'assistant', content: "You're on the right track — what could you refine?" } as ChatMessage] 
+        messages: [...updatedMsgs, { role: 'assistant', content: "You're on the right track. What could you refine?" } as ChatMessage] 
       };
       setSessions((prev) => prev.map((s) => s.id === fallbackSession.id ? fallbackSession : s));
       saveSession(fallbackSession);
       
     } finally {
       setLoading(false);
+      setIsThinking(false);
     }
   };
 
@@ -242,7 +245,7 @@ export function ChatPage() {
             ) : (
               <div className="w-full max-w-2xl space-y-8">
                 {activeSession?.messages.map((msg, idx) => (
-                  <div key={idx} className={`flex gap-4 ${msg.role === 'assistant' ? 'items-start' : 'items-end justify-end'}`}>
+                  <div key={idx} className={`animate-fadeIn flex gap-4 ${msg.role === 'assistant' ? 'items-start' : 'items-end justify-end'}`}>
                     {msg.role === 'assistant' && (
                       <div className="w-8 h-8 flex-shrink-0 bg-emerald-700 rounded-full flex items-center justify-center">
                         <span className="material-symbols-outlined text-sm text-white">psychology</span>
@@ -251,21 +254,30 @@ export function ChatPage() {
                     <div className={`max-w-xl px-5 py-3 rounded-3xl ${
                       msg.role === 'user' 
                         ? 'bg-surface-container-high text-neutral-200 rounded-tr-sm'
-                        : 'text-neutral-300'
+                        : 'bg-blue-900/30 border border-blue-500/30 rounded-xl text-blue-100'
                     }`}>
                       {msg.content}
                     </div>
                   </div>
                 ))}
-                {loading && (
-                  <div className="flex gap-4 items-start">
+                {isThinking && (
+                  <div className="animate-fadeIn flex gap-4 items-start">
                     <div className="w-8 h-8 flex-shrink-0 bg-emerald-700 rounded-full flex items-center justify-center">
                       <span className="material-symbols-outlined text-sm text-white">psychology</span>
                     </div>
-                    <div className="text-neutral-300 flex gap-2">
-                      <div className="w-2 h-2 bg-neutral-400 rounded-full animate-bounce"></div>
-                      <div className="w-2 h-2 bg-neutral-400 rounded-full animate-bounce delay-100"></div>
-                      <div className="w-2 h-2 bg-neutral-400 rounded-full animate-bounce delay-200"></div>
+                    <div className="flex items-center gap-2 text-gray-400 text-sm bg-surface-container-low border border-white/10 px-4 py-2 rounded-xl">
+                      <span>Socratiq is thinking</span>
+                      <div className="flex gap-1">
+                        <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"></span>
+                        <span
+                          className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"
+                          style={{ animationDelay: '150ms' }}
+                        ></span>
+                        <span
+                          className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"
+                          style={{ animationDelay: '300ms' }}
+                        ></span>
+                      </div>
                     </div>
                   </div>
                 )}

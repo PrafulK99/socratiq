@@ -21,14 +21,15 @@ Rules:
 
 /**
  * Stage-specific guidance injected into the prompt so Gemini stays aligned
- * with the current Socratic learning phase.
+ * with the current Socratic learning phase for Binary Search.
  */
 const STAGE_CONTEXT: Record<SessionStage, string> = {
-  start: "The student is just starting. Focus on prerequisites — ask what conditions the data must satisfy.",
-  prerequisite: "The student understands prerequisites. Guide them toward the core concept.",
-  concept: "The student grasps the high-level idea. Push them to think about how the search space shrinks.",
-  implementation: "The student understands the concept. Guide them on pointer/index manipulation details.",
-  edge: "The student can implement the basics. Challenge them with edge cases like duplicates or boundary conditions.",
+  prerequisite: "Student is learning prerequisites. Ask if they understand sorted arrays. Guide them to explain why sorting matters.",
+  intuition: "Student is building intuition. Ask them to imagine practical scenarios. Guide them to think about more efficient approaches than linear search.",
+  problem: "Student is identifying the problem. Encourage them to think about dividing the search space. Questions: How can we eliminate half? How does one comparison help?",
+  concept: "Student is grasping the core concept. Explain binary search simply: pick middle, compare, eliminate half. Use a small example like [1, 3, 5, 7, 9].",
+  reinforcement: "Student understands the concept. Ask specific directional questions: If middle < target, which side do we search? Why? Guide pointer movement thinking.",
+  assessment: "Student is ready for assessment. Ask conceptual and scenario questions. Example: 'In array [1,3,5,7,9], searching for 7, what's the first middle value we check?'",
 };
 
 export async function generateTutorReply(input: GenerateTutorReplyInput): Promise<string> {
