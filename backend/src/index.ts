@@ -2,17 +2,22 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import chatRoutes from "./routes/chat.routes";
+import analyzeRoutes from "./routes/analyze.routes";
+import { errorMiddleware } from "./middleware/error.middleware";
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
-app.use("/api/chat", chatRoutes);
-
-app.get("/", (req, res) => {
-  res.send("Socratiq Backend Running 🚀");
+app.get("/health", (_req, res) => {
+  res.json({ status: "ok" });
 });
+
+app.use("/chat", chatRoutes);
+app.use("/analyze", analyzeRoutes);
+
+app.use(errorMiddleware);
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {

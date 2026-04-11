@@ -1,22 +1,8 @@
 import express from "express";
-import { generateResponse } from "../services/gemini.service";
+import { chatHandler } from "../controllers/chat.controller";
 
 const router = express.Router();
 
-router.post("/", async (req, res) => {
-  const { message } = req.body;
-
-  const prompt = `
-  You are an AI tutor.
-  Never give direct answers.
-  Guide with questions.
-
-  User: ${message}
-  `;
-
-  const response = await generateResponse(prompt);
-
-  res.json({ reply: response });
-});
+router.post("/", chatHandler);
 
 export default router;
