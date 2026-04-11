@@ -47,7 +47,7 @@ function AppRoutes() {
         <Route element={<ProtectedRoute role="student" />}>
           <Route path="/student" element={<StudentDashboardPage />} />
           <Route path="/topics" element={<TopicsPage />} />
-          <Route path="/chat/:topicId" element={<ChatPage />} />
+          <Route path="/chat" element={<ChatPage />} />
           <Route path="/assessment/:topicId" element={<AssessmentPage />} />
           <Route path="/results" element={<ResultsPage />} />
         </Route>
