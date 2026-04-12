@@ -211,7 +211,11 @@ export async function handleChat(input: HandleChatInput) {
             stage: session.stage,
           });
           reply = tutorReply.message;
+<<<<<<< Updated upstream
           responseSource = tutorReply.isFromGemini ? "gemini" : "fallback";
+=======
+          responseSource = "gemini";
+>>>>>>> Stashed changes
         } catch (err) {
           reply = quotaFallback(message, topic);
           responseSource = "fallback";

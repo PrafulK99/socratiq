@@ -106,6 +106,17 @@ export function CodingTestPage() {
   const [loading, setLoading] = useState(true);
   const [timeRemaining, setTimeRemaining] = useState(20 * 60); // 20 minutes
 
+  // Hint state
+  const [hintLevel, setHintLevel] = useState(0);
+  const [currentHint, setCurrentHint] = useState<{
+    hint: string;
+    guidance: string;
+    nextQuestion?: string;
+  } | null>(null);
+  const [showHintModal, setShowHintModal] = useState(false);
+  const [loadingHint, setLoadingHint] = useState(false);
+  const [hintLevelMap, setHintLevelMap] = useState<Record<string, number>>({});
+
   // Check navigation requirements on mount
   useEffect(() => {
     if (!topicId || !assessmentState) {
@@ -153,6 +164,37 @@ export function CodingTestPage() {
   const saveProblemSolution = () => {
     const problem = CODING_PROBLEMS[currentProblemIdx];
     setSolutions((prev) => ({ ...prev, [problem.id]: code }));
+  };
+
+  const handleRequestHint = async () => {
+    const problem = CODING_PROBLEMS[currentProblemIdx];
+    const currentLevel = hintLevelMap[problem.id] || 0;
+
+    setLoadingHint(true);
+    try {
+      const data = await apiFetch(
+        `/api/hint?problemId=${problem.id}&hintLevel=${currentLevel}&language=${language}`,
+        { method: 'GET' }
+      );
+
+      if (data) {
+        setCurrentHint({
+          hint: data.hint,
+          guidance: data.guidance,
+          nextQuestion: data.nextQuestion,
+        });
+        // Update hint level for this problem
+        setHintLevelMap((prev) => ({
+          ...prev,
+          [problem.id]: data.hintLevel + 1,
+        }));
+        setShowHintModal(true);
+      }
+    } catch (error) {
+      console.error('Error fetching hint:', error);
+    } finally {
+      setLoadingHint(false);
+    }
   };
 
   const handleSubmit = async () => {
@@ -327,7 +369,19 @@ export function CodingTestPage() {
                   {currentProblem.difficulty}
                 </span>
               </div>
-              <p className="text-sm leading-relaxed text-white/80 whitespace-pre-wrap">{currentProblem.description}</p>
+              <p className="text-sm leading-relaxed text-white/80 whitespace-pre-wrap mb-4">{currentProblem.description}</p>
+
+              {/* Hint Button */}
+              <button
+                onClick={handleRequestHint}
+                disabled={loadingHint}
+                className="w-full px-3 py-2 bg-blue-500/20 hover:bg-blue-500/30 disabled:opacity-50 border border-blue-400/50 rounded-lg text-xs font-bold uppercase tracking-widest text-blue-300 transition-all flex items-center justify-center gap-2 group"
+              >
+                <span className="material-symbols-outlined text-sm group-hover:rotate-12 transition-transform">
+                  lightbulb
+                </span>
+                <span>{loadingHint ? 'Loading...' : `Need a hint? (${(hintLevelMap[currentProblem.id] || 0) + 1})`}</span>
+              </button>
             </div>
 
             {/* Problem Map */}
@@ -421,6 +475,59 @@ export function CodingTestPage() {
           </button>
         </div>
       </footer>
+
+      {/* Hint Modal */}
+      {showHintModal && currentHint && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          onClick={() => setShowHintModal(false)}
+        >
+          {/* Backdrop */}
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+
+          {/* Modal */}
+          <div
+            className="relative bg-white/10 border border-white/20 rounded-2xl p-8 max-w-md mx-auto backdrop-blur-xl shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="space-y-4">
+              {/* Header */}
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 bg-blue-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                  <span className="material-symbols-outlined text-blue-300">lightbulb</span>
+                </div>
+                <div className="flex-1">
+                  <h2 className="text-lg font-bold text-white">Next Step</h2>
+                  <p className="text-xs text-white/50 uppercase tracking-widest">{currentHint.guidance}</p>
+                </div>
+              </div>
+
+              {/* Hint Content */}
+              <div className="bg-white/5 border border-white/10 rounded-lg p-4 space-y-3">
+                <p className="text-white leading-relaxed">{currentHint.hint}</p>
+                {currentHint.nextQuestion && (
+                  <div className="pt-3 border-t border-white/10">
+                    <p className="text-sm text-blue-300 italic">{currentHint.nextQuestion}</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Info Text */}
+              <p className="text-xs text-white/40 text-center">
+                Remember: The goal is to think through the problem, not to solve it immediately.
+              </p>
+
+              {/* Close Button */}
+              <button
+                onClick={() => setShowHintModal(false)}
+                className="w-full bg-white text-black px-4 py-2 rounded-lg font-bold uppercase tracking-widest text-sm hover:bg-white/90 transition-colors"
+              >
+                Got it, back to coding
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
