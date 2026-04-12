@@ -44,3 +44,23 @@ export interface AssessmentTest {
   durationMinutes: number;
   pool?: AssessmentTestPoolItem[];
 }
+
+/**
+ * Practice Coach Types
+ */
+
+export type AssessmentMode = "learning" | "practice";
+
+export interface HintRequest {
+  problemId: string;
+  currentCode?: string;
+  hintLevel: number;
+  language?: string;
+}
+
+export interface HintResponse {
+  hint: string;
+  hintLevel: number;
+  guidance: string;
+  nextQuestion?: string;
+}
