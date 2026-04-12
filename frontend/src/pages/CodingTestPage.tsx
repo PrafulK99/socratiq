@@ -248,7 +248,7 @@ export function CodingTestPage() {
             </div>
             <span className="text-lg font-extrabold tracking-tight text-white">SocratiqAI</span>
           </div>
-          <div className="h-4 w-[1px] bg-white/10"></div>
+          <div className="h-4 w-px bg-white/10"></div>
           <span className="text-xs font-semibold uppercase tracking-[0.2em] text-on-surface-variant">Coding Assessment</span>
         </div>
         <div className="flex items-center gap-8">
@@ -493,7 +493,7 @@ export function CodingTestPage() {
             <div className="space-y-4">
               {/* Header */}
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 bg-blue-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                <div className="w-10 h-10 bg-blue-500/20 rounded-lg flex items-center justify-center shrink-0">
                   <span className="material-symbols-outlined text-blue-300">lightbulb</span>
                 </div>
                 <div className="flex-1">

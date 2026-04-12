@@ -1,19 +1,14 @@
 import { supabase } from "../lib/supabase";
-import { generateTutorReply } from "./gemini.service";
+import { getGroqSocraticResponse, getSafeFallbackResponse } from "./groq.service";
 import type { ChatMessage } from "../types/chat.types";
 import { getProgressByUserTopic } from "./progress.service";
-import { findBestQnaMatch } from "./qna.service";
-import { normalizeText } from "../utils/textMatch";
 import {
   getOrCreateSession,
-  evaluateAndProgress,
-  isFirstMessage,
-  getStagePrompt,
   detectTopic,
 } from "./session.service";
 
 interface HandleChatInput {
-  userId: string;
+  userId?: string;
   sessionId: string;
   message: string;
   topic?: string;
@@ -99,6 +94,16 @@ async function insertMessage(
     return;
   }
 
+  // Allow anonymous chat even when Supabase RLS blocks writes.
+  if (
+    error &&
+    (error.message.toLowerCase().includes("row-level security") ||
+      error.message.toLowerCase().includes("violates row level security") ||
+      error.message.toLowerCase().includes("violates row-level security"))
+  ) {
+    return;
+  }
+
   if (error) {
     throw new Error(`Failed to save message: ${error.message}`);
   }
@@ -128,11 +133,6 @@ async function computeNextDifficulty(userId: string, topic?: string) {
   return "easy" as const;
 }
 
-function buildLocalAnswer(matchAnswer: string, followUp?: string) {
-  if (!followUp) return matchAnswer.trim();
-  return `${matchAnswer.trim()}\n\n${followUp.trim()}`;
-}
-
 function quotaFallback(message: string, topic?: string) {
   const topicLine = topic ? `Topic: ${topic}.` : "";
   return `I'm temporarily rate-limited on the AI service. ${topicLine} Can you restate your goal in one sentence and tell me what you've tried so far?`;
@@ -144,8 +144,9 @@ export async function handleChat(input: HandleChatInput) {
   const history = await getSessionHistory(sessionId);
 
   // --- Session state layer: initialize or retrieve the Socratiq session ---
-  // On first message, detect topic from user input if not explicitly provided
-  const resolvedTopic = topic || detectTopic(message);
+  // If topic is explicitly provided (even if null), use it for free chat support
+  // Only if topic is completely undefined (e.g., from legacy calls), attempt detection
+  const resolvedTopic = topic !== undefined ? topic : detectTopic(message);
   const session = getOrCreateSession(sessionId, resolvedTopic);
 
   const userMessage: ChatMessage & {
@@ -163,61 +164,16 @@ export async function handleChat(input: HandleChatInput) {
   await insertMessage(userMessage);
 
   let reply = "";
-  let responseSource:
-    | "database_file"
-    | "gemini"
-    | "fallback"
-    | "session_stage" = "gemini";
+  let responseSource: "groq_socratic" | "fallback" = "groq_socratic";
 
-  // --- Stage-based response: first message gets the opening Socratiq question ---
-  if (isFirstMessage(sessionId, history.length)) {
-    reply = getStagePrompt(session.stage, session.topic);
-    responseSource = "session_stage";
-  } else {
-    // --- Evaluate user message for stage transitions via keyword rules ---
-    const { transitioned, stagePrompt } = evaluateAndProgress(
-      sessionId,
-      message
-    );
-
-    if (transitioned && stagePrompt) {
-      // Stage advanced -- return the guided stage prompt directly (no AI call)
-      reply = stagePrompt;
-      responseSource = "session_stage";
-    } else {
-      // No stage transition -- fall through to existing QnA match or Gemini
-      const normalized = normalizeText(message);
-      const qnaMatch = findBestQnaMatch({
-        mode,
-        topic,
-        message: normalized,
-      });
-
-      if (qnaMatch) {
-        reply = buildLocalAnswer(
-          qnaMatch.entry.answer,
-          qnaMatch.entry.followUpQuestion
-        );
-        responseSource = "database_file";
-      } else {
-        const promptHistory = [...history, userMessage];
-        try {
-          // Pass stage context to Gemini for stage-aware refinement
-          const tutorReply = await generateTutorReply({
-            message,
-            topic,
-            mode,
-            history: promptHistory,
-            stage: session.stage,
-          });
-          reply = tutorReply.message;
-          responseSource = tutorReply.isFromGemini ? "gemini" : "fallback";
-        } catch (err) {
-          reply = quotaFallback(message, topic);
-          responseSource = "fallback";
-        }
-      }
-    }
+  // Always generate tutor response through Groq API.
+  try {
+    reply = await getGroqSocraticResponse(message, history);
+    responseSource = "groq_socratic";
+  } catch (err) {
+    console.error("Groq Socratic error, using fallback:", err);
+    reply = quotaFallback(message, topic) || getSafeFallbackResponse();
+    responseSource = "fallback";
   }
 
   const assistantMessage: ChatMessage & {
@@ -237,7 +193,9 @@ export async function handleChat(input: HandleChatInput) {
   await insertMessage(assistantMessage);
 
   const hintLevel = estimateHintLevel(message);
-  const nextDifficulty = await computeNextDifficulty(userId, topic);
+  const nextDifficulty = userId
+    ? await computeNextDifficulty(userId, topic)
+    : ("easy" as const);
 
   // --- Return session state alongside existing response fields ---
   return {

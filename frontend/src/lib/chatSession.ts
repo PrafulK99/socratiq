@@ -5,7 +5,7 @@ export interface ChatMessage {
 
 export interface ChatSession {
   id: string;
-  topic: string;
+  topic: string | null; // null for free chat, string for predefined topics
   title: string; // usually the first user message
   messages: ChatMessage[];
 }
@@ -47,6 +47,22 @@ export function createSession(topic: string): ChatSession {
       {
         role: 'assistant',
         content: `Welcome to the ${topic} inquiry. I'm your Socratiq coach. What specific problem or concept would you like to explore today?`
+      }
+    ],
+  };
+  saveSession(newSession);
+  return newSession;
+}
+
+export function createFreeChat(): ChatSession {
+  const newSession: ChatSession = {
+    id: crypto.randomUUID(),
+    topic: null,
+    title: 'New Chat',
+    messages: [
+      {
+        role: 'assistant',
+        content: 'Hi there! What would you like to explore or learn about today? Feel free to ask anything.'
       }
     ],
   };
