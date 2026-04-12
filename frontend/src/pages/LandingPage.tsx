@@ -1010,7 +1010,7 @@ export function LandingPage() {
       `}</style>
 
       {/* How It Works */}
-      <section id="how-it-works" className="Socratiq-loop-section py-16 sm:py-24 px-6 sm:px-8 bg-gradient-to-b from-surface-container to-surface relative overflow-hidden">
+      <section id="how-it-works" className="Socratiq-loop-section py-16 sm:py-16 px-6 sm:px-8 bg-gradient-to-b from-surface-container to-surface relative overflow-hidden">
         {/* Canvas for loop animation */}
         <canvas id="loop-canvas"></canvas>
 
@@ -1108,13 +1108,13 @@ export function LandingPage() {
             </div>
           </div>
         </div>
-      </section>
+      </section>  
 
       {/* Key Features */}
       <section id="features" className="sa-section py-16 sm:py-24 px-6 sm:px-8 bg-gradient-to-b from-surface-container-low via-surface to-surface-container relative overflow-hidden">
         {/* Background accents */}
-        <div className="absolute top-0 right-1/4 w-96 h-96 bg-secondary-fixed-dim/5 rounded-full blur-3xl pointer-events-none"></div>
-        <div className="absolute bottom-20 left-0 w-80 h-80 bg-primary/4 rounded-full blur-3xl pointer-events-none"></div>
+      {/*  <div className="absolute top-0 right-1/4 w-96 h-96 bg-secondary-fixed-dim/5 rounded-full blur-3xl pointer-events-none"></div>*/}
+       {/*} <div className="absolute bottom-20 left-0 w-80 h-80 bg-primary/4 rounded-full blur-3xl pointer-events-none"></div> */}
 
         <div className="max-w-7xl mx-auto relative z-10">
           <div className="mb-16 sm:mb-20 text-center">
@@ -1271,7 +1271,7 @@ export function LandingPage() {
         <canvas id="sa-pricing-canvas" className="sa-canvas-bg"></canvas>
 
         {/* Background accent */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-80 h-80 bg-primary/8 rounded-full blur-3xl pointer-events-none"></div>
+        {/*<div className="absolute top-0 left-1/2 -translate-x-1/2 w-80 h-80 bg-primary/8 rounded-full blur-3xl pointer-events-none"></div> */}
 
         <div className="max-w-5xl mx-auto text-center mb-16 sm:mb-20 relative z-10">
           <span className="inline-block px-4 py-1.5 rounded-full bg-primary/10 border border-primary/30 text-xs uppercase tracking-widest text-primary font-bold mb-4">Pricing</span>
@@ -1309,7 +1309,7 @@ export function LandingPage() {
       </section>
 
       {/* Final CTA */}
-      <section className="sa-section py-24 sm:py-32 px-6 sm:px-8 bg-gradient-to-b from-surface via-surface-container-low to-black relative overflow-hidden">
+      <section className="sa-section h-[400px] px-6 sm:px-8 bg-gradient-to-b from-surface via-surface-container-low to-black relative overflow-hidden">
         {/* CTA radial pulse rings canvas */}
         <canvas id="sa-cta-canvas" className="sa-canvas-bg"></canvas>
 
