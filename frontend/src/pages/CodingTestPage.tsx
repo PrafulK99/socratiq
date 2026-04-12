@@ -107,7 +107,6 @@ export function CodingTestPage() {
   const [timeRemaining, setTimeRemaining] = useState(20 * 60); // 20 minutes
 
   // Hint state
-  const [hintLevel, setHintLevel] = useState(0);
   const [currentHint, setCurrentHint] = useState<{
     hint: string;
     guidance: string;
@@ -172,7 +171,12 @@ export function CodingTestPage() {
 
     setLoadingHint(true);
     try {
-      const data = await apiFetch(
+      const data = await apiFetch<{
+        hint: string;
+        guidance: string;
+        nextQuestion?: string;
+        hintLevel: number;
+      }>(
         `/api/hint?problemId=${problem.id}&hintLevel=${currentLevel}&language=${language}`,
         { method: 'GET' }
       );
