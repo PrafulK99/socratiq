@@ -11,6 +11,7 @@ import {
   getTopicMetaByRouteId,
 } from '../lib/topicCatalog';
 import { apiFetch } from '../lib/api';
+import { getProgressByUser, computeMetrics, recordProgress, evaluateAnswerCorrectness, countHintRequests } from '../services/progressApi';
 
 // ─── Text-to-Speech helpers (browser-native, zero dependencies) ─────────────
 
@@ -31,7 +32,7 @@ function cleanForSpeech(text: string): string {
 export function ChatPage() {
   const navigate = useNavigate();
   const { topicId: routeTopicId } = useParams();
-  const { signOut } = useAuth();
+  const { user, signOut } = useAuth();
   
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
@@ -47,6 +48,13 @@ export function ChatPage() {
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
   const speakingIdxRef = useRef<number | null>(null);
+
+  // ─── Progress Metrics State ──────────────────────────────────────────────
+  const [metrics, setMetrics] = useState({
+    conceptualDepth: 0,
+    implementationSkill: 0,
+    criticalReasoning: 0,
+  });
 
   const handleLogout = async () => {
     await signOut();
@@ -80,6 +88,30 @@ export function ChatPage() {
   // Stop speech when switching sessions
   useEffect(() => { stopSpeech(); }, [activeSessionId, stopSpeech]);
   useEffect(() => { setShowKickoff(true); }, [activeSessionId]);
+
+  // ─── Fetch Progress Metrics ─────────────────────────────────────────────
+  useEffect(() => {
+    if (!user?.id) {
+      return;
+    }
+
+    const fetchMetrics = async () => {
+      try {
+        const records = await getProgressByUser(user.id);
+        const computed = computeMetrics(records);
+        setMetrics(computed);
+      } catch (err) {
+        console.error('Failed to load metrics:', err);
+        setMetrics({
+          conceptualDepth: 0,
+          implementationSkill: 0,
+          criticalReasoning: 0,
+        });
+      }
+    };
+
+    fetchMetrics();
+  }, [user?.id]);
 
   useEffect(() => {
     const loaded = getSessions();
@@ -118,14 +150,6 @@ export function ChatPage() {
   const activeSession = sessions.find((s) => s.id === activeSessionId);
   const activeTopicMeta = useMemo(() => getTopicMetaByLabel(activeSession?.topic ?? null), [activeSession?.topic]);
 
-  const handleNewChat = (topic: string) => {
-    const newSession = createSession(topic);
-    setSessions((prev) => [newSession, ...prev]);
-    setActiveSessionId(newSession.id);
-    setActiveTopicId(getTopicMetaByLabel(topic)?.key ?? 'binary-search');
-    addRecentSession(newSession);
-  };
-
   const handleSelectSession = (id: string) => {
     setActiveSessionId(id);
     const selected = sessions.find((session) => session.id === id);
@@ -133,25 +157,6 @@ export function ChatPage() {
       setActiveTopicId(getTopicMetaByLabel(selected.topic)?.key ?? 'binary-search');
     }
   };
-
-  const handleSelectTopic = (topicId: string) => {
-    const meta = getTopicMetaByRouteId(topicId);
-    if (!meta) return;
-    handleNewChat(meta.label);
-  };
-
-  function addRecentSession(session: ChatSession) {
-    setRecentSessions((prev) => {
-      const next: RecentSession = {
-        id: session.id,
-        title: session.title,
-        topic: session.topic.toUpperCase(),
-        createdAt: new Date(),
-      };
-      const filtered = prev.filter((item) => item.id !== session.id);
-      return [next, ...filtered].slice(0, 8);
-    });
-  }
 
   const sendMessage = async () => {
     if (!input.trim() || !activeSession) return;
@@ -202,6 +207,32 @@ export function ChatPage() {
       setSessions((prev) => prev.map((s) => s.id === finalSession.id ? finalSession : s));
       saveSession(finalSession);
 
+      // ─── Record Progress ─────────────────────────────────────────────────────
+      // Evaluate correctness from AI feedback
+      const isCorrect = evaluateAnswerCorrectness(assistantMsg);
+      const hintLevel = countHintRequests(inputValue);
+
+      // Record progress after each exchange
+      if (user?.id) {
+        await recordProgress({
+          sessionId: activeSession.id,
+          topic: activeSession.topic,
+          mode: 'Socratiq',
+          isCorrect,
+          hintLevel,
+          difficulty: 'medium', // Could enhance with actual difficulty tracking
+        });
+
+        // Refetch metrics to update right panel in real-time
+        try {
+          const updatedRecords = await getProgressByUser(user.id);
+          const updatedMetrics = computeMetrics(updatedRecords);
+          setMetrics(updatedMetrics);
+        } catch (err) {
+          console.error('Failed to update metrics:', err);
+        }
+      }
+
       // Auto-play voice when voice mode is enabled
       if (voiceEnabled) {
         speakText(assistantMsg, updatedMsgs.length); // index of the new assistant message
@@ -239,7 +270,6 @@ export function ChatPage() {
         activeSessionId={activeSessionId}
         activeTopicId={activeTopicId}
         onSelectSession={handleSelectSession}
-        onSelectTopic={handleSelectTopic}
       />
 
       {/* Main Chat Area */}
@@ -386,28 +416,28 @@ export function ChatPage() {
           <div className="group">
             <div className="flex justify-between mb-3 items-end">
               <span className="text-[10px] uppercase tracking-widest text-white/50 font-bold">Conceptual Depth</span>
-              <span className="text-sm text-white font-black">84%</span>
+              <span className="text-sm text-white font-black">{metrics.conceptualDepth}%</span>
             </div>
             <div className="h-[3px] w-full bg-white/10 rounded-full overflow-hidden">
-              <div className="h-full bg-white w-[84%] progress-glow transition-all duration-1000"></div>
+              <div className="h-full bg-white progress-glow transition-all duration-1000" style={{ width: `${metrics.conceptualDepth}%` }}></div>
             </div>
           </div>
           <div className="group">
             <div className="flex justify-between mb-3 items-end">
               <span className="text-[10px] uppercase tracking-widest text-white/50 font-bold">Implementation Skill</span>
-              <span className="text-sm text-white font-black">62%</span>
+              <span className="text-sm text-white font-black">{metrics.implementationSkill}%</span>
             </div>
             <div className="h-[3px] w-full bg-white/10 rounded-full overflow-hidden">
-              <div className="h-full bg-white w-[62%] progress-glow transition-all duration-1000"></div>
+              <div className="h-full bg-white progress-glow transition-all duration-1000" style={{ width: `${metrics.implementationSkill}%` }}></div>
             </div>
           </div>
           <div className="group">
             <div className="flex justify-between mb-3 items-end">
               <span className="text-[10px] uppercase tracking-widest text-white/50 font-bold">Critical Reasoning</span>
-              <span className="text-sm text-white font-black">45%</span>
+              <span className="text-sm text-white font-black">{metrics.criticalReasoning}%</span>
             </div>
             <div className="h-[3px] w-full bg-white/10 rounded-full overflow-hidden">
-              <div className="h-full bg-white w-[45%] progress-glow transition-all duration-1000"></div>
+              <div className="h-full bg-white progress-glow transition-all duration-1000" style={{ width: `${metrics.criticalReasoning}%` }}></div>
             </div>
           </div>
         </section>

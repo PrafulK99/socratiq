@@ -143,7 +143,7 @@ export async function handleChat(input: HandleChatInput) {
 
   const history = await getSessionHistory(sessionId);
 
-  // --- Session state layer: initialize or retrieve the Socratic session ---
+  // --- Session state layer: initialize or retrieve the Socratiq session ---
   // On first message, detect topic from user input if not explicitly provided
   const resolvedTopic = topic || detectTopic(message);
   const session = getOrCreateSession(sessionId, resolvedTopic);
@@ -169,7 +169,7 @@ export async function handleChat(input: HandleChatInput) {
     | "fallback"
     | "session_stage" = "gemini";
 
-  // --- Stage-based response: first message gets the opening Socratic question ---
+  // --- Stage-based response: first message gets the opening Socratiq question ---
   if (isFirstMessage(sessionId, history.length)) {
     reply = getStagePrompt(session.stage, session.topic);
     responseSource = "session_stage";

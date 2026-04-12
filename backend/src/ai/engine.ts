@@ -3,7 +3,7 @@
  * Orchestrates prompt logic, evaluation, weakness detection, and the LLM API call.
  */
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { generateSocraticPrompt } from "./prompt";
+import { generateSocratiqPrompt } from "./prompt";
 import { evaluateAnswer, getHintLevel } from "./evaluator";
 import { detectWeakness } from "./weakness";
 import { getLearningMaterial } from "./learningMaterial";
@@ -18,9 +18,9 @@ const apiKey = process.env.GEMINI_API_KEY || "";
 const genAI = new GoogleGenerativeAI(apiKey);
 
 /**
- * Cleans the LLM output to strictly enforce Socratic constraints
+ * Cleans the LLM output to strictly enforce Socratiq constraints
  */
-function cleanSocraticResponse(response: string): string {
+function cleanSocratiqResponse(response: string): string {
   // 1. Trim whitespace and remove wrapper quotes
   let cleaned = response.trim().replace(/^["']|["']$/g, '').trim();
 
@@ -33,7 +33,7 @@ function cleanSocraticResponse(response: string): string {
   const lines = cleaned.split('\n').map(l => l.trim()).filter(l => l.length > 0);
   cleaned = lines.slice(0, 4).join('\n');
 
-  // 4. Enforce Socratic questioning (must have a question mark)
+  // 4. Enforce Socratiq questioning (must have a question mark)
   if (!cleaned.includes('?')) {
     cleaned += "\nHow would you adjust your approach based on this?";
   }
@@ -56,7 +56,7 @@ async function callGemini(prompt: string, demoMode?: boolean): Promise<string> {
     const result = await model.generateContent(prompt);
     
     const text = result.response.text();
-    return cleanSocraticResponse(text.trim());
+    return cleanSocratiqResponse(text.trim());
   } catch (error) {
     console.error("Gemini ERROR:", error);
     throw error;
@@ -105,7 +105,7 @@ export async function generateAIResponse(input: {
   const intent = detectIntent(input.userAnswer);
 
   // --- Learning Material Layer ---
-  // When user intent is "learn", provide explanation + video + Socratic opener
+  // When user intent is "learn", provide explanation + video + Socratiq opener
   // before entering the normal stage-based questioning flow.
   if (intent === "learn") {
     const topic = extractTopicFromQuestion(input.question);
@@ -142,11 +142,11 @@ export async function generateAIResponse(input: {
       // Reset hintLevel naturally since they got it correct
       hintLevel = 0;
 
-      // DO NOT return static message. Generate a new Socratic prompt for next-level thinking
+      // DO NOT return static message. Generate a new Socratiq prompt for next-level thinking
       const correctPrompt = `You are a DSA tutor coaching Binary Search.
 The student just provided a CORRECT answer.
 Acknowledge it briefly with a coaching tone (e.g., "Nice -- that's a solid approach.").
-Immediately ask a NEXT-level thinking question to keep the Socratic flow going. For example, ask how their logic behaves with duplicates, or if the array is rotated, or about time complexity.
+Immediately ask a NEXT-level thinking question to keep the Socratiq flow going. For example, ask how their logic behaves with duplicates, or if the array is rotated, or about time complexity.
 Do NOT reveal answers to the new question. Keep it to 2-3 lines max.
 
 Context:
@@ -156,8 +156,8 @@ Context:
       console.log("FINAL PROMPT (CORRECT SCENARIO):", correctPrompt);
       message = await withTimeout(callGemini(correctPrompt, input.demoMode), 3500);
     } else {
-      // 4. Generate the prompt with strict bounds for Socratic communication
-      const prompt = generateSocraticPrompt({
+      // 4. Generate the prompt with strict bounds for Socratiq communication
+      const prompt = generateSocratiqPrompt({
         question: input.question,
         userAnswer: input.userAnswer,
         difficulty: input.difficulty,

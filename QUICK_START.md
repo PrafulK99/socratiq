@@ -1,4 +1,4 @@
-# Socratic Dialogue Engine - Quick Start Guide
+# Socratiq Dialogue Engine - Quick Start Guide
 
 ## 🚀 Get Started in 2 Minutes
 
@@ -393,7 +393,7 @@ Message: "So we order the data, then split it in half,
 
 ### Response too short/long?
 - Stage prompts are fixed (in `STAGE_PROMPTS`)
-- Gemini responses limited by `buildSocraticPrompt()` instruction
+- Gemini responses limited by `buildSocratiqPrompt()` instruction
 - Edit prompts in `services/session.service.ts` to adjust
 
 ### Wrong stage?

@@ -5,7 +5,7 @@ export function AppTopNav() {
     <nav className="fixed top-0 w-full border-b border-white/5 bg-black/60 backdrop-blur-2xl flex justify-between items-center px-8 py-4 z-50">
       <div className="flex items-center gap-12">
         <Link to="/student" className="text-xl font-black tracking-tighter text-white uppercase font-sans hover:text-primary transition-colors">
-          SocraticAI
+          SocratiqAI
         </Link>
         <div className="hidden md:flex items-center gap-8">
           <Link

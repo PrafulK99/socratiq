@@ -1,4 +1,4 @@
-# Socratic Dialogue Engine - Detailed Changes
+# Socratiq Dialogue Engine - Detailed Changes
 
 ## 📄 Complete List of Changes by File
 
@@ -8,13 +8,13 @@
 
 **BEFORE:**
 ```typescript
-/** Socratic session stage type for guided learning flow */
+/** Socratiq session stage type for guided learning flow */
 export type SessionStage = "start" | "prerequisite" | "concept" | "implementation" | "edge";
 ```
 
 **AFTER:**
 ```typescript
-/** Socratic session stage type for guided learning flow */
+/** Socratiq session stage type for guided learning flow */
 export type SessionStage = "prerequisite" | "intuition" | "problem" | "concept" | "reinforcement" | "assessment";
 ```
 
@@ -30,7 +30,7 @@ export type SessionStage = "prerequisite" | "intuition" | "problem" | "concept" 
 ```typescript
 /**
  * Session State Manager
- * Manages Socratic learning session progression using rule-based keyword matching.
+ * Manages Socratiq learning session progression using rule-based keyword matching.
  * Each session tracks its current stage and progress through a guided learning flow.
  *
  * Stage flow: start → concept → implementation → edge
@@ -44,7 +44,7 @@ export type SessionStage = "start" | "prerequisite" | "concept" | "implementatio
 ```typescript
 /**
  * Session State Manager
- * Manages Socratic learning session progression using rule-based keyword matching.
+ * Manages Socratiq learning session progression using rule-based keyword matching.
  * Each session tracks its current stage and progress through a guided learning flow.
  *
  * Stage flow: prerequisite → intuition → problem → concept → reinforcement → assessment
@@ -80,7 +80,7 @@ const STAGE_PROMPTS: Record<SessionStage, string> = {
 **AFTER:**
 ```typescript
 /**
- * Stage-specific Socratic prompts for Binary Search learning.
+ * Stage-specific Socratiq prompts for Binary Search learning.
  * Each prompt is a guiding question that leads the student through the learning journey.
  */
 const STAGE_PROMPTS: Record<SessionStage, string> = {
@@ -99,7 +99,7 @@ const STAGE_PROMPTS: Record<SessionStage, string> = {
 };
 ```
 
-**Impact:** All stage prompts now Binary Search-specific and follow Socratic principles.
+**Impact:** All stage prompts now Binary Search-specific and follow Socratiq principles.
 
 ---
 
@@ -267,7 +267,7 @@ const STAGE_CONTEXT: Record<SessionStage, string> = {
 ```typescript
 /**
  * Stage-specific guidance injected into the prompt so Gemini stays aligned
- * with the current Socratic learning phase for Binary Search.
+ * with the current Socratiq learning phase for Binary Search.
  */
 const STAGE_CONTEXT: Record<SessionStage, string> = {
   prerequisite: "Student is learning prerequisites. Ask if they understand sorted arrays. Guide them to explain why sorting matters.",
@@ -283,18 +283,18 @@ const STAGE_CONTEXT: Record<SessionStage, string> = {
 
 ---
 
-### 4. services/socratic.service.ts ✨ **NEW FILE**
+### 4. services/Socratiq.service.ts ✨ **NEW FILE**
 
-**Created:** `/backend/src/services/socratic.service.ts`
+**Created:** `/backend/src/services/Socratiq.service.ts`
 
 **Content:** 
-- `buildSocraticPrompt()` - Generates Gemini prompts that enforce "one question" rule
+- `buildSocratiqPrompt()` - Generates Gemini prompts that enforce "one question" rule
 - `detectUnderstanding()` - Keyword-based understanding detection per stage
 - `getStagePrimer()` - One-liner intro for new stages
 - `evaluateProgress()` - Determines readiness to advance
 - `explainCoreAlgorithm()` - Core Binary Search explanation for concept stage
 
-**Purpose:** Specialized Socratic dialogue orchestration for Binary Search.
+**Purpose:** Specialized Socratiq dialogue orchestration for Binary Search.
 
 **Lines:** ~280 lines of well-commented, production-ready code.
 
@@ -314,7 +314,7 @@ The existing `handleChat()` function already integrates everything:
 
 ### 6. Documentation Files Created
 
-#### `/SOCRATIC_ENGINE_GUIDE.md`
+#### `/Socratiq_ENGINE_GUIDE.md`
 - Complete architectural overview
 - Stage breakdown with examples
 - Integration details
@@ -341,7 +341,7 @@ The existing `handleChat()` function already integrates everything:
 | types/chat.types.ts | Modified | SessionStage type updated | ❌ No |
 | session.service.ts | Modified | Core stage logic updated | ❌ No |
 | gemini.service.ts | Modified | AI guidance updated | ❌ No |
-| socratic.service.ts | Created | Orchestration added | ✅ N/A |
+| Socratiq.service.ts | Created | Orchestration added | ✅ N/A |
 | chat.service.ts | None | Already integrated | ✅ No |
 
 **Total Files Affected:** 4 modified, 1 created, 0 deleted

@@ -1,6 +1,6 @@
 /**
  * Session State Manager
- * Manages Socratic learning session progression using rule-based keyword matching.
+ * Manages Socratiq learning session progression using rule-based keyword matching.
  * Each session tracks its current stage and progress through a guided learning flow.
  *
  * Stage flow: prerequisite → intuition → problem → concept → reinforcement → assessment
@@ -10,7 +10,7 @@
 
 import type { SessionStage } from "../types/chat.types";
 
-/** Supported topic keys for the Socratic dialogue engine */
+/** Supported topic keys for the Socratiq dialogue engine */
 export type TopicKey = "binary_search" | "two_pointers" | "sliding_window";
 
 export interface SessionState {
@@ -38,7 +38,7 @@ interface TopicFlow {
 }
 
 /**
- * Per-topic Socratic stage prompts and keyword-based transition rules.
+ * Per-topic Socratiq stage prompts and keyword-based transition rules.
  * Each topic defines its own learning flow using the shared stage sequence.
  */
 const TOPIC_FLOWS: Record<TopicKey, TopicFlow> = {
@@ -284,7 +284,7 @@ export function evaluateAndProgress(
 }
 
 /**
- * Returns the Socratic prompt for the current stage (used on first message of a stage).
+ * Returns the Socratiq prompt for the current stage (used on first message of a stage).
  */
 export function getStagePrompt(stage: SessionStage, topic: TopicKey = "binary_search"): string {
   return TOPIC_FLOWS[topic].prompts[stage];

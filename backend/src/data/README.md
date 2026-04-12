@@ -16,7 +16,7 @@ Each entry is a JSON object with:
 - aliases: alternative phrasings
 - difficulty: "easy" | "medium" | "hard"
 - type: label such as definition, formula, code, example, etc.
-- followUpQuestion: short Socratic follow-up (optional)
+- followUpQuestion: short Socratiq follow-up (optional)
 
 ## Editing
 You can add new entries at the end of the array. Keep the file valid JSON.

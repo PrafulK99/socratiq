@@ -41,7 +41,7 @@ export interface AssessmentSubmitBody {
   answers: Record<string, number>;
 }
 
-/** Socratic session stage type for guided learning flow */
+/** Socratiq session stage type for guided learning flow */
 export type SessionStage = "prerequisite" | "intuition" | "problem" | "concept" | "reinforcement" | "assessment";
 
 /** Response shape returned by the chat endpoint */

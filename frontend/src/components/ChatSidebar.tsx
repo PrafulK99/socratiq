@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { getAllTopics } from '../lib/topicCatalog';
 import type { RecentSession } from './RecentSessions';
 
@@ -7,7 +8,6 @@ interface ChatSidebarProps {
   activeSessionId: string | null;
   activeTopicId?: string;
   onSelectSession: (id: string) => void;
-  onSelectTopic: (key: string) => void;
 }
 
 export const ChatSidebar: React.FC<ChatSidebarProps> = ({
@@ -15,8 +15,8 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
   activeSessionId,
   activeTopicId = 'binary-search',
   onSelectSession,
-  onSelectTopic,
 }) => {
+  const navigate = useNavigate();
   const topics = getAllTopics();
   const dsaTopics = topics.filter((t) => t.category === 'dsa');
   const aptitudeTopics = topics.filter((t) => t.category === 'aptitude');
@@ -43,7 +43,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
             {dsaTopics.map((topic) => (
               <button
                 key={topic.key}
-                onClick={() => onSelectTopic(topic.key)}
+                onClick={() => navigate('/topics')}
                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-full transition-all text-left ${
                   activeTopicId === topic.key
                     ? 'pill-active text-white'
@@ -64,7 +64,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
             {aptitudeTopics.map((topic) => (
               <button
                 key={topic.key}
-                onClick={() => onSelectTopic(topic.key)}
+                onClick={() => navigate('/topics')}
                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-full transition-all text-left ${
                   activeTopicId === topic.key
                     ? 'pill-active text-white'

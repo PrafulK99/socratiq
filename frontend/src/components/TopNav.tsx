@@ -12,7 +12,7 @@ export function TopNav() {
   return (
     <nav className="fixed top-0 w-full z-50 bg-zinc-950/30 backdrop-blur-xl border-b border-outline-variant/10 flex justify-between items-center px-8 py-4 max-w-full transition-all duration-300">
       <Link to="/" className="text-xl font-black tracking-tighter text-white uppercase hover:text-primary transition-colors duration-300">
-        SocraticAI
+        SocratiqAI
       </Link>
       <div className="hidden md:flex items-center gap-8">
         <a 
@@ -41,7 +41,7 @@ export function TopNav() {
           href="#why" 
           className="font-sans tracking-tight text-sm font-medium text-zinc-400 hover:text-white transition-colors duration-300 pb-1"
         >
-          Why SocraticAI
+          Why SocratiqAI
         </a>
         <a 
           onClick={(e) => scrollToSection(e, 'pricing')}

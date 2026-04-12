@@ -14,7 +14,7 @@ interface TutorReplyResponse {
   isFromGemini: boolean; // true if from real API, false if from mock
 }
 
-const SYSTEM_INSTRUCTIONS = `You are Socratiq, an AI thinking coach and Socratic tutor.
+const SYSTEM_INSTRUCTIONS = `You are Socratiq, an AI thinking coach and Socratiq tutor.
 Rules:
 - Never provide direct answers immediately.
 - Guide the learner with questions first.
@@ -26,7 +26,7 @@ Rules:
 
 /**
  * Stage-specific guidance injected into the prompt so Gemini stays aligned
- * with the current Socratic learning phase for Binary Search.
+ * with the current Socratiq learning phase for Binary Search.
  */
 const STAGE_CONTEXT: Record<SessionStage, string> = {
   prerequisite: "Student is learning prerequisites. Ask if they understand sorted arrays. Guide them to explain why sorting matters.",
@@ -38,7 +38,7 @@ const STAGE_CONTEXT: Record<SessionStage, string> = {
 };
 
 /**
- * Mock Socratic responses for free tier testing
+ * Mock Socratiq responses for free tier testing
  */
 const MOCK_RESPONSES: Record<SessionStage, string[]> = {
   prerequisite: [
@@ -74,7 +74,7 @@ const MOCK_RESPONSES: Record<SessionStage, string[]> = {
 };
 
 /**
- * Generate a mock Socratic response based on learning stage
+ * Generate a mock Socratiq response based on learning stage
  */
 function generateMockResponse(stage: SessionStage, topic?: string): string {
   const responses = MOCK_RESPONSES[stage] || MOCK_RESPONSES.prerequisite;
@@ -103,7 +103,7 @@ export async function generateTutorReply(input: GenerateTutorReplyInput): Promis
     };
   } catch (error) {
     // Fallback to mock response if API fails (e.g., model not available on free tier)
-    console.warn("Gemini API call failed, using mock Socratic response. Error:", (error as Error).message);
+    console.warn("Gemini API call failed, using mock Socratiq response. Error:", (error as Error).message);
     return {
       message: generateMockResponse(stage || "prerequisite", topic),
       isFromGemini: false,
