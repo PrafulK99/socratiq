@@ -53,6 +53,7 @@ function AppRoutes() {
           <Route path="/student" element={<StudentDashboardPage />} />
           <Route path="/topics" element={<TopicsPage />} />
           <Route path="/chat" element={<ChatPage />} />
+          <Route path="/chat/:topicId" element={<ChatPage />} />
           <Route path="/assessment/:topicId" element={<AssessmentPage />} />
           <Route path="/coding-test/:topicId" element={<CodingTestPage />} />
           <Route path="/results" element={<ResultsPage />} />

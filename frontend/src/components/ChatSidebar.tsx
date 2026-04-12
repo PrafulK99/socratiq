@@ -1,73 +1,122 @@
 import React from 'react';
-import type { ChatSession } from '../lib/chatSession';
-
-const TOPICS = [
-  { id: 'Binary Search', label: 'Binary Search' },
-  { id: 'Two Pointers', label: 'Two Pointers' },
-  { id: 'Sliding Window', label: 'Sliding Window' },
-  { id: 'Merge Sort', label: 'Merge Sort' },
-  { id: 'Percentages', label: 'Percentages' },
-  { id: 'Time & Work', label: 'Time & Work' },
-];
+import { getAllTopics } from '../lib/topicCatalog';
+import type { RecentSession } from './RecentSessions';
 
 interface ChatSidebarProps {
-  sessions: ChatSession[];
+  sessions: RecentSession[];
   activeSessionId: string | null;
-  onNewChat: (topic: string) => void;
+  activeTopicId?: string;
   onSelectSession: (id: string) => void;
+  onSelectTopic: (key: string) => void;
 }
 
 export const ChatSidebar: React.FC<ChatSidebarProps> = ({
   sessions,
   activeSessionId,
-  onNewChat,
+  activeTopicId = 'binary-search',
   onSelectSession,
+  onSelectTopic,
 }) => {
+  const topics = getAllTopics();
+  const dsaTopics = topics.filter((t) => t.category === 'dsa');
+  const aptitudeTopics = topics.filter((t) => t.category === 'aptitude');
+
   return (
-    <div className="w-64 bg-surface-container-lowest border-r border-white/5 flex flex-col h-full overflow-hidden">
-      {/* New Chat Actions */}
-      <div className="p-4 space-y-2 border-b border-white/5">
-        <h2 className="text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-3 px-2">New Context</h2>
-        {TOPICS.map((topic) => (
-          <button
-            key={topic.id}
-            onClick={() => onNewChat(topic.id)}
-            className="w-full text-left px-3 py-2 text-sm text-neutral-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors flex items-center gap-3"
-          >
-            <span className="material-symbols-outlined text-sm opacity-70">add_circle</span>
-            {topic.label}
-          </button>
-        ))}
+    <aside className="w-72 glass-panel rounded-xl flex flex-col py-8 px-5">
+      {/* Branding */}
+      <div className="mb-10 flex items-center gap-4 px-2">
+        <div className="w-10 h-10 bg-white flex items-center justify-center rounded-lg shadow-lg">
+          <span className="text-black font-black text-sm">S</span>
+        </div>
+        <div>
+          <h1 className="text-xl font-black tracking-tight text-white">Socratiq</h1>
+          <p className="text-[10px] uppercase tracking-[0.2em] text-white/40">Cognitive Tutor</p>
+        </div>
       </div>
 
-      {/* History */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-1">
-        <h2 className="text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-3 mt-2 px-2">Recent Sessions</h2>
-        {sessions.length === 0 ? (
-          <p className="text-xs text-neutral-600 px-2 italic">No history yet.</p>
-        ) : (
-          sessions.map((session) => (
-            <button
-              key={session.id}
-              onClick={() => onSelectSession(session.id)}
-              className={`w-full text-left px-3 py-2.5 text-sm rounded-lg transition-colors flex flex-col gap-1 ${
-                activeSessionId === session.id
-                  ? 'bg-white/10 text-white'
-                  : 'text-neutral-400 hover:bg-white/5'
-              }`}
-            >
-              <span className="truncate font-medium block w-full">{session.title}</span>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-primary/70">{session.topic}</span>
-            </button>
-          ))
+      {/* Navigation */}
+      <nav className="flex-1 space-y-10 overflow-y-auto hide-scrollbar">
+        {/* DSA Topics */}
+        <section>
+          <h2 className="px-4 text-[10px] uppercase tracking-[0.2em] font-bold text-white/30 mb-5">DSA Mastery</h2>
+          <div className="space-y-2">
+            {dsaTopics.map((topic) => (
+              <button
+                key={topic.key}
+                onClick={() => onSelectTopic(topic.key)}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-full transition-all text-left ${
+                  activeTopicId === topic.key
+                    ? 'pill-active text-white'
+                    : 'text-white/60 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                <span className="material-symbols-outlined text-sm">code</span>
+                <span className="text-sm">{topic.label}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* Aptitude Topics */}
+        <section>
+          <h2 className="px-4 text-[10px] uppercase tracking-[0.2em] font-bold text-white/30 mb-5">Aptitude Skills</h2>
+          <div className="space-y-2">
+            {aptitudeTopics.map((topic) => (
+              <button
+                key={topic.key}
+                onClick={() => onSelectTopic(topic.key)}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-full transition-all text-left ${
+                  activeTopicId === topic.key
+                    ? 'pill-active text-white'
+                    : 'text-white/60 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                <span className="material-symbols-outlined text-sm">psychology</span>
+                <span className="text-sm">{topic.label}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* Session History */}
+        {sessions.length > 0 && (
+          <section>
+            <h2 className="px-4 text-[10px] uppercase tracking-[0.2em] font-bold text-white/30 mb-5">Session History</h2>
+            <div className="space-y-4 px-4">
+              {sessions.slice(0, 5).map((session) => (
+                <button
+                  key={session.id}
+                  onClick={() => onSelectSession(session.id)}
+                  className={`w-full text-left border-l-2 pl-4 py-1 transition-all ${
+                    activeSessionId === session.id
+                      ? 'border-white/40'
+                      : 'border-white/10 hover:border-white/20'
+                  }`}
+                >
+                  <p className={`text-xs truncate font-medium ${activeSessionId === session.id ? 'text-white' : 'text-white/90'}`}>
+                    {session.title}
+                  </p>
+                  <p className="text-[10px] text-white/40 mt-1">
+                    {Math.round((Date.now() - session.createdAt.getTime()) / 60000)} min ago
+                  </p>
+                </button>
+              ))}
+            </div>
+          </section>
         )}
+      </nav>
+
+      {/* Footer */}
+      <div className="mt-auto pt-8 border-t border-white/5 space-y-2">
+        <button className="w-full flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white rounded-full transition-all text-left text-sm">
+          <span className="material-symbols-outlined text-sm">person</span>
+          <span>Account</span>
+        </button>
+        <button className="w-full flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white rounded-full transition-all text-left text-sm">
+          <span className="material-symbols-outlined text-sm">settings</span>
+          <span>Settings</span>
+        </button>
       </div>
-      
-      {/* Footer Branding */}
-      <div className="p-4 border-t border-white/5 flex items-center gap-3">
-         <span className="material-symbols-outlined text-primary text-xl">psychology</span>
-         <span className="text-xs font-bold uppercase tracking-widest text-neutral-400">Socratiq AI</span>
-      </div>
-    </div>
+    </aside>
   );
 };

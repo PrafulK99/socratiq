@@ -203,14 +203,15 @@ export async function handleChat(input: HandleChatInput) {
         const promptHistory = [...history, userMessage];
         try {
           // Pass stage context to Gemini for stage-aware refinement
-          reply = await generateTutorReply({
+          const tutorReply = await generateTutorReply({
             message,
             topic,
             mode,
             history: promptHistory,
             stage: session.stage,
           });
-          responseSource = "gemini";
+          reply = tutorReply.message;
+          responseSource = tutorReply.isFromGemini ? "gemini" : "fallback";
         } catch (err) {
           reply = quotaFallback(message, topic);
           responseSource = "fallback";

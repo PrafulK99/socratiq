@@ -10,9 +10,12 @@ export type TopicKey =
   | 'time-work'
   | 'profit-loss';
 
+export type TopicCategory = 'dsa' | 'aptitude';
+
 export type TopicMeta = {
   key: TopicKey;
   label: string;
+  category: TopicCategory;
   sidebarId: SidebarTopicId;
   conceptText: string;
   /**
@@ -29,6 +32,7 @@ const TOPICS: TopicMeta[] = [
   {
     key: 'binary-search',
     label: 'Binary Search',
+    category: 'dsa',
     sidebarId: 'topic-1',
     conceptText: 'Binary search divides a sorted array in half to find elements efficiently.',
     videoUrl: 'https://youtu.be/TbbSJrY5GqQ?si=-n9nxAhf4UZuEpO1',
@@ -36,6 +40,7 @@ const TOPICS: TopicMeta[] = [
   {
     key: 'two-pointers',
     label: 'Two Pointers',
+    category: 'dsa',
     sidebarId: 'topic-2',
     conceptText: 'Two pointers uses two indices moving through a structure to solve problems efficiently.',
     videoUrl: 'https://youtu.be/qYEjR6M0wSk?si=ls9GMCnWvfpWqM_K',
@@ -43,6 +48,7 @@ const TOPICS: TopicMeta[] = [
   {
     key: 'sliding-window',
     label: 'Sliding Window',
+    category: 'dsa',
     sidebarId: 'topic-3',
     conceptText: 'Sliding window maintains a moving range to compute answers over contiguous segments.',
     videoUrl: 'https://youtu.be/XwG5cozqfaM?si=8Iqo0KbTZurg-9Bk',
@@ -50,6 +56,7 @@ const TOPICS: TopicMeta[] = [
   {
     key: 'merge-sort',
     label: 'Merge Sort',
+    category: 'dsa',
     sidebarId: 'topic-4',
     conceptText: 'Merge sort uses divide and conquer to sort arrays in O(n log n) time.',
     videoUrl: 'https://youtu.be/cQDtOBTy7_Y?si=DvYq2KUwiI3d5K7x',
@@ -57,6 +64,7 @@ const TOPICS: TopicMeta[] = [
   {
     key: 'dynamic-programming',
     label: 'Dynamic Programming',
+    category: 'dsa',
     sidebarId: 'topic-1',
     conceptText: 'Dynamic programming solves overlapping subproblems using memoization.',
     videoUrl: 'https://youtu.be/Z8USYkiRvZw?si=HkQhrdXuxWrFxtLe',
@@ -64,6 +72,7 @@ const TOPICS: TopicMeta[] = [
   {
     key: 'percentages',
     label: 'Percentages',
+    category: 'aptitude',
     sidebarId: 'topic-5',
     conceptText: 'Percentages express parts of a whole as fractions of 100.',
     videoUrl: 'https://www.youtube.com/live/DGsaIWmzFIM?si=Tr6FrbewlMuyKMMy',
@@ -71,6 +80,7 @@ const TOPICS: TopicMeta[] = [
   {
     key: 'time-work',
     label: 'Time & Work',
+    category: 'aptitude',
     sidebarId: 'topic-6',
     conceptText: 'Time and work problems involve calculating rates and combined efforts.',
     videoUrl: 'https://www.youtube.com/live/ku68fP7L9ZI?si=YlO26sGWyY9V-QFg',
@@ -78,11 +88,16 @@ const TOPICS: TopicMeta[] = [
   {
     key: 'profit-loss',
     label: 'Profit & Loss',
+    category: 'aptitude',
     sidebarId: 'topic-5',
     conceptText: 'Profit and loss calculations determine financial gains or losses.',
     videoUrl: 'https://youtu.be/5VsvQRwMUG4?si=9xyTGycV0AMBa2Kz',
   },
 ];
+
+export function getAllTopics(): TopicMeta[] {
+  return [...TOPICS];
+}
 
 function normalize(input: string): string {
   return input.trim().toLowerCase().replace(/\s+/g, ' ');

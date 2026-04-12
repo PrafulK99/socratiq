@@ -35,14 +35,12 @@ export function AssessmentTestPage() {
   const [codeTimeLeft, setCodeTimeLeft] = useState(CODE_TIME_SECONDS);
   const [mcqLocked, setMcqLocked] = useState(false);
   const [codeLocked, setCodeLocked] = useState(false);
-  const [sessionId, setSessionId] = useState<string>(() => createSessionId());
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!testId) return;
 
     const newSessionId = createSessionId();
-    setSessionId(newSessionId);
     setError(null);
 
     fetchAssessmentTestDetail(testId, newSessionId)
@@ -135,9 +133,9 @@ export function AssessmentTestPage() {
       <div className="max-w-6xl mx-auto space-y-6">
         <header className="bg-white rounded-2xl p-6 shadow-sm">
           <h1 className="text-2xl font-bold">{test.title}</h1>
-          <p className="text-sm text-slate-600">{test.domain} · {test.topic}</p>
+          <p className="text-sm text-slate-600">{test.domain} ï¿½ {test.topic}</p>
           <div className="text-xs text-slate-500 mt-2">
-            MCQ: {test.mcqMarks} marks · Coding: {test.codingMarks ? test.codingMarks : 'N/A'} · Total: {test.totalMarks}
+            MCQ: {test.mcqMarks} marks ï¿½ Coding: {test.codingMarks ? test.codingMarks : 'N/A'} ï¿½ Total: {test.totalMarks}
           </div>
           <div className="mt-3 flex flex-wrap gap-3 text-xs">
             <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-800">MCQ Timer: {formatTime(mcqTimeLeft)}</span>
