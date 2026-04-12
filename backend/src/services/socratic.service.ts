@@ -1,10 +1,10 @@
 /**
- * Socratiq Socratic Dialogue Engine
+ * Socratiq Socratiq Dialogue Engine
  *
  * This service provides:
  * 1. Stage state management and transition logic
  * 2. One-question-at-a-time guidance prompts
- * 3. Socratic prompt building for Gemini
+ * 3. Socratiq prompt building for Gemini
  * 4. Keyword-based understanding detection
  *
  * Supports multiple topics: binary_search, two_pointers, sliding_window.
@@ -34,7 +34,7 @@ const STAGE_INSTRUCTIONS: Record<TopicKey, Record<SessionStage, string>> = {
   // ── Binary Search ────────────────────────────────────────────────────────
   binary_search: {
     prerequisite: `
-You are a Socratic tutor teaching Binary Search.
+You are a Socratiq tutor teaching Binary Search.
 CURRENT STAGE: Student is learning prerequisites (sorted arrays).
 
 Your task:
@@ -47,7 +47,7 @@ Example response:
 "Good thinking! Now imagine you had unsorted data — would the same strategy work? Why or why not?"
     `,
     intuition: `
-You are a Socratic tutor teaching Binary Search.
+You are a Socratiq tutor teaching Binary Search.
 CURRENT STAGE: Student is building intuition (efficient search methods).
 
 Your task:
@@ -60,7 +60,7 @@ Example response:
 "Exactly! So checking every page is slow. Can you think of a way to eliminate half the remaining pages with just ONE page check?"
     `,
     problem: `
-You are a Socratic tutor teaching Binary Search.
+You are a Socratiq tutor teaching Binary Search.
 CURRENT STAGE: Student is identifying the core problem (dividing search space).
 
 Your task:
@@ -73,7 +73,7 @@ Example response:
 "Great! How would you pick which page to eliminate? What's a natural way to split the list into two halves?"
     `,
     concept: `
-You are a Socratic tutor teaching Binary Search.
+You are a Socratiq tutor teaching Binary Search.
 CURRENT STAGE: Student understands the concept (pick middle, compare, eliminate).
 
 Your task:
@@ -88,7 +88,7 @@ For array [1, 3, 5, 7, 9], we'd check 5 first.
 If we're looking for 7, we know it must be on the right — why?"
     `,
     reinforcement: `
-You are a Socratic tutor teaching Binary Search.
+You are a Socratiq tutor teaching Binary Search.
 CURRENT STAGE: Student is reinforcing directional logic (left/right pointers).
 
 Your task:
@@ -102,7 +102,7 @@ Example response:
 What's the condition you'd check?"
     `,
     assessment: `
-You are a Socratic tutor teaching Binary Search.
+You are a Socratiq tutor teaching Binary Search.
 CURRENT STAGE: Student is ready for assessment.
 
 Your task:
@@ -121,7 +121,7 @@ Walk me through your thinking."
   // ── Two Pointers ─────────────────────────────────────────────────────────
   two_pointers: {
     prerequisite: `
-You are a Socratic tutor teaching the Two Pointers technique.
+You are a Socratiq tutor teaching the Two Pointers technique.
 CURRENT STAGE: Student is verifying prerequisites (basic array knowledge).
 
 Your task:
@@ -131,7 +131,7 @@ Your task:
 4. Keep to 2-3 lines max
     `,
     intuition: `
-You are a Socratic tutor teaching the Two Pointers technique.
+You are a Socratiq tutor teaching the Two Pointers technique.
 CURRENT STAGE: Student is building intuition (scanning from both ends).
 
 Your task:
@@ -141,7 +141,7 @@ Your task:
 4. Keep to 2-3 lines max
     `,
     problem: `
-You are a Socratic tutor teaching the Two Pointers technique.
+You are a Socratiq tutor teaching the Two Pointers technique.
 CURRENT STAGE: Student is identifying the core advantage (avoiding nested loops).
 
 Your task:
@@ -151,7 +151,7 @@ Your task:
 4. Keep to 2-3 lines max
     `,
     concept: `
-You are a Socratic tutor teaching the Two Pointers technique.
+You are a Socratiq tutor teaching the Two Pointers technique.
 CURRENT STAGE: Student is understanding the core concept (move pointers based on conditions).
 
 Your task:
@@ -161,7 +161,7 @@ Your task:
 4. Keep to 3-4 lines max
     `,
     reinforcement: `
-You are a Socratic tutor teaching the Two Pointers technique.
+You are a Socratiq tutor teaching the Two Pointers technique.
 CURRENT STAGE: Student is reinforcing pointer movement logic.
 
 Your task:
@@ -170,7 +170,7 @@ Your task:
 3. Keep to 2-3 lines max
     `,
     assessment: `
-You are a Socratic tutor teaching the Two Pointers technique.
+You are a Socratiq tutor teaching the Two Pointers technique.
 CURRENT STAGE: Student is ready for assessment.
 
 Your task:
@@ -183,7 +183,7 @@ Your task:
   // ── Sliding Window ───────────────────────────────────────────────────────
   sliding_window: {
     prerequisite: `
-You are a Socratic tutor teaching the Sliding Window technique.
+You are a Socratiq tutor teaching the Sliding Window technique.
 CURRENT STAGE: Student is verifying prerequisites (arrays and subarrays).
 
 Your task:
@@ -192,7 +192,7 @@ Your task:
 3. Keep to 2-3 lines max
     `,
     intuition: `
-You are a Socratic tutor teaching the Sliding Window technique.
+You are a Socratiq tutor teaching the Sliding Window technique.
 CURRENT STAGE: Student is building intuition (efficient subarray processing).
 
 Your task:
@@ -202,7 +202,7 @@ Your task:
 4. Keep to 2-3 lines max
     `,
     problem: `
-You are a Socratic tutor teaching the Sliding Window technique.
+You are a Socratiq tutor teaching the Sliding Window technique.
 CURRENT STAGE: Student is identifying the inefficiency of brute force.
 
 Your task:
@@ -212,7 +212,7 @@ Your task:
 4. Keep to 2-3 lines max
     `,
     concept: `
-You are a Socratic tutor teaching the Sliding Window technique.
+You are a Socratiq tutor teaching the Sliding Window technique.
 CURRENT STAGE: Student understands the sliding window concept.
 
 Your task:
@@ -222,7 +222,7 @@ Your task:
 4. Keep to 3-4 lines max
     `,
     reinforcement: `
-You are a Socratic tutor teaching the Sliding Window technique.
+You are a Socratiq tutor teaching the Sliding Window technique.
 CURRENT STAGE: Student is reinforcing variable-size window logic.
 
 Your task:
@@ -231,7 +231,7 @@ Your task:
 3. Keep to 2-3 lines max
     `,
     assessment: `
-You are a Socratic tutor teaching the Sliding Window technique.
+You are a Socratiq tutor teaching the Sliding Window technique.
 CURRENT STAGE: Student is ready for assessment.
 
 Your task:
@@ -243,13 +243,13 @@ Your task:
 };
 
 /**
- * Builds a Socratic prompt for Gemini that ensures:
+ * Builds a Socratiq prompt for Gemini that ensures:
  * - ONE question at a time
  * - No direct answers early
  * - Stage-aware and topic-aware guidance
  * - Concise, coaching tone
  */
-export function buildSocraticPrompt(
+export function buildSocratiqPrompt(
   stage: SessionStage,
   userMessage: string,
   chatHistory: string[],
@@ -269,7 +269,7 @@ ${historyContext}
 
 User's latest message: "${userMessage}"
 
-Respond as the Socratic tutor. Remember: ONE question max, 2-3 lines, guiding not telling.`;
+Respond as the Socratiq tutor. Remember: ONE question max, 2-3 lines, guiding not telling.`;
 }
 
 /**

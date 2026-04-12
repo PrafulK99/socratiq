@@ -1,7 +1,7 @@
 /**
- * Express Route for Session interactions (dynamic AI-powered Socratic tutor)
+ * Express Route for Session interactions (dynamic AI-powered Socratiq tutor)
  *
- * Uses Gemini AI to dynamically generate personalized Socratic responses
+ * Uses Gemini AI to dynamically generate personalized Socratiq responses
  * based on user answers and learning stage.
  */
 import { Router, Request, Response } from "express";
@@ -69,7 +69,7 @@ function getNextStage(currentStage: SessionStage): SessionStage {
 // ═══════════════════════════════════════════════════════════════════════════════
 // Gemini AI Powered Session Management (Dynamic Responses)
 // ═══════════════════════════════════════════════════════════════════════════════
-// NOTE: Hardcoded Socratic flows have been removed. All responses are now
+// NOTE: Hardcoded Socratiq flows have been removed. All responses are now
 // generated dynamically using Gemini AI with personalized, context-aware dialogue.
 
 // ═══════════════════════════════════════════════════════════════════════════════

@@ -13,7 +13,7 @@ export function SideNav() {
   return (
     <aside className="fixed left-0 top-0 h-full w-72 border-r border-white/5 bg-neutral-950/20 backdrop-blur-md hidden lg:flex flex-col pt-24 pb-8 px-6 z-40">
       <div className="mb-10 px-4">
-        <h3 className="text-xl font-bold text-white mb-1">Socratic Tutor</h3>
+        <h3 className="text-xl font-bold text-white mb-1">Socratiq Tutor</h3>
         <p className="font-sans uppercase tracking-[0.2em] text-[10px] text-neutral-500 font-semibold">Active Session</p>
       </div>
 

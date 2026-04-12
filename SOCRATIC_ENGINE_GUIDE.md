@@ -1,8 +1,8 @@
-# Socratic Dialogue Engine for Binary Search - Implementation Guide
+# Socratiq Dialogue Engine for Binary Search - Implementation Guide
 
 ## 📋 Overview
 
-The Socratic Dialogue Engine guides students through learning Binary Search using structured, staged questioning. Instead of dumping the full algorithm at once, it gradually builds understanding through guided exploration.
+The Socratiq Dialogue Engine guides students through learning Binary Search using structured, staged questioning. Instead of dumping the full algorithm at once, it gradually builds understanding through guided exploration.
 
 **Learning Flow:**
 ```
@@ -39,12 +39,12 @@ Updated STAGE_CONTEXT with Binary Search-specific guidance for Gemini at each st
 
 ### New File
 
-#### 4. **services/socratic.service.ts** ⭐
-Core Socratic dialogue orchestration:
+#### 4. **services/Socratiq.service.ts** ⭐
+Core Socratiq dialogue orchestration:
 
 **Key Functions:**
 
-1. **`buildSocraticPrompt(stage, userMessage, history)`**
+1. **`buildSocratiqPrompt(stage, userMessage, history)`**
    - Generates stage-specific prompts for Gemini
    - Ensures ONE question at a time, 2-3 lines max
    - Prevents answer dumping
@@ -156,7 +156,7 @@ Now, how do you decide LEFT vs RIGHT?"
 ## 💡 Key Design Principles
 
 ### 1. One Question at a Time
-- **Why:** Reduces cognitive load, maintains Socratic method
+- **Why:** Reduces cognitive load, maintains Socratiq method
 - **How:** Stage prompts are singular; Gemini instructed to ask exactly 1 follow-up
 
 ### 2. No Direct Answers Early
@@ -370,14 +370,14 @@ const STAGE_CONTEXT: Record<SessionStage, string> = {
 | `types/chat.types.ts` | Updated SessionStage type | Define new stage enum |
 | `services/session.service.ts` | Updated prompts, transitions, default stage | Core stage management |
 | `services/gemini.service.ts` | Updated STAGE_CONTEXT | Provide stage-aware AI guidance |
-| `services/socratic.service.ts` | ✨ New (created) | Socratic dialogue orchestration |
+| `services/Socratiq.service.ts` | ✨ New (created) | Socratiq dialogue orchestration |
 | `services/chat.service.ts` | ✅ No changes needed | Already integrated |
 
 ## ✅ Verification Checklist
 
 - [x] Types compile without errors
 - [x] Session service exports all functions
-- [x] Socratic service created with all functions
+- [x] Socratiq service created with all functions
 - [x] Gemini service updated with new stages
 - [x] Chat service already uses stage system
 - [x] No breaking changes to existing APIs

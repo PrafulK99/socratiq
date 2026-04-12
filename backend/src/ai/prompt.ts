@@ -1,8 +1,8 @@
 /**
- * Socratic Prompt generator
+ * Socratiq Prompt generator
  * Ensures the AI consistently acts as a Thinking Coach without revealing answers.
  */
-export function generateSocraticPrompt(input: {
+export function generateSocratiqPrompt(input: {
   question: string;
   userAnswer: string;
   difficulty: "easy" | "medium" | "hard";

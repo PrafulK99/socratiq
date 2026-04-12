@@ -1,8 +1,8 @@
-# Socratic Dialogue Engine Implementation - Summary
+# Socratiq Dialogue Engine Implementation - Summary
 
 ## ✅ Implementation Complete
 
-The Socratic Dialogue Engine for Binary Search has been successfully implemented within your existing architecture. **No breaking changes** — the system is fully backward compatible.
+The Socratiq Dialogue Engine for Binary Search has been successfully implemented within your existing architecture. **No breaking changes** — the system is fully backward compatible.
 
 ---
 
@@ -20,7 +20,7 @@ Each stage asks ONE guiding question at a time to build knowledge progressively.
 - Student advances when they demonstrate understanding
 - Progress tracking (0-100) across stages
 
-### 3. **Socratic Principles Enforced**
+### 3. **Socratiq Principles Enforced**
 - One question at a time (prevents answer dumping)
 - Guided exploration
 - Student autonomy respected
@@ -62,13 +62,13 @@ export type SessionStage = "prerequisite" | "intuition" | "problem" | "concept" 
 - Each stage now provides tailored context for Gemini
 - Ensures AI responses stay aligned with current learning phase
 
-### 4. **services/socratic.service.ts** ✨ **NEW FILE**
+### 4. **services/Socratiq.service.ts** ✨ **NEW FILE**
 Core orchestration service with:
 
 **Functions:**
 | Function | Purpose |
 |----------|---------|
-| `buildSocraticPrompt()` | Generates Gemini prompts that enforce "one question" rule |
+| `buildSocratiqPrompt()` | Generates Gemini prompts that enforce "one question" rule |
 | `detectUnderstanding()` | Keyword-based understanding detection |
 | `getStagePrimer()` | One-liner intro for new stages |
 | `evaluateProgress()` | Determines if ready to advance |
@@ -112,7 +112,7 @@ evaluateAndProgress() finds no matching keywords
   - Stage stays: "intuition"
   - No transition
          ↓
-Call Gemini with: buildSocraticPrompt("intuition", message, history)
+Call Gemini with: buildSocratiqPrompt("intuition", message, history)
   - Gemini gets instruction: ask ONE question, 2-3 lines max
   - Gemini gets context: student is building intuition
          ↓
@@ -304,7 +304,7 @@ User: "If middle is smaller, target must be larger, so search the right side"
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│ DEMO: Full Socratic Learning Session                            │
+│ DEMO: Full Socratiq Learning Session                            │
 └─────────────────────────────────────────────────────────────────┘
 
 1️⃣  PREREQUISITE STAGE
@@ -461,7 +461,7 @@ const STAGE_CONTEXT: Record<SessionStage, string> = {
 
 ✅ **One Question at a Time**
 - Prevents cognitive overload
-- Maintains Socratic principle
+- Maintains Socratiq principle
 - Enforced in prompt templates
 
 ✅ **No Direct Answers Early**
@@ -525,7 +525,7 @@ By the time a student reaches "assessment" stage, they should:
 - [x] No database schema changes required
 - [x] Session state persists in memory (per server restart)
 - [x] Keyword transitions test-verified
-- [x] Gemini prompts enforce Socratic principles
+- [x] Gemini prompts enforce Socratiq principles
 - [x] Response format matches existing API
 - [x] Documentation complete
 - [x] Ready for demo
@@ -559,11 +559,11 @@ By the time a student reaches "assessment" stage, they should:
 | `types/chat.types.ts` | SessionStage type | Type system updated |
 | `services/session.service.ts` | Prompts, transitions, default stage | Core logic updated |
 | `services/gemini.service.ts` | STAGE_CONTEXT | AI guidance updated |
-| `services/socratic.service.ts` | ✨ NEW (created) | Orchestration added |
+| `services/Socratiq.service.ts` | ✨ NEW (created) | Orchestration added |
 | `services/chat.service.ts` | None (already integrated) | Works as-is |
 
 **Total impact:** Minimal, focused changes. No breaking changes.
 
 ---
 
-Your Socratic Dialogue Engine for Binary Search is now ready to use! 🎉
+Your Socratiq Dialogue Engine for Binary Search is now ready to use! 🎉

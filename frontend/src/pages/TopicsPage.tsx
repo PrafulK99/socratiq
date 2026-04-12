@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { TopicMeta } from '../lib/topicCatalog';
 
 export function TopicsPage() {
   const navigate = useNavigate();
+  const [selectedTopic, setSelectedTopic] = useState<TopicMeta | null>(null);
 
   // Get all topics from the catalog
   const allTopics: TopicMeta[] = [
@@ -75,57 +77,216 @@ export function TopicsPage() {
   const dsaTopics = allTopics.filter(t => t.category === 'dsa');
   const aptitudeTopics = allTopics.filter(t => t.category === 'aptitude');
 
-  const renderCategory = (title: string, categoryColor: string, topics: TopicMeta[]) => (
-    <div className="mb-16">
-      <div className="flex items-center gap-3 mb-8">
-        <div className={`w-4 h-4 rounded-full ${categoryColor}`}></div>
-        <h2 className="text-2xl font-black text-white">{title}</h2>
-      </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {topics.map((topic) => (
-          <button
-            key={topic.key}
-            onClick={() => navigate(`/chat/${topic.key}`)}
-            className="p-6 rounded-xl bg-neutral-800 border border-neutral-700 hover:border-neutral-600 hover:bg-neutral-750 transition-all group text-left"
-          >
-            <div className="flex items-start justify-between mb-3">
-              <h3 className="text-lg font-bold text-white group-hover:text-neutral-100 transition-colors flex-1">
-                {topic.label}
-              </h3>
-              <span className="material-symbols-outlined text-neutral-500 group-hover:text-neutral-400 transition-colors flex-shrink-0 ml-2">
-                arrow_forward
-              </span>
-            </div>
-            <p className="text-sm text-neutral-400 leading-relaxed">
-              {topic.conceptText}
-            </p>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-
   return (
-    <div className="bg-neutral-900 text-white min-h-screen">
-      {/* Header with Back Button */}
-      <header className="sticky top-0 z-30 bg-neutral-800/80 backdrop-blur-xl border-b border-neutral-800 px-8 py-6">
-        <div className="flex items-center gap-4">
+    <div className="min-h-screen bg-black text-white relative overflow-hidden">
+      {/* Background Accents */}
+      <div className="fixed top-[-10%] right-[-10%] w-[600px] h-[600px] bg-white/[0.03] rounded-full blur-[140px] -z-10 pointer-events-none"></div>
+      <div className="fixed bottom-[-10%] left-[20%] w-[500px] h-[500px] bg-white/[0.02] rounded-full blur-[120px] -z-10 pointer-events-none"></div>
+
+      {/* Header */}
+      <header className="sticky top-0 z-30 border-b border-white/10 backdrop-blur-3xl" style={{ background: 'rgba(0, 0, 0, 0.7)' }}>
+        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-10 py-6 flex items-center gap-4">
           <button
             onClick={() => navigate(-1)}
-            className="p-2 rounded-lg hover:bg-neutral-700 text-neutral-400 hover:text-white transition-all"
-            title="Go back"
+            className="w-10 h-10 flex items-center justify-center hover:bg-white/10 rounded-full transition-all border border-white/5 text-neutral-400 hover:text-white"
           >
-            <span className="material-symbols-outlined text-2xl">arrow_back</span>
+            <span className="material-symbols-outlined text-xl">arrow_back</span>
           </button>
-          <h1 className="text-3xl font-black">All Topics</h1>
+          <div>
+            <h1 className="text-4xl font-black tracking-tight text-white">Topic Catalog</h1>
+            <p className="text-sm text-neutral-400 mt-1">Master concepts through learning & assessments</p>
+          </div>
         </div>
       </header>
 
       {/* Content */}
-      <main className="max-w-6xl mx-auto px-8 py-12">
-        {renderCategory('📊 Data Structures & Algorithms', 'bg-blue-500', dsaTopics)}
-        {renderCategory('📈 Aptitude', 'bg-purple-500', aptitudeTopics)}
+      <main className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-10 py-16 space-y-20">
+        {/* DSA Section */}
+        <section>
+          <div className="flex items-center gap-3 mb-10">
+            <div className="w-3 h-3 rounded-full bg-blue-400 shadow-[0_0_20px_rgba(96,165,250,0.5)]"></div>
+            <h2 className="text-3xl font-black tracking-tight text-white">Data Structures & Algorithms</h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {dsaTopics.map((topic) => (
+              <button
+                key={topic.key}
+                onClick={() => setSelectedTopic(topic)}
+                className="group glass-panel p-8 rounded-[2rem] border border-white/10 hover:border-white/20 hover:bg-white/[0.06] transition-all overflow-hidden relative"
+                style={{ background: 'rgba(255, 255, 255, 0.05)', backdropFilter: 'blur(12px)' }}
+              >
+                {/* Card Glow on Hover */}
+                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" style={{ background: 'radial-gradient(circle at top right, rgba(96, 165, 250, 0.1), transparent)' }}></div>
+                
+                <div className="relative z-10 space-y-4">
+                  {/* Icon */}
+                  <div className="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center group-hover:bg-white/10 transition-all">
+                    <span className="material-symbols-outlined text-2xl text-blue-400">code</span>
+                  </div>
+
+                  {/* Title */}
+                  <div>
+                    <h3 className="text-lg font-black text-white group-hover:text-white transition-colors">
+                      {topic.label}
+                    </h3>
+                  </div>
+
+                  {/* Description */}
+                  <p className="text-sm text-neutral-400 line-clamp-2 leading-relaxed">
+                    {topic.conceptText}
+                  </p>
+
+                  {/* Arrow */}
+                  <div className="pt-4 flex items-center justify-between">
+                    <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-neutral-500">View Details</span>
+                    <span className="material-symbols-outlined text-neutral-600 group-hover:text-neutral-400 transition-colors translate-x-0 group-hover:translate-x-1 transform transition-transform">
+                      arrow_forward
+                    </span>
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* Aptitude Section */}
+        <section>
+          <div className="flex items-center gap-3 mb-10">
+            <div className="w-3 h-3 rounded-full bg-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.5)]"></div>
+            <h2 className="text-3xl font-black tracking-tight text-white">Aptitude Skills</h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {aptitudeTopics.map((topic) => (
+              <button
+                key={topic.key}
+                onClick={() => setSelectedTopic(topic)}
+                className="group glass-panel p-8 rounded-[2rem] border border-white/10 hover:border-white/20 hover:bg-white/[0.06] transition-all overflow-hidden relative"
+                style={{ background: 'rgba(255, 255, 255, 0.05)', backdropFilter: 'blur(12px)' }}
+              >
+                {/* Card Glow on Hover */}
+                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" style={{ background: 'radial-gradient(circle at top right, rgba(168, 85, 247, 0.1), transparent)' }}></div>
+                
+                <div className="relative z-10 space-y-4">
+                  {/* Icon */}
+                  <div className="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center group-hover:bg-white/10 transition-all">
+                    <span className="material-symbols-outlined text-2xl text-purple-400">psychology</span>
+                  </div>
+
+                  {/* Title */}
+                  <div>
+                    <h3 className="text-lg font-black text-white group-hover:text-white transition-colors">
+                      {topic.label}
+                    </h3>
+                  </div>
+
+                  {/* Description */}
+                  <p className="text-sm text-neutral-400 line-clamp-2 leading-relaxed">
+                    {topic.conceptText}
+                  </p>
+
+                  {/* Arrow */}
+                  <div className="pt-4 flex items-center justify-between">
+                    <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-neutral-500">View Details</span>
+                    <span className="material-symbols-outlined text-neutral-600 group-hover:text-neutral-400 transition-colors translate-x-0 group-hover:translate-x-1 transform transition-transform">
+                      arrow_forward
+                    </span>
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
       </main>
+
+      {/* Topic Details Modal */}
+      {selectedTopic && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          onClick={() => setSelectedTopic(null)}
+          style={{ background: 'rgba(0, 0, 0, 0.7)' }}
+        >
+          <div
+            className="glass-panel rounded-[2rem] border border-white/15 max-w-2xl w-full p-12 shadow-2xl space-y-8 relative transform transition-all"
+            onClick={(e) => e.stopPropagation()}
+            style={{ background: 'rgba(0, 0, 0, 0.8)', backdropFilter: 'blur(24px)' }}
+          >
+            {/* Close Button */}
+            <button
+              onClick={() => setSelectedTopic(null)}
+              className="absolute top-6 right-6 w-10 h-10 rounded-lg hover:bg-white/10 text-neutral-400 hover:text-white transition-all flex items-center justify-center border border-white/5"
+            >
+              <span className="material-symbols-outlined text-xl">close</span>
+            </button>
+
+            {/* Topic Header */}
+            <div className="space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10">
+                <span className="material-symbols-outlined text-sm" style={{ color: selectedTopic.category === 'dsa' ? '#60A5FA' : '#A855F7' }}>
+                  {selectedTopic.category === 'dsa' ? 'code' : 'psychology'}
+                </span>
+                <span className="text-xs uppercase tracking-[0.2em] font-bold text-neutral-400">
+                  {selectedTopic.category === 'dsa' ? 'DSA' : 'Aptitude'}
+                </span>
+              </div>
+              <h2 className="text-5xl font-black tracking-tight text-white leading-tight">{selectedTopic.label}</h2>
+            </div>
+
+            {/* Divider */}
+            <div className="h-px bg-gradient-to-r from-white/10 via-white/20 to-white/10"></div>
+
+            {/* Concept Description */}
+            <div className="space-y-3">
+              <h3 className="text-sm uppercase tracking-[0.2em] font-bold text-white/60">Core Concept</h3>
+              <p className="text-neutral-300 leading-relaxed text-base">
+                {selectedTopic.conceptText}
+              </p>
+            </div>
+
+            {/* Video Link */}
+            {selectedTopic.videoUrl && (
+              <div className="space-y-3">
+                <h3 className="text-sm uppercase tracking-[0.2em] font-bold text-white/60">Learning Resource</h3>
+                <a
+                  href={selectedTopic.videoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-3 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 hover:border-white/20 text-white transition-all active:scale-95"
+                >
+                  <span className="material-symbols-outlined">play_circle</span>
+                  <span className="font-semibold text-sm">Watch Video Explanation</span>
+                </a>
+              </div>
+            )}
+
+            {/* Divider */}
+            <div className="h-px bg-gradient-to-r from-white/10 via-white/20 to-white/10"></div>
+
+            {/* Action Buttons */}
+            <div className="flex gap-4 pt-4">
+              <button
+                onClick={() => {
+                  setSelectedTopic(null);
+                  navigate(`/chat/${selectedTopic.key}`);
+                }}
+                className="flex-1 px-6 py-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 hover:border-white/20 text-white font-bold uppercase text-xs tracking-[0.2em] transition-all active:scale-95 flex items-center justify-center gap-2"
+              >
+                <span className="material-symbols-outlined text-base">chat</span>
+                Learning Session
+              </button>
+              <button
+                onClick={() => {
+                  setSelectedTopic(null);
+                  navigate(`/assessment/${selectedTopic.key}`);
+                }}
+                className="flex-1 px-6 py-4 rounded-xl bg-white hover:bg-white/90 text-black font-bold uppercase text-xs tracking-[0.2em] transition-all active:scale-95 flex items-center justify-center gap-2 shadow-lg"
+              >
+                <span className="material-symbols-outlined text-base">quiz</span>
+                Take Assessment
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

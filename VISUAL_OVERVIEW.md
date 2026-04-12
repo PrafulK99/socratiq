@@ -1,10 +1,10 @@
-# Socratic Dialogue Engine - Visual Overview
+# Socratiq Dialogue Engine - Visual Overview
 
 ## 📊 Complete System Diagram
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│                    SOCRATIC DIALOGUE ENGINE                         │
+│                    Socratiq DIALOGUE ENGINE                         │
 │                    For Binary Search Learning                       │
 └──────┬──────────────────────────────────────────────────────────┬──┘
        │                                                          │
@@ -45,7 +45,7 @@
     │Transition│  │No Change │ │ Call Gemini│                    │
     │Detected  │  │ (Stay)   │ │ w/ Context │                    │
     │          │  │          │ │            │                    │
-    │ Next     │  │ Call     │ │buildSocratic│                   │
+    │ Next     │  │ Call     │ │buildSocratiq│                   │
     │Stage     │  │ Gemini   │ │Prompt()    │                   │
     │Prompt    │  │          │ │            │                    │
     └────┬─────┘  └────┬─────┘ │ Enforce:   │                   │
@@ -363,9 +363,9 @@ Final:
    │                │
    ▼                ▼
 ┌──────────────────┐  ┌──────────────────┐
-│ Session Service  │  │ Socratic Service │
+│ Session Service  │  │ Socratiq Service │
 │                  │  │                  │
-│getOrCreateSess() │  │buildSocraticPrpt│
+│getOrCreateSess() │  │buildSocratiqPrpt│
 │evaluateProgress()│  │detectUnderstand()│
 │getStagePrompt()  │  │evaluateProgress()│
 └──────────────────┘  └──────────────────┘

@@ -183,7 +183,7 @@ export function LandingPage() {
     };
   }, []);
 
-  // Socratic Loop Animation
+  // Socratiq Loop Animation
   useEffect(() => {
     const canvas = document.getElementById('loop-canvas') as HTMLCanvasElement;
     const wrap = canvas?.parentElement;
@@ -831,8 +831,8 @@ export function LandingPage() {
           animation-delay: 1s;
         }
 
-        /* Socratic Loop Animation Styles */
-        .socratic-loop-section {
+        /* Socratiq Loop Animation Styles */
+        .Socratiq-loop-section {
           position: relative;
           overflow: hidden;
         }
@@ -847,25 +847,25 @@ export function LandingPage() {
           pointer-events: none;
         }
 
-        .socratic-loop-section .section-header,
-        .socratic-loop-section .cards-grid {
+        .Socratiq-loop-section .section-header,
+        .Socratiq-loop-section .cards-grid {
           position: relative;
           z-index: 2;
         }
 
-        .socratic-loop-section .card {
+        .Socratiq-loop-section .card {
           transition: border-color 0.4s ease;
         }
 
-        .socratic-loop-section .card.loop-active {
+        .Socratiq-loop-section .card.loop-active {
           border-color: rgba(255, 255, 255, 0.28);
         }
 
-        .socratic-loop-section .card .card-number {
+        .Socratiq-loop-section .card .card-number {
           transition: color 0.4s ease;
         }
 
-        .socratic-loop-section .card.loop-active .card-number {
+        .Socratiq-loop-section .card.loop-active .card-number {
           color: rgba(255, 255, 255, 0.18);
         }
 
@@ -879,7 +879,7 @@ export function LandingPage() {
           background: radial-gradient(circle at 50% 30%, rgba(255,255,255,0.06) 0%, transparent 70%);
         }
 
-        .socratic-loop-section .card.loop-active .card-loop-glow {
+        .Socratiq-loop-section .card.loop-active .card-loop-glow {
           opacity: 1;
         }
 
@@ -974,7 +974,7 @@ export function LandingPage() {
           50%       { transform: translateY(-8px);  }
         }
 
-        /* SECTION 3 — WHY SOCRATICAI: Neural network canvas */
+        /* SECTION 3 — WHY SocratiqAI: Neural network canvas */
         #sa-neural-canvas {
           border-radius: inherit;
         }
@@ -1010,7 +1010,7 @@ export function LandingPage() {
       `}</style>
 
       {/* How It Works */}
-      <section id="how-it-works" className="socratic-loop-section py-16 sm:py-24 px-6 sm:px-8 bg-gradient-to-b from-surface-container to-surface relative overflow-hidden">
+      <section id="how-it-works" className="Socratiq-loop-section py-16 sm:py-24 px-6 sm:px-8 bg-gradient-to-b from-surface-container to-surface relative overflow-hidden">
         {/* Canvas for loop animation */}
         <canvas id="loop-canvas"></canvas>
 
@@ -1021,7 +1021,7 @@ export function LandingPage() {
         <div className="max-w-7xl mx-auto relative z-10">
           <div className="section-header mb-8 sm:mb-12 text-center">
             <span className="inline-block px-4 py-1.5 rounded-full bg-primary/10 border border-primary/30 text-xs uppercase tracking-widest text-primary font-bold mb-4">Process</span>
-            <h2 className="text-5xl sm:text-6xl font-black tracking-tighter text-white">The Socratic Loop</h2>
+            <h2 className="text-5xl sm:text-6xl font-black tracking-tighter text-white">The Socratiq Loop</h2>
             <p className="text-on-surface-variant/80 text-lg mt-4 max-w-2xl mx-auto">Learn through guided discovery, not just answers</p>
           </div>
 
@@ -1125,7 +1125,7 @@ export function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <FeatureCard
               icon="psychology"
-              title="Socratic AI Tutor"
+              title="Socratiq AI Tutor"
               description="A specialized LLM trained to teach, not just calculate. Guided prompts for deep understanding."
             />
             <FeatureCard
@@ -1203,7 +1203,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Why SocraticAI */}
+      {/* Why SocratiqAI */}
       <section id="why" className="py-16 sm:py-24 px-6 sm:px-8 bg-gradient-to-r from-surface-container-low via-surface to-surface-container-low relative overflow-hidden">
         {/* Background accents */}
         <div className="absolute top-0 left-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none"></div>
@@ -1211,7 +1211,7 @@ export function LandingPage() {
 
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 sm:gap-24 items-center relative z-10">
           <div>
-            <h2 className="text-5xl sm:text-6xl font-black tracking-tighter text-white mb-12">Why SocraticAI?</h2>
+            <h2 className="text-5xl sm:text-6xl font-black tracking-tighter text-white mb-12">Why SocratiqAI?</h2>
             <div className="space-y-8 sm:space-y-10">
               <div className="flex gap-6 group cursor-pointer">
                 <div className="flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-primary/30 via-primary/20 to-primary/10 flex items-center justify-center text-primary group-hover:from-primary/40 group-hover:via-primary/30 group-hover:to-primary/20 group-hover:shadow-lg group-hover:shadow-primary/30 transition-all duration-300">
@@ -1337,7 +1337,7 @@ export function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12 pb-12 border-b border-white/10">
             {/* Brand */}
             <div>
-              <div className="text-2xl font-black text-white uppercase tracking-tighter mb-3">SocraticAI</div>
+              <div className="text-2xl font-black text-white uppercase tracking-tighter mb-3">SocratiqAI</div>
               <p className="text-xs uppercase tracking-widest text-white/40 mb-6 font-bold">The Digital Thinking Coach</p>
               <p className="text-sm text-white/60 leading-relaxed">Transform how you learn. Master the logic, not the memorization.</p>
             </div>
@@ -1367,7 +1367,7 @@ export function LandingPage() {
 
           {/* Bottom */}
           <div className="flex flex-col md:flex-row justify-between items-center gap-8">
-            <p className="text-xs uppercase tracking-widest text-white/40 font-bold">© 2024 SocraticAI. All rights reserved.</p>
+            <p className="text-xs uppercase tracking-widest text-white/40 font-bold">© 2024 SocratiqAI. All rights reserved.</p>
             <div className="flex gap-6">
               <a href="#" className="text-white/50 hover:text-primary transition-colors duration-300" aria-label="Twitter">
                 <span className="material-symbols-outlined">link</span>

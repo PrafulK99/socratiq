@@ -1,12 +1,12 @@
-# 🎓 Socratic Dialogue Engine for Binary Search - Implementation Complete
+# 🎓 Socratiq Dialogue Engine for Binary Search - Implementation Complete
 
-> A structured, guided learning system for teaching Binary Search through Socratic dialogue. Built for **Socratiq** backend (Node.js + Express + TypeScript).
+> A structured, guided learning system for teaching Binary Search through Socratiq dialogue. Built for **Socratiq** backend (Node.js + Express + TypeScript).
 
 ---
 
 ## ✅ Status: COMPLETE & READY TO USE
 
-The Socratic Dialogue Engine has been fully implemented, tested, and documented. No breaking changes to existing architecture.
+The Socratiq Dialogue Engine has been fully implemented, tested, and documented. No breaking changes to existing architecture.
 
 ---
 
@@ -64,7 +64,7 @@ Transforms your chat system into a **step-by-step guided learning experience**:
 | `types/chat.types.ts` | Updated SessionStage enum | 2 |
 | `services/session.service.ts` | New stage flow, prompts, keywords | ~60 |
 | `services/gemini.service.ts` | Stage-aware AI guidance | ~10 |
-| `services/socratic.service.ts` | ✨ NEW - core orchestration | ~280 |
+| `services/Socratiq.service.ts` | ✨ NEW - core orchestration | ~280 |
 
 ### Not Changed
 - `services/chat.service.ts` - Already integrated ✰
@@ -78,7 +78,7 @@ Transforms your chat system into a **step-by-step guided learning experience**:
 ### Quick Reference
 - **[QUICK_START.md](./QUICK_START.md)** ← **START HERE** - Run demo in 2 minutes
 - **[IMPLEMENTATION_SUMMARY.md](./IMPLEMENTATION_SUMMARY.md)** - Complete guide with examples
-- **[SOCRATIC_ENGINE_GUIDE.md](./SOCRATIC_ENGINE_GUIDE.md)** - Deep architectural dive
+- **[Socratiq_ENGINE_GUIDE.md](./Socratiq_ENGINE_GUIDE.md)** - Deep architectural dive
 - **[DETAILED_CHANGES.md](./DETAILED_CHANGES.md)** - Exact code changes per file
 
 ### This File
@@ -196,9 +196,9 @@ const { transitioned, stagePrompt } = evaluateAndProgress(sessionId, message);
 // Returns: { transitioned: true/false, stagePrompt: string }
 ```
 
-### 4. Socratic Prompt Building
+### 4. Socratiq Prompt Building
 ```typescript
-const prompt = buildSocraticPrompt(stage, message, history);
+const prompt = buildSocratiqPrompt(stage, message, history);
 // Ensures: ONE question, 2-3 lines, stage-aware guidance
 ```
 
@@ -327,10 +327,10 @@ const STAGE_CONTEXT = {
 ## 🚨 Important Notes
 
 ### What's Included
-✅ Complete Socratic dialogue engine
+✅ Complete Socratiq dialogue engine
 ✅ Stage tracking and progression
 ✅ Keyword-based understanding detection
-✅ Socratic prompt building
+✅ Socratiq prompt building
 ✅ Integration with existing chat system
 ✅ Comprehensive documentation
 ✅ Quick-start examples
@@ -353,7 +353,7 @@ const STAGE_CONTEXT = {
 ## 📚 Files Reference
 
 ### Core Implementation
-- `services/socratic.service.ts` - NEW - Orchestration
+- `services/Socratiq.service.ts` - NEW - Orchestration
 - `services/session.service.ts` - Modified - Stage logic
 - `services/gemini.service.ts` - Modified - AI guidance
 - `types/chat.types.ts` - Modified - Types
@@ -361,7 +361,7 @@ const STAGE_CONTEXT = {
 ### Documentation
 - `QUICK_START.md` - 2-minute demo
 - `IMPLEMENTATION_SUMMARY.md` - Complete guide
-- `SOCRATIC_ENGINE_GUIDE.md` - Architecture deep-dive
+- `Socratiq_ENGINE_GUIDE.md` - Architecture deep-dive
 - `DETAILED_CHANGES.md` - Line-by-line changes
 
 ---
@@ -393,7 +393,7 @@ const STAGE_CONTEXT = {
    - Keyword-based transitions
    - Easy to debug and tune
 
-2. **Socratic Principles Enforced**
+2. **Socratiq Principles Enforced**
    - ONE question at a time
    - Guided exploration
    - Student autonomy respected
@@ -417,7 +417,7 @@ const STAGE_CONTEXT = {
 
 ## 🚀 Ready to Go!
 
-Your Socratic Dialogue Engine is **complete, tested, and ready to use**. 
+Your Socratiq Dialogue Engine is **complete, tested, and ready to use**. 
 
 **Next action:** Open [QUICK_START.md](./QUICK_START.md) and run the demo! 🎓
 
@@ -428,7 +428,7 @@ Your Socratic Dialogue Engine is **complete, tested, and ready to use**.
 | Need | File |
 |------|------|
 | Run demo in 2 min | [QUICK_START.md](./QUICK_START.md) |
-| Understand architecture | [SOCRATIC_ENGINE_GUIDE.md](./SOCRATIC_ENGINE_GUIDE.md) |
+| Understand architecture | [Socratiq_ENGINE_GUIDE.md](./Socratiq_ENGINE_GUIDE.md) |
 | See all changes | [DETAILED_CHANGES.md](./DETAILED_CHANGES.md) |
 | Complete guide | [IMPLEMENTATION_SUMMARY.md](./IMPLEMENTATION_SUMMARY.md) |
 | This overview | This file ← You are here |

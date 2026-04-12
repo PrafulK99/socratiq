@@ -246,7 +246,7 @@ export function CodingTestPage() {
             <div className="w-7 h-7 bg-white flex items-center justify-center rounded-lg rotate-3 group-hover:rotate-0 transition-transform duration-500">
               <span className="text-black font-black text-sm">S</span>
             </div>
-            <span className="text-lg font-extrabold tracking-tight text-white">SocraticAI</span>
+            <span className="text-lg font-extrabold tracking-tight text-white">SocratiqAI</span>
           </div>
           <div className="h-4 w-[1px] bg-white/10"></div>
           <span className="text-xs font-semibold uppercase tracking-[0.2em] text-on-surface-variant">Coding Assessment</span>
@@ -461,7 +461,7 @@ export function CodingTestPage() {
           </button>
         </div>
         <div className="hidden lg:block">
-          <span className="text-[8px] font-bold uppercase tracking-[0.3em] text-white/20">Secured Socratic Protocol</span>
+          <span className="text-[8px] font-bold uppercase tracking-[0.3em] text-white/20">Secured Socratiq Protocol</span>
         </div>
         <div>
           <button

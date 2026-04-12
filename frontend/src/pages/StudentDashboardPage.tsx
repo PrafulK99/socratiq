@@ -2,10 +2,16 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Celebration } from '../components/Celebration';
+import {
+  getStudentDashboard,
+  calculatePracticeStreak,
+  type StudentDashboardData,
+} from '../services/dashboardApi';
 
 export function StudentDashboardPage() {
   const [hoveredZone, setHoveredZone] = useState<string | null>(null);
   const [showCelebration, setShowCelebration] = useState(false);
+  const [dashboardData, setDashboardData] = useState<StudentDashboardData | null>(null);
   const navigate = useNavigate();
   const { signOut, user } = useAuth();
 
@@ -32,6 +38,20 @@ export function StudentDashboardPage() {
     }
   }, []);
 
+  useEffect(() => {
+    const fetchDashboard = async () => {
+      try {
+        const data = await getStudentDashboard();
+        setDashboardData(data);
+      } catch (err) {
+        console.error('Failed to load dashboard data:', err);
+        setDashboardData(null);
+      }
+    };
+
+    fetchDashboard();
+  }, []);
+
   return (
     <div className="min-h-screen bg-background text-on-surface flex">
       {showCelebration && <Celebration onComplete={() => setShowCelebration(false)} />}
@@ -39,7 +59,7 @@ export function StudentDashboardPage() {
       <aside className="hidden lg:flex fixed left-0 top-0 h-full w-64 bg-black/40 backdrop-blur-3xl flex-col p-8 z-50 border-r border-white/5 overflow-y-auto">
         {/* Logo */}
         <div className="mb-12">
-          <span className="text-2xl font-black tracking-tighter text-white">SocraticAI</span>
+          <span className="text-2xl font-black tracking-tighter text-white">SocratiqAI</span>
           <div className="font-sans uppercase tracking-[0.2em] text-[9px] text-neutral-500 mt-1.5 font-bold">Premium Plan</div>
         </div>
 
@@ -141,9 +161,9 @@ export function StudentDashboardPage() {
             <div className="glass-panel p-10 rounded-[2.5rem] flex flex-col justify-between min-h-[220px] floating-glass hover:bg-white/[0.06] transition-all" style={{ background: 'rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
               <span className="font-sans uppercase tracking-[0.2em] text-[9px] lg:text-[10px] text-neutral-500 font-extrabold">Accuracy Rate</span>
               <div>
-                <div className="text-5xl lg:text-6xl font-black text-white tracking-tighter">72<span className="text-2xl lg:text-3xl text-neutral-500">%</span></div>
+                <div className="text-5xl lg:text-6xl font-black text-white tracking-tighter">{dashboardData?.readinessScore || 0}<span className="text-2xl lg:text-3xl text-neutral-500">%</span></div>
                 <div className="text-[12px] text-emerald-400 mt-3 font-bold flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[14px]">trending_up</span> +2.4% vs last week
+                  <span className="material-symbols-outlined text-[14px]">trending_up</span> {dashboardData ? 'Based on ' + dashboardData.totalAttempts + ' attempts' : 'No data yet'}
                 </div>
               </div>
             </div>
@@ -152,8 +172,8 @@ export function StudentDashboardPage() {
             <div className="glass-panel p-10 rounded-[2.5rem] flex flex-col justify-between min-h-[220px] floating-glass hover:bg-white/[0.06] transition-all" style={{ background: 'rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
               <span className="font-sans uppercase tracking-[0.2em] text-[9px] lg:text-[10px] text-neutral-500 font-extrabold">Solved Problems</span>
               <div>
-                <div className="text-5xl lg:text-6xl font-black text-white tracking-tighter">18</div>
-                <div className="text-[12px] text-neutral-500 mt-3 font-bold">Weekly Goal: 25</div>
+                <div className="text-5xl lg:text-6xl font-black text-white tracking-tighter">{dashboardData?.totalCorrect || 0}</div>
+                <div className="text-[12px] text-neutral-500 mt-3 font-bold">Total Correct: {dashboardData?.totalCorrect || 0} of {dashboardData?.totalAttempts || 0}</div>
               </div>
             </div>
 
@@ -161,8 +181,8 @@ export function StudentDashboardPage() {
             <div className="glass-panel p-10 rounded-[2.5rem] flex flex-col justify-between min-h-[220px] floating-glass hover:bg-white/[0.06] transition-all" style={{ background: 'rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
               <span className="font-sans uppercase tracking-[0.2em] text-[9px] lg:text-[10px] text-neutral-500 font-extrabold">Practice Streak</span>
               <div>
-                <div className="text-5xl lg:text-6xl font-black text-white tracking-tighter">05<span className="text-2xl lg:text-3xl text-neutral-500">d</span></div>
-                <div className="text-[12px] text-neutral-500 mt-3 font-bold">Peak: 12 days</div>
+                <div className="text-5xl lg:text-6xl font-black text-white tracking-tighter">{dashboardData ? String(calculatePracticeStreak(dashboardData)).padStart(2, '0') : '00'}<span className="text-2xl lg:text-3xl text-neutral-500">d</span></div>
+                <div className="text-[12px] text-neutral-500 mt-3 font-bold">Estimated days active</div>
               </div>
             </div>
           </div>
@@ -209,23 +229,20 @@ export function StudentDashboardPage() {
                 <span className="w-2 h-2 rounded-full bg-red-500 shadow-[0_0_15px_rgba(239,68,68,0.8)]"></span> Critical Optimization Zones
               </h4>
               <div className="flex flex-wrap gap-5">
-                <div className="topic-card flex-1 min-w-[200px] lg:min-w-[240px] p-6 lg:p-8 glass-panel bg-white/[0.05] rounded-xl lg:rounded-[2rem] border-white/[0.12] glow-error hover:border-red-500/30 hover:shadow-[0_8px_32px_rgba(239,68,68,0.1)] transition-all cursor-pointer" style={{ background: 'rgba(255, 255, 255, 0.06)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.12)', boxShadow: '0 0 40px -10px rgba(239, 68, 68, 0.15)' }} onMouseEnter={() => setHoveredZone('binary')} onMouseLeave={() => setHoveredZone(null)}>
-                  <div className="text-lg lg:text-xl font-extrabold text-white mb-2">Binary Search</div>
-                  <div className="text-[10px] lg:text-[11px] text-red-400/90 font-bold tracking-widest uppercase">Edge Case Failures</div>
-                  <div className={`mt-6 flex items-center justify-between ${hoveredZone === 'binary' ? 'opacity-100' : 'opacity-0'} transition-opacity`}>
-                    <span className="text-[10px] font-bold text-neutral-500">4 Recent Errors</span>
-                    <span className="material-symbols-outlined text-red-400 text-lg">arrow_forward</span>
-                  </div>
-                </div>
-
-                <div className="topic-card flex-1 min-w-[200px] lg:min-w-[240px] p-6 lg:p-8 glass-panel bg-white/[0.05] rounded-xl lg:rounded-[2rem] border-white/[0.12] glow-error hover:border-red-500/30 hover:shadow-[0_8px_32px_rgba(239,68,68,0.1)] transition-all cursor-pointer" style={{ background: 'rgba(255, 255, 255, 0.06)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.12)', boxShadow: '0 0 40px -10px rgba(239, 68, 68, 0.15)' }} onMouseEnter={() => setHoveredZone('percentages')} onMouseLeave={() => setHoveredZone(null)}>
-                  <div className="text-lg lg:text-xl font-extrabold text-white mb-2">Percentages</div>
-                  <div className="text-[10px] lg:text-[11px] text-red-400/90 font-bold tracking-widest uppercase">Precision Errors</div>
-                  <div className={`mt-6 flex items-center justify-between ${hoveredZone === 'percentages' ? 'opacity-100' : 'opacity-0'} transition-opacity`}>
-                    <span className="text-[10px] font-bold text-neutral-500">High Pressure Fail</span>
-                    <span className="material-symbols-outlined text-red-400 text-lg">arrow_forward</span>
-                  </div>
-                </div>
+                {dashboardData?.weakTopics && dashboardData.weakTopics.length > 0 ? (
+                  dashboardData.weakTopics.slice(0, 2).map((topic, idx) => (
+                    <div key={idx} className="topic-card flex-1 min-w-[200px] lg:min-w-[240px] p-6 lg:p-8 glass-panel bg-white/[0.05] rounded-xl lg:rounded-[2rem] border-white/[0.12] glow-error hover:border-red-500/30 hover:shadow-[0_8px_32px_rgba(239,68,68,0.1)] transition-all cursor-pointer" style={{ background: 'rgba(255, 255, 255, 0.06)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.12)', boxShadow: '0 0 40px -10px rgba(239, 68, 68, 0.15)' }} onMouseEnter={() => setHoveredZone(topic)} onMouseLeave={() => setHoveredZone(null)}>
+                      <div className="text-lg lg:text-xl font-extrabold text-white mb-2">{topic}</div>
+                      <div className="text-[10px] lg:text-[11px] text-red-400/90 font-bold tracking-widest uppercase">Low Accuracy</div>
+                      <div className={`mt-6 flex items-center justify-between ${hoveredZone === topic ? 'opacity-100' : 'opacity-0'} transition-opacity`}>
+                        <span className="text-[10px] font-bold text-neutral-500">Needs practice</span>
+                        <span className="material-symbols-outlined text-red-400 text-lg">arrow_forward</span>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-neutral-400 text-sm py-8">No weak topics yet. Great work!</div>
+                )}
               </div>
             </div>
 
@@ -235,15 +252,16 @@ export function StudentDashboardPage() {
                 <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.8)]"></span> Mastered Domains
               </h4>
               <div className="flex flex-wrap gap-5">
-                <div className="topic-card flex-1 min-w-[240px] p-8 glass-panel bg-white/[0.05] rounded-[2rem] border-white/[0.12] glow-success hover:border-emerald-500/30" style={{ background: 'rgba(255, 255, 255, 0.06)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.12)', boxShadow: '0 0 40px -10px rgba(16, 185, 129, 0.15)' }}>
-                  <div className="text-lg lg:text-xl font-extrabold text-white mb-2">Arrays</div>
-                  <div className="text-[10px] lg:text-[11px] text-emerald-400 font-bold tracking-widest uppercase">100% Correct Indexing</div>
-                </div>
-
-                <div className="topic-card flex-1 min-w-[240px] p-8 glass-panel bg-white/[0.05] rounded-[2rem] border-white/[0.12] glow-success hover:border-emerald-500/30" style={{ background: 'rgba(255, 255, 255, 0.06)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.12)', boxShadow: '0 0 40px -10px rgba(16, 185, 129, 0.15)' }}>
-                  <div className="text-lg lg:text-xl font-extrabold text-white mb-2">Basic Sorting</div>
-                  <div className="text-[10px] lg:text-[11px] text-emerald-400 font-bold tracking-widest uppercase">Perfect O(n²) Execution</div>
-                </div>
+                {dashboardData?.strengths && dashboardData.strengths.length > 0 ? (
+                  dashboardData.strengths.slice(0, 2).map((topic, idx) => (
+                    <div key={idx} className="topic-card flex-1 min-w-[240px] p-8 glass-panel bg-white/[0.05] rounded-[2rem] border-white/[0.12] glow-success hover:border-emerald-500/30" style={{ background: 'rgba(255, 255, 255, 0.06)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.12)', boxShadow: '0 0 40px -10px rgba(16, 185, 129, 0.15)' }}>
+                      <div className="text-lg lg:text-xl font-extrabold text-white mb-2">{topic}</div>
+                      <div className="text-[10px] lg:text-[11px] text-emerald-400 font-bold tracking-widest uppercase">High Accuracy</div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-neutral-400 text-sm py-8">No strong topics yet. Keep practicing!</div>
+                )}
               </div>
             </div>
           </div>
@@ -254,31 +272,24 @@ export function StudentDashboardPage() {
             <div className="glass-panel p-8 lg:p-10 rounded-2xl lg:rounded-[2.5rem] floating-glass border-white/10 relative overflow-hidden group hover:shadow-[0_8px_32px_rgba(255,255,255,0.08)] transition-all cursor-pointer" style={{ background: 'rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
               <h4 className="font-sans uppercase tracking-[0.2em] text-[9px] lg:text-[10px] font-black text-neutral-500 mb-8 lg:mb-12">Curriculum Progress</h4>
               <div className="space-y-8 lg:space-y-12">
-                <div className="relative group cursor-pointer">
-                  <div className="flex justify-between items-end mb-4 lg:mb-5">
-                    <div>
-                      <div className="text-base lg:text-[17px] font-extrabold text-white group-hover:text-primary transition-colors">Binary Search</div>
-                      <div className="text-[11px] lg:text-[12px] text-neutral-500 mt-1 font-medium">Focus: Range Boundaries</div>
+                {dashboardData?.topics && dashboardData.topics.length > 0 ? (
+                  dashboardData.topics.slice(0, 2).map((topic, idx) => (
+                    <div key={idx} className="relative group cursor-pointer">
+                      <div className="flex justify-between items-end mb-4 lg:mb-5">
+                        <div>
+                          <div className="text-base lg:text-[17px] font-extrabold text-white group-hover:text-primary transition-colors">{topic.topic}</div>
+                          <div className="text-[11px] lg:text-[12px] text-neutral-500 mt-1 font-medium">Attempts: {topic.attempts} | Correct: {topic.correct}</div>
+                        </div>
+                        <span className="text-3xl lg:text-4xl font-black italic text-white/90">{Math.round(topic.accuracy * 100)}<span className="text-lg lg:text-xl font-medium not-italic opacity-40">%</span></span>
+                      </div>
+                      <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
+                        <div className="h-full bg-white rounded-full shadow-[0_0_20px_rgba(255,255,255,0.4)] transition-all duration-1000" style={{ width: `${Math.round(topic.accuracy * 100)}%` }}></div>
+                      </div>
                     </div>
-                    <span className="text-3xl lg:text-4xl font-black italic text-white/90">70<span className="text-lg lg:text-xl font-medium not-italic opacity-40">%</span></span>
-                  </div>
-                  <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
-                    <div className="h-full bg-white rounded-full shadow-[0_0_20px_rgba(255,255,255,0.4)] transition-all duration-1000" style={{ width: '70%' }}></div>
-                  </div>
-                </div>
-
-                <div className="relative group cursor-pointer">
-                  <div className="flex justify-between items-end mb-4 lg:mb-5">
-                    <div>
-                      <div className="text-base lg:text-[17px] font-extrabold text-white group-hover:text-primary transition-colors">Merge Sort</div>
-                      <div className="text-[11px] lg:text-[12px] text-neutral-500 mt-1 font-medium">Focus: Divide &amp; Conquer</div>
-                    </div>
-                    <span className="text-3xl lg:text-4xl font-black italic text-white/30">50<span className="text-lg lg:text-xl font-medium not-italic opacity-40">%</span></span>
-                  </div>
-                  <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
-                    <div className="h-full bg-white/10 rounded-full transition-all duration-1000" style={{ width: '50%' }}></div>
-                  </div>
-                </div>
+                  ))
+                ) : (
+                  <div className="text-neutral-400 text-sm py-8">No progress yet. Start a session to begin tracking!</div>
+                )}
               </div>
             </div>
 

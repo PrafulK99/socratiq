@@ -1,8 +1,8 @@
-# 📚 Socratic Dialogue Engine - Complete Documentation Index
+# 📚 Socratiq Dialogue Engine - Complete Documentation Index
 
 ## 🎯 START HERE
 
-Welcome! You now have a complete **Socratic Dialogue Engine for Binary Search** implemented in your Socratiq backend.
+Welcome! You now have a complete **Socratiq Dialogue Engine for Binary Search** implemented in your Socratiq backend.
 
 **Choose where to start:**
 
@@ -13,7 +13,7 @@ Welcome! You now have a complete **Socratic Dialogue Engine for Binary Search** 
 - Next steps
 
 ### 📖 [5 MINUTES] Complete Overview  
-→ Read: **[README_SOCRATIC.md](./README_SOCRATIC.md)**
+→ Read: **[README_Socratiq.md](./README_Socratiq.md)**
 - Full system description
 - Architecture explanation
 - Integration details
@@ -31,7 +31,7 @@ Welcome! You now have a complete **Socratic Dialogue Engine for Binary Search** 
 - Testing instructions
 
 ### 🏗️ [15 MINUTES] Architecture & Design
-→ Read: **[SOCRATIC_ENGINE_GUIDE.md](./SOCRATIC_ENGINE_GUIDE.md)**
+→ Read: **[Socratiq_ENGINE_GUIDE.md](./Socratiq_ENGINE_GUIDE.md)**
 - Detailed architecture
 - Design decisions
 - Integration walkthrough
@@ -62,7 +62,7 @@ Each stage asks ONE guiding question. Students advance automatically when they d
 
 ### Code Changes
 - **4 Files Modified:** Types, session service, Gemini service, chat (no change needed)
-- **1 New Service:** socratic.service.ts (280 lines)
+- **1 New Service:** Socratiq.service.ts (280 lines)
 - **0 Breaking Changes:** Fully backward compatible
 - **0 Database Changes:** Uses in-memory session
 
@@ -82,11 +82,11 @@ Each stage asks ONE guiding question. Students advance automatically when they d
 |------|-----------|------|
 | **...understand the system quickly** | EXECUTIVE_SUMMARY.md | 1 min |
 | **...see it working immediately** | QUICK_START.md | 2 min |
-| **...understand architecture** | SOCRATIC_ENGINE_GUIDE.md | 15 min |
+| **...understand architecture** | Socratiq_ENGINE_GUIDE.md | 15 min |
 | **...review all code changes** | DETAILED_CHANGES.md | 10 min |
 | **...get complete technical guide** | IMPLEMENTATION_SUMMARY.md | 10 min |
 | **...see system diagrams** | VISUAL_OVERVIEW.md | 5 min |
-| **...understand everything** | README_SOCRATIC.md | 5 min |
+| **...understand everything** | README_Socratiq.md | 5 min |
 
 ---
 
@@ -98,7 +98,7 @@ Each stage asks ONE guiding question. Students advance automatically when they d
 ✅ 6-stage Binary Search learning flow
 ✅ Automatic stage progression
 ✅ Progress tracking (0-100)
-✅ Socratic prompt generation
+✅ Socratiq prompt generation
 ✅ Integration with Gemini API
 ✅ Fully tested & verified
 
@@ -189,7 +189,7 @@ Final:     "✓ You've mastered Binary Search!"
 **0-100** tracking showing learning journey through stages
 
 ### Prompts
-**Socratic questions** that guide without answering
+**Socratiq questions** that guide without answering
 
 ### Sessions
 **In-memory tracking** by sessionId with stage and progress
@@ -238,7 +238,7 @@ Final:     "✓ You've mastered Binary Search!"
 → [QUICK_START.md](./QUICK_START.md) - 2 minute demo
 
 **Understand the architecture**
-→ [SOCRATIC_ENGINE_GUIDE.md](./SOCRATIC_ENGINE_GUIDE.md) - Architecture guide
+→ [Socratiq_ENGINE_GUIDE.md](./Socratiq_ENGINE_GUIDE.md) - Architecture guide
 
 **Review code changes**
 → [DETAILED_CHANGES.md](./DETAILED_CHANGES.md) - Line-by-line changes
@@ -269,7 +269,7 @@ backend/src/
 │   └── chat.types.ts ..................... ✅ UPDATED
 ├── services/
 │   ├── session.service.ts ............... ✅ UPDATED
-│   ├── socratic.service.ts .............. ✨ NEW
+│   ├── Socratiq.service.ts .............. ✨ NEW
 │   ├── gemini.service.ts ................ ✅ UPDATED
 │   └── chat.service.ts .................. ✅ INTEGRATED
 ```
@@ -277,10 +277,10 @@ backend/src/
 ### Documentation Files (Root)
 ```
 EXECUTIVE_SUMMARY.md ..................... Executive overview
-README_SOCRATIC.md ....................... Complete overview
+README_Socratiq.md ....................... Complete overview
 QUICK_START.md ........................... 2-minute demo
 IMPLEMENTATION_SUMMARY.md ............... Full technical guide
-SOCRATIC_ENGINE_GUIDE.md ................ Architecture guide
+Socratiq_ENGINE_GUIDE.md ................ Architecture guide
 DETAILED_CHANGES.md ...................... Code changes
 VISUAL_OVERVIEW.md ....................... Diagrams & flowcharts
 COMPLETION_SUMMARY.md ................... Project summary
@@ -306,7 +306,7 @@ INDEX.md ................................ This file
 
 ## 🎉 YOU'RE ALL SET!
 
-Everything is ready. The Socratic Dialogue Engine is:
+Everything is ready. The Socratiq Dialogue Engine is:
 
 ✅ **Implemented** - All features complete
 ✅ **Tested** - Verified and working
@@ -325,10 +325,10 @@ Everything is ready. The Socratic Dialogue Engine is:
 → Go to: [EXECUTIVE_SUMMARY.md](./EXECUTIVE_SUMMARY.md)
 
 **Standard Track (5 minutes)**
-→ Go to: [README_SOCRATIC.md](./README_SOCRATIC.md)
+→ Go to: [README_Socratiq.md](./README_Socratiq.md)
 
 **Thorough Track (15+ minutes)**
-→ Go to: [SOCRATIC_ENGINE_GUIDE.md](./SOCRATIC_ENGINE_GUIDE.md)
+→ Go to: [Socratiq_ENGINE_GUIDE.md](./Socratiq_ENGINE_GUIDE.md)
 
 **Hands-On Track (2 minutes)**
 → Go to: [QUICK_START.md](./QUICK_START.md)

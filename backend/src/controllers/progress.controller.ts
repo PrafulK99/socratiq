@@ -1,6 +1,6 @@
 import type { Response, NextFunction } from "express";
 import type { AuthenticatedRequest } from "../middleware/auth.middleware";
-import { recordProgress } from "../services/progress.service";
+import { recordProgress, getProgressByUser, getProgressByUserTopic } from "../services/progress.service";
 import type { ProgressRequestBody } from "../types/chat.types";
 
 export async function progressHandler(
@@ -31,6 +31,51 @@ export async function progressHandler(
     });
 
     return res.json(result);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+/**
+ * GET all progress records for the authenticated user
+ */
+export async function getUserProgressHandler(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    if (!req.user?.id) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const records = await getProgressByUser(req.user.id);
+    return res.json(records);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+/**
+ * GET progress records for a specific topic
+ */
+export async function getUserTopicProgressHandler(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    if (!req.user?.id) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const { topic } = req.params;
+    if (!topic || typeof topic !== 'string') {
+      return res.status(400).json({ error: "topic parameter is required" });
+    }
+
+    const records = await getProgressByUserTopic(req.user.id, topic);
+    return res.json(records);
   } catch (error) {
     return next(error);
   }
