@@ -265,9 +265,7 @@ function extractTopicFromMessage(message: string): string | null {
  * Generate a Socratic follow-up question for free chat continuation
  * Used when no specific topic is detected on subsequent messages
  */
-export function generateSocraticFollowUp(userMessage: string, conversationHistory: Array<{ role: string; content: string }>): string {
-  const lowerMsg = userMessage.toLowerCase();
-  
+export function generateSocraticFollowUp(_userMessage: string, conversationHistory: Array<{ role: string; content: string }>): string {
   // Categorize the type of response and generate appropriate follow-up
   const followUpTemplates = [
     `That makes sense. And how would you apply that to solve similar problems?`,
