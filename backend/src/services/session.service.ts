@@ -15,7 +15,7 @@ export type TopicKey = "binary_search" | "two_pointers" | "sliding_window";
 
 export interface SessionState {
   sessionId: string;
-  topic: TopicKey;
+  topic: TopicKey | null;  /**< null = free chat mode, otherwise structured topic */
   stage: SessionStage;
   progress: number; // 0-100, incremented as stages advance
 }
@@ -208,9 +208,10 @@ export function detectTopic(message: string): TopicKey {
 /**
  * Normalizes various topic string formats to a TopicKey.
  * Handles hyphenated, spaced, or already-correct keys.
+ * Returns null for free chat mode (when topic is null/undefined).
  */
-export function normalizeTopicKey(topic: string | undefined): TopicKey {
-  if (!topic) return "binary_search";
+export function normalizeTopicKey(topic: string | undefined | null): TopicKey | null {
+  if (!topic) return null;  /**< Allow null for free chat sessions */
   const lower = topic.toLowerCase().replace(/[\s-]+/g, "_");
   if (lower.includes("two_pointer") || lower.includes("2_pointer")) return "two_pointers";
   if (lower.includes("sliding_window")) return "sliding_window";
@@ -221,8 +222,9 @@ export function normalizeTopicKey(topic: string | undefined): TopicKey {
 /**
  * Retrieves or initializes a session state.
  * Default stage is "prerequisite". Topic is normalised to a TopicKey.
+ * If topic is null/undefined, preserves null for free chat mode.
  */
-export function getOrCreateSession(sessionId: string, topic?: string): SessionState {
+export function getOrCreateSession(sessionId: string, topic?: string | null): SessionState {
   const existing = sessionStore.get(sessionId);
   if (existing) return existing;
 
@@ -246,6 +248,7 @@ export function getSession(sessionId: string): SessionState | undefined {
 /**
  * Evaluates user message against keyword rules and advances the stage if appropriate.
  * Returns the updated session state and whether a transition occurred.
+ * Skips progression for free chat sessions (topic === null).
  */
 export function evaluateAndProgress(
   sessionId: string,
@@ -255,11 +258,20 @@ export function evaluateAndProgress(
   if (!session) {
     // Should not happen if getOrCreateSession was called first
     const fallback = getOrCreateSession(sessionId);
+    // Skip progression for free chat (topic === null)
+    if (fallback.topic === null) {
+      return { session: fallback, transitioned: false, stagePrompt: null };
+    }
     const flow = TOPIC_FLOWS[fallback.topic];
     return { session: fallback, transitioned: false, stagePrompt: flow.prompts[fallback.stage] };
   }
 
-  const topicFlow = TOPIC_FLOWS[session.topic];
+  // Skip progression for free chat sessions
+  if (session.topic === null) {
+    return { session, transitioned: false, stagePrompt: null };
+  }
+
+  const topicFlow = TOPIC_FLOWS[session.topic as TopicKey];
   const normalized = userMessage.toLowerCase();
   let transitioned = false;
 
@@ -285,6 +297,7 @@ export function evaluateAndProgress(
 
 /**
  * Returns the Socratiq prompt for the current stage (used on first message of a stage).
+ * Should only be called for structured topics (topic !== null).
  */
 export function getStagePrompt(stage: SessionStage, topic: TopicKey = "binary_search"): string {
   return TOPIC_FLOWS[topic].prompts[stage];

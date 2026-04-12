@@ -65,8 +65,8 @@ export function StudentDashboardPage() {
 
         {/* Search Bar */}
         <div className="mb-8 relative group">
-          <span className="material-symbols-outlined absolute left-3 top-[11px] text-neutral-500 text-[18px] group-focus-within:text-white transition-colors">search</span>
-          <input className="w-full bg-white/5 border border-white/10 rounded-xl text-[13px] py-2.5 pl-10 focus:ring-0 focus:border-white/20 focus:bg-white/[0.08] transition-all placeholder:text-neutral-600 outline-none" placeholder="Search..." type="text"/>
+          <span className="material-symbols-outlined absolute left-3 top-2.75 text-neutral-500 text-[18px] group-focus-within:text-white transition-colors">search</span>
+          <input className="w-full bg-white/5 border border-white/10 rounded-xl text-[13px] py-2.5 pl-10 focus:ring-0 focus:border-white/20 focus:bg-white/8 transition-all placeholder:text-neutral-600 outline-none" placeholder="Search..." type="text"/>
         </div>
 
         {/* CTA Button */}
@@ -130,8 +130,8 @@ export function StudentDashboardPage() {
       <main className="flex-1 w-full lg:ml-64 px-6 sm:px-8 lg:px-10 py-8 lg:py-12 bg-transparent relative overflow-x-hidden">
         <div className="w-full max-w-6xl mx-auto">
           {/* Background Accents */}
-          <div className="fixed top-[-10%] right-[-10%] w-[600px] h-[600px] bg-white/[0.03] rounded-full blur-[140px] -z-10 pointer-events-none"></div>
-          <div className="fixed bottom-[-10%] left-[20%] w-[500px] h-[500px] bg-white/[0.02] rounded-full blur-[120px] -z-10 pointer-events-none"></div>
+          <div className="fixed top-[-10%] right-[-10%] w-150 h-150 bg-white/3 rounded-full blur-[140px] -z-10 pointer-events-none"></div>
+          <div className="fixed bottom-[-10%] left-[20%] w-125 h-125 bg-white/2 rounded-full blur-[120px] -z-10 pointer-events-none"></div>
 
           {/* Header */}
           <header className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between w-full mb-12 lg:mb-16">
@@ -144,7 +144,7 @@ export function StudentDashboardPage() {
               </div>
             )}
           </div>
-          <div className="flex items-center gap-3 lg:gap-4 lg:mb-2 order-last lg:order-none">
+          <div className="flex items-center gap-3 lg:gap-4 lg:mb-2 order-last lg:order-0">
             <button className="glass-panel w-12 h-12 rounded-xl flex items-center justify-center text-neutral-400 hover:text-white hover:shadow-[0_8px_24px_rgba(255,255,255,0.1)] transition-all active:scale-95" style={{ background: 'rgba(255, 255, 255, 0.02)', backdropFilter: 'blur(24px)' }}>
               <span className="material-symbols-outlined text-[22px]">notifications</span>
             </button>
@@ -158,7 +158,7 @@ export function StudentDashboardPage() {
           {/* Stats Row */}
           <div className="col-span-12 lg:col-span-8 grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Accuracy Rate */}
-            <div className="glass-panel p-10 rounded-[2.5rem] flex flex-col justify-between min-h-[220px] floating-glass hover:bg-white/[0.06] transition-all" style={{ background: 'rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
+            <div className="glass-panel p-10 rounded-[2.5rem] flex flex-col justify-between min-h-55 floating-glass hover:bg-white/6 transition-all" style={{ background: 'rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
               <span className="font-sans uppercase tracking-[0.2em] text-[9px] lg:text-[10px] text-neutral-500 font-extrabold">Accuracy Rate</span>
               <div>
                 <div className="text-5xl lg:text-6xl font-black text-white tracking-tighter">{dashboardData?.readinessScore || 0}<span className="text-2xl lg:text-3xl text-neutral-500">%</span></div>
@@ -169,7 +169,7 @@ export function StudentDashboardPage() {
             </div>
 
             {/* Solved Problems */}
-            <div className="glass-panel p-10 rounded-[2.5rem] flex flex-col justify-between min-h-[220px] floating-glass hover:bg-white/[0.06] transition-all" style={{ background: 'rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
+            <div className="glass-panel p-10 rounded-[2.5rem] flex flex-col justify-between min-h-55 floating-glass hover:bg-white/6 transition-all" style={{ background: 'rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
               <span className="font-sans uppercase tracking-[0.2em] text-[9px] lg:text-[10px] text-neutral-500 font-extrabold">Solved Problems</span>
               <div>
                 <div className="text-5xl lg:text-6xl font-black text-white tracking-tighter">{dashboardData?.totalCorrect || 0}</div>
@@ -178,7 +178,7 @@ export function StudentDashboardPage() {
             </div>
 
             {/* Practice Streak */}
-            <div className="glass-panel p-10 rounded-[2.5rem] flex flex-col justify-between min-h-[220px] floating-glass hover:bg-white/[0.06] transition-all" style={{ background: 'rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
+            <div className="glass-panel p-10 rounded-[2.5rem] flex flex-col justify-between min-h-55 floating-glass hover:bg-white/6 transition-all" style={{ background: 'rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
               <span className="font-sans uppercase tracking-[0.2em] text-[9px] lg:text-[10px] text-neutral-500 font-extrabold">Practice Streak</span>
               <div>
                 <div className="text-5xl lg:text-6xl font-black text-white tracking-tighter">{dashboardData ? String(calculatePracticeStreak(dashboardData)).padStart(2, '0') : '00'}<span className="text-2xl lg:text-3xl text-neutral-500">d</span></div>
@@ -193,7 +193,7 @@ export function StudentDashboardPage() {
               <h3 className="text-2xl font-black tracking-tight text-white italic">Thinking Score</h3>
               <span className="material-symbols-outlined text-white/40">lock_open</span>
             </div>
-            <div className="space-y-8 blur-[6px] opacity-20 grayscale transition-all group-hover:blur-[8px]">
+            <div className="space-y-8 blur-[6px] opacity-20 grayscale transition-all group-hover:blur-sm">
               <div>
                 <div className="flex justify-between text-[11px] font-extrabold uppercase tracking-widest mb-3 text-neutral-400"><span>Logical Rigor</span><span>75%</span></div>
                 <div className="h-1.5 w-full bg-white/5 rounded-full"><div className="h-full bg-white/20 w-3/4 rounded-full"></div></div>
@@ -231,7 +231,7 @@ export function StudentDashboardPage() {
               <div className="flex flex-wrap gap-5">
                 {dashboardData?.weakTopics && dashboardData.weakTopics.length > 0 ? (
                   dashboardData.weakTopics.slice(0, 2).map((topic, idx) => (
-                    <div key={idx} className="topic-card flex-1 min-w-[200px] lg:min-w-[240px] p-6 lg:p-8 glass-panel bg-white/[0.05] rounded-xl lg:rounded-[2rem] border-white/[0.12] glow-error hover:border-red-500/30 hover:shadow-[0_8px_32px_rgba(239,68,68,0.1)] transition-all cursor-pointer" style={{ background: 'rgba(255, 255, 255, 0.06)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.12)', boxShadow: '0 0 40px -10px rgba(239, 68, 68, 0.15)' }} onMouseEnter={() => setHoveredZone(topic)} onMouseLeave={() => setHoveredZone(null)}>
+                    <div key={idx} className="topic-card flex-1 min-w-50 lg:min-w-60 p-6 lg:p-8 glass-panel bg-white/5 rounded-xl lg:rounded-4xl border-white/12 glow-error hover:border-red-500/30 hover:shadow-[0_8px_32px_rgba(239,68,68,0.1)] transition-all cursor-pointer" style={{ background: 'rgba(255, 255, 255, 0.06)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.12)', boxShadow: '0 0 40px -10px rgba(239, 68, 68, 0.15)' }} onMouseEnter={() => setHoveredZone(topic)} onMouseLeave={() => setHoveredZone(null)}>
                       <div className="text-lg lg:text-xl font-extrabold text-white mb-2">{topic}</div>
                       <div className="text-[10px] lg:text-[11px] text-red-400/90 font-bold tracking-widest uppercase">Low Accuracy</div>
                       <div className={`mt-6 flex items-center justify-between ${hoveredZone === topic ? 'opacity-100' : 'opacity-0'} transition-opacity`}>
@@ -254,7 +254,7 @@ export function StudentDashboardPage() {
               <div className="flex flex-wrap gap-5">
                 {dashboardData?.strengths && dashboardData.strengths.length > 0 ? (
                   dashboardData.strengths.slice(0, 2).map((topic, idx) => (
-                    <div key={idx} className="topic-card flex-1 min-w-[240px] p-8 glass-panel bg-white/[0.05] rounded-[2rem] border-white/[0.12] glow-success hover:border-emerald-500/30" style={{ background: 'rgba(255, 255, 255, 0.06)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.12)', boxShadow: '0 0 40px -10px rgba(16, 185, 129, 0.15)' }}>
+                    <div key={idx} className="topic-card flex-1 min-w-60 p-8 glass-panel bg-white/5 rounded-4xl border-white/12 glow-success hover:border-emerald-500/30" style={{ background: 'rgba(255, 255, 255, 0.06)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.12)', boxShadow: '0 0 40px -10px rgba(16, 185, 129, 0.15)' }}>
                       <div className="text-lg lg:text-xl font-extrabold text-white mb-2">{topic}</div>
                       <div className="text-[10px] lg:text-[11px] text-emerald-400 font-bold tracking-widest uppercase">High Accuracy</div>
                     </div>
@@ -314,17 +314,17 @@ export function StudentDashboardPage() {
 
           {/* Recommended Action Banner */}
           <div className="col-span-12 mt-6 lg:mt-4">
-            <div className="relative overflow-hidden glass-panel p-10 lg:p-14 rounded-2xl lg:rounded-[3rem] group cursor-pointer hover:bg-white/[0.05] transition-all duration-500 floating-glass border-white/10 hover:shadow-[0_8px_32px_rgba(255,255,255,0.08)]" style={{ background: 'rgba(255, 255, 255, 0.02)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+            <div className="relative overflow-hidden glass-panel p-10 lg:p-14 rounded-2xl lg:rounded-[3rem] group cursor-pointer hover:bg-white/5 transition-all duration-500 floating-glass border-white/10 hover:shadow-[0_8px_32px_rgba(255,255,255,0.08)]" style={{ background: 'rgba(255, 255, 255, 0.02)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
               {/* Deep glow effect */}
-              <div className="absolute -right-10 -top-10 w-[400px] h-[400px] bg-white/[0.04] rounded-full blur-[100px] pointer-events-none group-hover:scale-125 transition-transform duration-1000"></div>
+              <div className="absolute -right-10 -top-10 w-100 h-100 bg-white/4 rounded-full blur-[100px] pointer-events-none group-hover:scale-125 transition-transform duration-1000"></div>
               <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8 lg:gap-12">
                 <div className="max-w-full lg:max-w-4xl">
                   <span className="font-sans uppercase tracking-[0.3em] text-[9px] lg:text-[10px] font-black text-white/40 mb-6 lg:mb-8 block">Engine Recommended Action</span>
                   <h2 className="text-2xl lg:text-4xl xl:text-[3.25rem] font-black tracking-tight text-white leading-tight lg:leading-[1.05]">
-                    Master <span className="bg-gradient-to-r from-white via-white/70 to-white/90 bg-clip-text text-transparent">Binary Search (Medium)</span> to fix your edge-case logic patterns.
+                    Master <span className="bg-linear-to-r from-white via-white/70 to-white/90 bg-clip-text text-transparent">Binary Search (Medium)</span> to fix your edge-case logic patterns.
                   </h2>
                 </div>
-                <button className="text-black px-10 lg:px-14 py-5 lg:py-7 rounded-xl lg:rounded-[1.5rem] font-black uppercase text-[11px] lg:text-[12px] tracking-[0.2em] whitespace-nowrap shadow-[0_20px_50px_rgba(255,255,255,0.1)] hover:scale-110 hover:shadow-[0_30px_60px_rgba(255,255,255,0.15)] active:scale-95 transition-all" style={{ background: 'linear-gradient(135deg, #ffffff 0%, #d4d4d4 100%)' }}>
+                <button className="text-black px-10 lg:px-14 py-5 lg:py-7 rounded-xl lg:rounded-3xl font-black uppercase text-[11px] lg:text-[12px] tracking-[0.2em] whitespace-nowrap shadow-[0_20px_50px_rgba(255,255,255,0.1)] hover:scale-110 hover:shadow-[0_30px_60px_rgba(255,255,255,0.15)] active:scale-95 transition-all" style={{ background: 'linear-gradient(135deg, #ffffff 0%, #d4d4d4 100%)' }}>
                   START SESSION
                 </button>
               </div>
