@@ -1,5 +1,6 @@
-import { supabase } from "../lib/supabase";
+import { supabaseAdmin } from "../lib/supabase";
 import { getProgressByUser } from "./progress.service";
+import { getLocalAssessmentDashboard } from "./localMetrics.service";
 
 interface TopicStats {
   topic: string;
@@ -8,24 +9,27 @@ interface TopicStats {
   accuracy: number;
 }
 
-export async function getStudentDashboard(userId: string) {
-  const records = await getProgressByUser(userId);
+function mergeTopicStats(...topicLists: TopicStats[][]): TopicStats[] {
+  const merged = new Map<string, { attempts: number; correct: number }>();
 
-  const byTopic = new Map<string, TopicStats>();
-  for (const r of records) {
-    const stats = byTopic.get(r.topic) || {
-      topic: r.topic,
-      attempts: 0,
-      correct: 0,
-      accuracy: 0,
-    };
-    stats.attempts += 1;
-    if (r.is_correct) stats.correct += 1;
-    stats.accuracy = stats.attempts > 0 ? stats.correct / stats.attempts : 0;
-    byTopic.set(r.topic, stats);
+  for (const list of topicLists) {
+    for (const t of list) {
+      const current = merged.get(t.topic) || { attempts: 0, correct: 0 };
+      current.attempts += t.attempts;
+      current.correct += t.correct;
+      merged.set(t.topic, current);
+    }
   }
 
-  const topics = Array.from(byTopic.values());
+  return Array.from(merged.entries()).map(([topic, stats]) => ({
+    topic,
+    attempts: stats.attempts,
+    correct: stats.correct,
+    accuracy: stats.attempts > 0 ? stats.correct / stats.attempts : 0,
+  }));
+}
+
+function buildDashboardFromTopics(topics: TopicStats[]) {
   const strengths = topics.filter((t) => t.accuracy >= 0.7).map((t) => t.topic);
   const weakTopics = topics.filter((t) => t.accuracy < 0.5).map((t) => t.topic);
   const totalAttempts = topics.reduce((sum, t) => sum + t.attempts, 0);
@@ -42,8 +46,69 @@ export async function getStudentDashboard(userId: string) {
   };
 }
 
+async function getAssessmentAttemptTopicStats(userId: string): Promise<TopicStats[]> {
+  const { data, error } = await supabaseAdmin
+    .from("assessment_attempts")
+    .select("topic, score, max_score")
+    .eq("user_id", userId);
+
+  if (error) {
+    return [];
+  }
+
+  const map = new Map<string, { attempts: number; correct: number }>();
+  for (const row of data || []) {
+    const topic = row.topic || "assessment";
+    const maxScore = Number(row.max_score || 0);
+    const score = Number(row.score || 0);
+
+    const current = map.get(topic) || { attempts: 0, correct: 0 };
+    current.attempts += maxScore;
+    current.correct += score;
+    map.set(topic, current);
+  }
+
+  return Array.from(map.entries()).map(([topic, stats]) => ({
+    topic,
+    attempts: stats.attempts,
+    correct: stats.correct,
+    accuracy: stats.attempts > 0 ? stats.correct / stats.attempts : 0,
+  }));
+}
+
+export async function getStudentDashboard(userId: string) {
+  let progress: Awaited<ReturnType<typeof getProgressByUser>> = [];
+  try {
+    progress = await getProgressByUser(userId);
+  } catch {
+    // If RLS blocks progress_records, continue with other sources.
+    progress = [];
+  }
+
+  const progressMap = new Map<string, { attempts: number; correct: number }>();
+  for (const r of progress) {
+    const current = progressMap.get(r.topic) || { attempts: 0, correct: 0 };
+    current.attempts += 1;
+    if (r.is_correct) current.correct += 1;
+    progressMap.set(r.topic, current);
+  }
+
+  const progressTopics: TopicStats[] = Array.from(progressMap.entries()).map(([topic, stats]) => ({
+    topic,
+    attempts: stats.attempts,
+    correct: stats.correct,
+    accuracy: stats.attempts > 0 ? stats.correct / stats.attempts : 0,
+  }));
+
+  const assessmentTopics = await getAssessmentAttemptTopicStats(userId);
+  const localFallback = getLocalAssessmentDashboard(userId);
+
+  const mergedTopics = mergeTopicStats(progressTopics, assessmentTopics, localFallback.topics as TopicStats[]);
+  return buildDashboardFromTopics(mergedTopics);
+}
+
 export async function getInstructorDashboard() {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseAdmin
     .from("progress_records")
     .select("user_id, topic, is_correct, created_at");
 

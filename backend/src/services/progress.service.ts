@@ -1,4 +1,4 @@
-import { supabase } from "../lib/supabase";
+import { supabaseAdmin } from "../lib/supabase";
 
 export interface ProgressRecordInput {
   userId: string;
@@ -23,7 +23,7 @@ export interface ProgressRecord {
 }
 
 export async function recordProgress(input: ProgressRecordInput) {
-  const { error } = await supabase.from("progress_records").insert({
+  const { error } = await supabaseAdmin.from("progress_records").insert({
     user_id: input.userId,
     session_id: input.sessionId,
     topic: input.topic,
@@ -49,7 +49,7 @@ function sortByCreatedAt<T extends { created_at?: string }>(rows: T[]) {
 }
 
 export async function getProgressByUser(userId: string): Promise<ProgressRecord[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseAdmin
     .from("progress_records")
     .select("id, user_id, session_id, topic, mode, is_correct, hint_level, difficulty, created_at")
     .eq("user_id", userId);
@@ -62,7 +62,7 @@ export async function getProgressByUser(userId: string): Promise<ProgressRecord[
 }
 
 export async function getProgressByUserTopic(userId: string, topic: string): Promise<ProgressRecord[]> {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseAdmin
     .from("progress_records")
     .select("id, user_id, session_id, topic, mode, is_correct, hint_level, difficulty, created_at")
     .eq("user_id", userId)

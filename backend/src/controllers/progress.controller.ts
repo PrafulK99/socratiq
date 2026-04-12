@@ -38,6 +38,9 @@ export async function progressHandler(
 
 /**
  * GET all progress records for the authenticated user
+ * Supports both:
+ * - /progress/user
+ * - /progress/user/:userId (legacy frontend compatibility)
  */
 export async function getUserProgressHandler(
   req: AuthenticatedRequest,
@@ -49,6 +52,11 @@ export async function getUserProgressHandler(
       return res.status(401).json({ error: "Unauthorized" });
     }
 
+    const userIdFromParams = req.params.userId;
+    if (typeof userIdFromParams === "string" && userIdFromParams && userIdFromParams !== req.user.id) {
+      return res.status(403).json({ error: "Forbidden: userId does not match authenticated user" });
+    }
+
     const records = await getProgressByUser(req.user.id);
     return res.json(records);
   } catch (error) {
@@ -58,6 +66,9 @@ export async function getUserProgressHandler(
 
 /**
  * GET progress records for a specific topic
+ * Supports both:
+ * - /progress/user/topic/:topic
+ * - /progress/user/:userId/topic/:topic (legacy frontend compatibility)
  */
 export async function getUserTopicProgressHandler(
   req: AuthenticatedRequest,
@@ -69,8 +80,13 @@ export async function getUserTopicProgressHandler(
       return res.status(401).json({ error: "Unauthorized" });
     }
 
+    const userIdFromParams = req.params.userId;
+    if (typeof userIdFromParams === "string" && userIdFromParams && userIdFromParams !== req.user.id) {
+      return res.status(403).json({ error: "Forbidden: userId does not match authenticated user" });
+    }
+
     const { topic } = req.params;
-    if (!topic || typeof topic !== 'string') {
+    if (!topic || typeof topic !== "string") {
       return res.status(400).json({ error: "topic parameter is required" });
     }
 

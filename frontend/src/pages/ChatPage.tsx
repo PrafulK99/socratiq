@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useRef, useCallback } from 'react';
+﻿import { useEffect, useMemo, useState, useRef, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { getSessions, createSession, saveSession } from '../lib/chatSession';
 import type { ChatSession, ChatMessage } from '../lib/chatSession';
@@ -13,20 +13,36 @@ import {
 import { apiFetch } from '../lib/api';
 import { getProgressByUser, computeMetrics, recordProgress, evaluateAnswerCorrectness, countHintRequests } from '../services/progressApi';
 
-// ─── Text-to-Speech helpers (browser-native, zero dependencies) ─────────────
+// â”€â”€â”€ Text-to-Speech helpers (browser-native, zero dependencies) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 /** Strips markdown-style formatting so speech sounds natural */
 function cleanForSpeech(text: string): string {
   return text
     .replace(/\*\*(.*?)\*\*/g, '$1')       // bold
     .replace(/\*(.*?)\*/g, '$1')           // italic
-    .replace(/[•●▸►]/g, '')               // bullets
+    .replace(/[â€¢â—â–¸â–º]/g, '')               // bullets
     .replace(/\[([^\]]+)\]/g, '$1')        // brackets
     .replace(/#{1,6}\s?/g, '')             // headings
     .replace(/`([^`]+)`/g, '$1')           // inline code
-    .replace(/\n{2,}/g, '. ')              // double newlines → pause
-    .replace(/\n/g, '. ')                  // single newlines → pause
+    .replace(/\n{2,}/g, '. ')              // double newlines â†’ pause
+    .replace(/\n/g, '. ')                  // single newlines â†’ pause
     .trim();
+}
+
+interface DashboardTopicStat {
+  topic: string;
+  attempts: number;
+  correct: number;
+  accuracy: number;
+}
+
+interface StudentDashboardSnapshot {
+  totalAttempts: number;
+  totalCorrect: number;
+  readinessScore: number;
+  strengths: string[];
+  weakTopics: string[];
+  topics: DashboardTopicStat[];
 }
 
 export function ChatPage() {
@@ -44,17 +60,18 @@ export function ChatPage() {
   const [isThinking, setIsThinking] = useState(false);
   const [showKickoff, setShowKickoff] = useState(true);
 
-  // ─── TTS State ──────────────────────────────────────────────────────────
+  // â”€â”€â”€ TTS State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
   const speakingIdxRef = useRef<number | null>(null);
 
-  // ─── Progress Metrics State ──────────────────────────────────────────────
+  // â”€â”€â”€ Progress Metrics State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const [metrics, setMetrics] = useState({
     conceptualDepth: 0,
     implementationSkill: 0,
     criticalReasoning: 0,
   });
+  const [dashboardSnapshot, setDashboardSnapshot] = useState<StudentDashboardSnapshot | null>(null);
 
   const handleLogout = async () => {
     await signOut();
@@ -89,29 +106,61 @@ export function ChatPage() {
   useEffect(() => { stopSpeech(); }, [activeSessionId, stopSpeech]);
   useEffect(() => { setShowKickoff(true); }, [activeSessionId]);
 
-  // ─── Fetch Progress Metrics ─────────────────────────────────────────────
-  useEffect(() => {
+  // â”€â”€â”€ Fetch Progress Metrics â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    const refreshCognitiveInsights = useCallback(async () => {
     if (!user?.id) {
       return;
     }
 
-    const fetchMetrics = async () => {
-      try {
-        const records = await getProgressByUser(user.id);
-        const computed = computeMetrics(records);
-        setMetrics(computed);
-      } catch (err) {
-        console.error('Failed to load metrics:', err);
-        setMetrics({
-          conceptualDepth: 0,
-          implementationSkill: 0,
-          criticalReasoning: 0,
-        });
-      }
-    };
+    try {
+      const [records, dashboard] = await Promise.all([
+        getProgressByUser(user.id),
+        apiFetch<StudentDashboardSnapshot>('/dashboard/student'),
+      ]);
 
-    fetchMetrics();
+      const computed = computeMetrics(records);
+      let nextMetrics = computed;
+
+      if (
+        computed.conceptualDepth === 0 &&
+        computed.implementationSkill === 0 &&
+        computed.criticalReasoning === 0 &&
+        dashboard.totalAttempts > 0
+      ) {
+        const avgTopicAccuracy =
+          dashboard.topics.length > 0
+            ? Math.round(
+                (dashboard.topics.reduce((sum, t) => sum + Math.round(t.accuracy * 100), 0) /
+                  dashboard.topics.length)
+              )
+            : dashboard.readinessScore;
+
+        nextMetrics = {
+          conceptualDepth: dashboard.readinessScore,
+          implementationSkill: avgTopicAccuracy,
+          criticalReasoning: Math.max(
+            0,
+            Math.min(100, dashboard.readinessScore - dashboard.weakTopics.length * 5 + dashboard.strengths.length * 3)
+          ),
+        };
+      }
+
+      setMetrics(nextMetrics);
+      setDashboardSnapshot(dashboard);
+    } catch (err) {
+      console.error('Failed to load metrics:', err);
+      setMetrics({
+        conceptualDepth: 0,
+        implementationSkill: 0,
+        criticalReasoning: 0,
+      });
+      setDashboardSnapshot(null);
+    }
   }, [user?.id]);
+
+  useEffect(() => {
+    refreshCognitiveInsights();
+  }, [refreshCognitiveInsights]);
 
   useEffect(() => {
     const loaded = getSessions();
@@ -149,6 +198,40 @@ export function ChatPage() {
 
   const activeSession = sessions.find((s) => s.id === activeSessionId);
   const activeTopicMeta = useMemo(() => getTopicMetaByLabel(activeSession?.topic ?? null), [activeSession?.topic]);
+  const weakFocus = dashboardSnapshot?.weakTopics?.[0] || null;
+  const strongFocus = dashboardSnapshot?.strengths?.[0] || null;
+
+  const milestoneTitle = weakFocus ? `Improve ${weakFocus}` : `${activeSession?.topic || 'Core Concepts'} Mastery`;
+  const milestoneDescription = weakFocus
+    ? `Raise accuracy on ${weakFocus} with 5 guided attempts and no direct hints.`
+    : `Demonstrate clear reasoning and efficient problem solving in ${activeSession?.topic || 'your current topic'}.`;
+
+  const historicalContext = useMemo(() => {
+    const key = activeTopicMeta?.key;
+    const map: Record<string, Array<{ title: string; desc: string }>> = {
+      'binary-search': [
+        { title: 'Linear to Logarithmic', desc: 'Classic shift from O(n) search to O(log n) efficiency.' },
+        { title: 'Sorted Data Structures', desc: 'Binary search inspired trees and index-based retrieval.' },
+      ],
+      'merge-sort': [
+        { title: 'Divide and Conquer Era', desc: 'Merge sort formalized recursive splitting strategies.' },
+        { title: 'Stable Sorting Foundations', desc: 'Set the stage for stable external sorting pipelines.' },
+      ],
+      'time-work': [
+        { title: 'Rate-Based Reasoning', desc: 'Work-rate models simplify multi-worker scheduling problems.' },
+        { title: 'LCM Method Adoption', desc: 'LCM-based units improved speed in aptitude problem solving.' },
+      ],
+      percentages: [
+        { title: 'Proportion to Percent', desc: 'Standardized comparison by converting parts per hundred.' },
+        { title: 'Applied Quant Analysis', desc: 'Used heavily in profit-loss, growth, and trend calculations.' },
+      ],
+    };
+
+    return map[key || ''] || [
+      { title: 'Foundational Progression', desc: 'Conceptual clarity builds speed and confidence over time.' },
+      { title: 'Structured Reasoning', desc: 'Step-wise problem solving improves consistency and accuracy.' },
+    ];
+  }, [activeTopicMeta?.key]);
 
   const handleSelectSession = (id: string) => {
     setActiveSessionId(id);
@@ -207,27 +290,26 @@ export function ChatPage() {
       setSessions((prev) => prev.map((s) => s.id === finalSession.id ? finalSession : s));
       saveSession(finalSession);
 
-      // ─── Record Progress ─────────────────────────────────────────────────────
+      // â”€â”€â”€ Record Progress â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       // Evaluate correctness from AI feedback
       const isCorrect = evaluateAnswerCorrectness(assistantMsg);
       const hintLevel = countHintRequests(inputValue);
 
       // Record progress after each exchange
       if (user?.id) {
+        const progressMode = activeTopicMeta?.category === 'aptitude' ? 'aptitude' : 'dsa';
         await recordProgress({
           sessionId: activeSession.id,
           topic: activeSession.topic,
-          mode: 'Socratiq',
+          mode: progressMode,
           isCorrect,
           hintLevel,
           difficulty: 'medium', // Could enhance with actual difficulty tracking
         });
 
-        // Refetch metrics to update right panel in real-time
+        // Refetch right-panel insight in real-time
         try {
-          const updatedRecords = await getProgressByUser(user.id);
-          const updatedMetrics = computeMetrics(updatedRecords);
-          setMetrics(updatedMetrics);
+          await refreshCognitiveInsights();
         } catch (err) {
           console.error('Failed to update metrics:', err);
         }
@@ -446,8 +528,9 @@ export function ChatPage() {
         <section className="mb-14">
           <h4 className="text-[10px] uppercase tracking-[0.2em] font-bold text-white/30 mb-5 px-1">Target Milestone</h4>
           <div className="p-6 bg-white/5 border border-white/10 rounded-xl backdrop-blur-sm">
-            <p className="text-xs text-white font-bold mb-2">Rotated Search Implementation</p>
-            <p className="text-[11px] text-white/50 leading-relaxed font-medium">Demonstrate O(log n) complexity on edge cases.</p>
+            <p className="text-xs text-white font-bold mb-2">{milestoneTitle}</p>
+            <p className="text-[11px] text-white/50 leading-relaxed font-medium">{milestoneDescription}</p>
+            <p className="text-[10px] text-white/40 mt-3">Weak Focus: {weakFocus || "None"} | Strong Focus: {strongFocus || "Building"}</p>
           </div>
         </section>
 
@@ -455,16 +538,13 @@ export function ChatPage() {
         <section className="mb-14 px-1">
           <h4 className="text-[10px] uppercase tracking-[0.2em] font-bold text-white/30 mb-6">Historical Context</h4>
           <div className="relative pl-6 border-l border-white/10 space-y-8">
-            <div className="relative">
-              <div className="absolute -left-[31px] top-1.5 w-3 h-3 bg-white rounded-full shadow-[0_0_10px_white]"></div>
-              <p className="text-xs text-white font-bold">Linear to Logarithmic</p>
-              <p className="text-[10px] text-white/40 mt-1 leading-relaxed">Fundamental shift in 1950s theory.</p>
-            </div>
-            <div className="relative opacity-50">
-              <div className="absolute -left-[31px] top-1.5 w-3 h-3 bg-white/20 rounded-full border border-white/40"></div>
-              <p className="text-xs text-white/80 font-bold">The Binary Search Tree</p>
-              <p className="text-[10px] text-white/40 mt-1 leading-relaxed">Dynamic hierarchical indices.</p>
-            </div>
+            {historicalContext.map((item, idx) => (
+              <div key={item.title} className={`relative ${idx > 0 ? 'opacity-60' : ''}`}>
+                <div className={`absolute -left-[31px] top-1.5 w-3 h-3 rounded-full ${idx === 0 ? 'bg-white shadow-[0_0_10px_white]' : 'bg-white/20 border border-white/40'}`}></div>
+                <p className={`text-xs font-bold ${idx === 0 ? 'text-white' : 'text-white/80'}`}>{item.title}</p>
+                <p className="text-[10px] text-white/40 mt-1 leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
           </div>
         </section>
 
@@ -482,3 +562,15 @@ export function ChatPage() {
     </div>
   );
 }
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,8 +1,9 @@
-import { supabase } from "../lib/supabase";
+import { supabaseAdmin } from "../lib/supabase";
 import { loadTests, getTestById, loadMcqFile, getCodingQuestionById } from "./assessmentData.service";
 import { evaluateCode } from "./codeEvaluation.service";
 import type { AssessmentTest, McqQuestion, AssessmentTestPoolItem } from "../types/assessment.types";
 import { shuffle } from "../utils/shuffle";
+import { recordLocalAssessmentMetrics } from "./localMetrics.service";
 
 type McqQuestionFull = McqQuestion & {
   domain: "dsa" | "aptitude";
@@ -110,7 +111,7 @@ function getPoolByTopic(topic: string) {
 
 
 async function countAttemptSets(userId: string, testId: string) {
-  const { count, error } = await supabase
+  const { count, error } = await supabaseAdmin
     .from("assessment_attempt_sets")
     .select("id", { count: "exact", head: true })
     .eq("user_id", userId)
@@ -121,7 +122,7 @@ async function countAttemptSets(userId: string, testId: string) {
 }
 
 async function getLastAttemptQuestionIds(userId: string, testId: string) {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseAdmin
     .from("assessment_attempt_sets")
     .select("question_ids")
     .eq("user_id", userId)
@@ -137,7 +138,7 @@ async function getLastAttemptQuestionIds(userId: string, testId: string) {
 
 async function saveAttemptSet(userId: string, testId: string, questionIds: string[], seed: number) {
   // Expected schema (optional): assessment_attempt_sets(id, user_id, test_id, question_ids jsonb, seed, created_at)
-  const { error } = await supabase.from("assessment_attempt_sets").insert({
+  const { error } = await supabaseAdmin.from("assessment_attempt_sets").insert({
     user_id: userId,
     test_id: testId,
     question_ids: questionIds,
@@ -238,6 +239,9 @@ export function gradeMcq(testId: string, answers: Record<string, number>, userId
     if (correct) score += 1;
     return {
       id: q.id,
+      topic: q.topic,
+      mode: q.domain,
+      difficulty: q.difficulty,
       correct,
       chosen,
       correctIndex: q.shuffledCorrectIndex,
@@ -253,6 +257,9 @@ export function gradeMcq(testId: string, answers: Record<string, number>, userId
       if (correct) score += 1;
       return {
         id: q.id,
+        topic: q.topic,
+        mode: q.domain,
+        difficulty: q.difficulty,
         correct,
         chosen,
         correctIndex: q.correctIndex,
@@ -284,7 +291,7 @@ export async function getAttemptStats(params: { userId: string; testId: string }
 
   const test = getTestById(params.testId);
   const topicKey = test?.title || params.testId;
-  const { count, error } = await supabase
+  const { count, error } = await supabaseAdmin
     .from("assessment_attempts")
     .select("id", { count: "exact", head: true })
     .eq("user_id", params.userId)
@@ -314,16 +321,48 @@ export async function submitMcqAttempt(params: {
   if (!graded) return null;
 
   const test = getTestById(params.testId);
-  const { error } = await supabase.from("assessment_attempts").insert({
+  const assessmentMode = test?.domain?.toLowerCase() || "assessment";
+
+  const { error } = await supabaseAdmin.from("assessment_attempts").insert({
     user_id: params.userId,
     topic: test?.title || params.testId,
-    mode: test?.domain?.toLowerCase() || "assessment",
+    mode: assessmentMode,
     score: graded.score,
     max_score: graded.maxScore,
   });
 
   if (error) {
-    throw new Error(`Failed to store assessment attempt: ${error.message}`);
+    // Keep flow alive even if assessment_attempts table is missing/misconfigured.
+    console.warn(`Assessment attempt store failed: ${error.message}`);
+  }
+
+  const perQuestionRows = (graded.results || []).map((r: { topic?: string; mode?: string; difficulty?: string; correct?: boolean }) => ({
+    user_id: params.userId,
+    session_id: `assessment-${params.testId}`,
+    topic: r.topic || test?.topic || test?.title || params.testId,
+    mode: (r.mode || assessmentMode || "dsa").toLowerCase(),
+    is_correct: !!r.correct,
+    hint_level: 0,
+    difficulty: r.difficulty || "medium",
+  }));
+
+  if (perQuestionRows.length > 0) {
+    const progressInsert = await supabaseAdmin.from("progress_records").insert(perQuestionRows);
+    if (progressInsert.error) {
+      // Keep assessment submission successful even if progress mirror insert fails.
+      console.warn(`Progress mirror insert failed: ${progressInsert.error.message}`);
+    }
+  }
+
+  try {
+    recordLocalAssessmentMetrics({
+      userId: params.userId,
+      topic: test?.title || params.testId,
+      score: graded.score,
+      maxScore: graded.maxScore,
+    });
+  } catch (localMetricError: any) {
+    console.warn(`Local metrics store failed: ${localMetricError?.message || String(localMetricError)}`);
   }
 
   return graded;
@@ -334,6 +373,14 @@ export function submitCodeAttempt(params: { testId: string; questionId: string; 
   if (!question) return null;
   return evaluateCode(question, params.language, params.code);
 }
+
+
+
+
+
+
+
+
 
 
 

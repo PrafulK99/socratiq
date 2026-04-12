@@ -17,6 +17,7 @@ router.get("/tests", requireAuth, assessmentTestsHandler);
 router.get("/tests/:testId", requireAuth, assessmentTestDetailHandler);
 router.post("/submit-mcq", requireAuth, submitMcqHandler);
 router.post("/submit-code", requireAuth, submitCodeHandler);
+router.post("/submit-coding", requireAuth, submitCodeHandler);
 router.post("/submit-full", requireAuth, submitFullHandler);
 
 // Legacy endpoints for existing AssessmentPage.tsx
