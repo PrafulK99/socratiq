@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Celebration } from '../components/Celebration';
@@ -16,6 +16,7 @@ export function StudentDashboardPage() {
   const [totalTopics, setTotalTopics] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [hoveredZone, setHoveredZone] = useState<string | null>(null);
 
   const navigate = useNavigate();
   const { signOut, user } = useAuth();
@@ -108,6 +109,13 @@ export function StudentDashboardPage() {
           <div className="font-sans uppercase tracking-[0.2em] text-[9px] text-neutral-500 mt-1.5 font-bold">Premium Plan</div>
         </div>
 
+        {/* Search Bar */}
+        <div className="mb-8 relative group">
+          <span className="material-symbols-outlined absolute left-3 top-2.75 text-neutral-500 text-[18px] group-focus-within:text-white transition-colors">search</span>
+          <input className="w-full bg-white/5 border border-white/10 rounded-xl text-[13px] py-2.5 pl-10 focus:ring-0 focus:border-white/20 focus:bg-white/8 transition-all placeholder:text-neutral-600 outline-none" placeholder="Search..." type="text"/>
+        </div>
+
+        {/* CTA Button */}
         <Link to="/chat" className="gradient-primary text-black font-extrabold text-[13px] py-4 rounded-xl flex items-center justify-center gap-2 mb-10 hover:brightness-110 active:scale-[0.98] transition-all w-full" style={{ background: 'linear-gradient(135deg, #ffffff 0%, #d4d4d4 100%)' }}>
           <span className="material-symbols-outlined text-[20px] font-bold">add</span>
           NEW CHAT
@@ -141,106 +149,135 @@ export function StudentDashboardPage() {
 
       <main className="flex-1 w-full lg:ml-64 px-6 sm:px-8 lg:px-10 py-8 lg:py-12 bg-transparent relative overflow-x-hidden">
         <div className="w-full max-w-6xl mx-auto">
-          <header className="mb-10">
-            <h1 className="text-3xl lg:text-[4rem] font-black tracking-[-0.05em] text-white leading-tight lg:leading-[0.9] mb-3">Student Insight</h1>
-            <p className="text-neutral-400 text-base lg:text-lg font-medium max-w-xl tracking-tight">Live analytics from your learning and assessment activity.</p>
+          {/* Background Accents */}
+          <div className="fixed top-[-10%] right-[-10%] w-150 h-150 bg-white/3 rounded-full blur-[140px] -z-10 pointer-events-none"></div>
+          <div className="fixed bottom-[-10%] left-[20%] w-125 h-125 bg-white/2 rounded-full blur-[120px] -z-10 pointer-events-none"></div>
+
+          {/* Header */}
+          <header className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between w-full mb-12 lg:mb-16">
+            <div className="flex-1">
+              <h1 className="text-3xl lg:text-[4rem] font-black tracking-[-0.05em] text-white leading-tight lg:leading-[0.9] mb-3 lg:mb-4">Student Insight</h1>
+              <p className="text-neutral-400 text-base lg:text-lg font-medium max-w-xl tracking-tight">AI-curated learning trajectory from your recent sessions.</p>
+              {showCelebration && (
+                <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3 py-2 text-emerald-200 text-sm font-semibold">
+                  Welcome to Socratiq 🚀
+                </div>
+              )}
+            </div>
+            <div className="flex items-center gap-3 lg:gap-4 lg:mb-2 order-last lg:order-0">
+              <button className="glass-panel w-12 h-12 rounded-xl flex items-center justify-center text-neutral-400 hover:text-white hover:shadow-[0_8px_24px_rgba(255,255,255,0.1)] transition-all active:scale-95" style={{ background: 'rgba(255, 255, 255, 0.02)', backdropFilter: 'blur(24px)' }}>
+                <span className="material-symbols-outlined text-[22px]">notifications</span>
+              </button>
+              <button className="glass-panel w-12 h-12 rounded-xl flex items-center justify-center text-neutral-400 hover:text-white hover:shadow-[0_8px_24px_rgba(255,255,255,0.1)] transition-all active:scale-95" style={{ background: 'rgba(255, 255, 255, 0.02)', backdropFilter: 'blur(24px)' }}>
+                <span className="material-symbols-outlined text-[22px]">more_vert</span>
+              </button>
+            </div>
           </header>
 
           {loading && <div className="text-sm text-neutral-400 mb-8">Loading live dashboard data...</div>}
           {error && !loading && <div className="text-sm text-red-300 mb-8 bg-red-500/10 border border-red-500/20 rounded-xl p-4">{error}</div>}
 
           <div className="grid grid-cols-12 gap-6 lg:gap-8">
+            {/* Stats Row */}
             <div className="col-span-12 lg:col-span-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="glass-panel p-10 rounded-[2.5rem] flex flex-col justify-between min-h-[220px]" style={{ background: 'rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
-                <span className="font-sans uppercase tracking-[0.2em] text-[10px] text-neutral-500 font-extrabold">Accuracy Rate</span>
+              {/* Accuracy Rate */}
+              <div className="glass-panel p-10 rounded-[2.5rem] flex flex-col justify-between min-h-55 floating-glass hover:bg-white/6 transition-all" style={{ background: 'rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
+                <span className="font-sans uppercase tracking-[0.2em] text-[9px] lg:text-[10px] text-neutral-500 font-extrabold">Accuracy Rate</span>
                 <div>
                   <div className="text-5xl lg:text-6xl font-black text-white tracking-tighter">{readinessScore}<span className="text-2xl lg:text-3xl text-neutral-500">%</span></div>
                   <div className="text-[12px] text-emerald-400 mt-3 font-bold flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-[14px]">trending_up</span>
-                    Based on {totalAttempts} attempts
+                    <span className="material-symbols-outlined text-[14px]">trending_up</span> {dashboardData ? 'Based on ' + totalAttempts + ' attempts' : 'No data yet'}
                   </div>
                 </div>
               </div>
 
-              <div className="glass-panel p-10 rounded-[2.5rem] flex flex-col justify-between min-h-[220px]" style={{ background: 'rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
-                <span className="font-sans uppercase tracking-[0.2em] text-[10px] text-neutral-500 font-extrabold">Solved Problems</span>
+              {/* Solved Problems */}
+              <div className="glass-panel p-10 rounded-[2.5rem] flex flex-col justify-between min-h-55 floating-glass hover:bg-white/6 transition-all" style={{ background: 'rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
+                <span className="font-sans uppercase tracking-[0.2em] text-[9px] lg:text-[10px] text-neutral-500 font-extrabold">Solved Problems</span>
                 <div>
                   <div className="text-5xl lg:text-6xl font-black text-white tracking-tighter">{totalCorrect}</div>
                   <div className="text-[12px] text-neutral-500 mt-3 font-bold">Total Correct: {totalCorrect} of {totalAttempts}</div>
                 </div>
               </div>
 
-              <div className="glass-panel p-10 rounded-[2.5rem] flex flex-col justify-between min-h-[220px]" style={{ background: 'rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
-                <span className="font-sans uppercase tracking-[0.2em] text-[10px] text-neutral-500 font-extrabold">Practice Streak</span>
+              {/* Practice Streak */}
+              <div className="glass-panel p-10 rounded-[2.5rem] flex flex-col justify-between min-h-55 floating-glass hover:bg-white/6 transition-all" style={{ background: 'rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
+                <span className="font-sans uppercase tracking-[0.2em] text-[9px] lg:text-[10px] text-neutral-500 font-extrabold">Practice Streak</span>
                 <div>
-                  <div className="text-5xl lg:text-6xl font-black text-white tracking-tighter">{String(practiceStreak).padStart(2, '0')}<span className="text-2xl lg:text-3xl text-neutral-500"> days</span></div>
+                  <div className="text-5xl lg:text-6xl font-black text-white tracking-tighter">{dashboardData ? String(calculatePracticeStreak(dashboardData)).padStart(2, '0') : '00'}<span className="text-2xl lg:text-3xl text-neutral-500">d</span></div>
                   <div className="text-[12px] text-neutral-500 mt-3 font-bold">Estimated days active</div>
                 </div>
               </div>
             </div>
 
-            <div className="col-span-12 lg:col-span-4 glass-panel p-8 lg:p-10 rounded-2xl lg:rounded-[2.5rem]" style={{ background: 'rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
-              <h3 className="text-2xl font-black tracking-tight text-white mb-6">Assessment Progress</h3>
-              <div className="space-y-5">
+            {/* Thinking Score (Locked Pro) */}
+            <div className="col-span-12 lg:col-span-4 glass-panel p-8 lg:p-10 rounded-2xl lg:rounded-[2.5rem] relative overflow-hidden group floating-glass hover:shadow-[0_8px_32px_rgba(255,255,255,0.08)] transition-all cursor-pointer" style={{ background: 'rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
+              <div className="flex justify-between items-start mb-8 lg:mb-10">
+                <h3 className="text-2xl font-black tracking-tight text-white italic">Thinking Score</h3>
+                <span className="material-symbols-outlined text-white/40">lock_open</span>
+              </div>
+              <div className="space-y-8 blur-[6px] opacity-20 grayscale transition-all group-hover:blur-sm">
                 <div>
-                  <div className="flex justify-between text-xs text-neutral-400 uppercase tracking-widest font-bold mb-2">
-                    <span>Curriculum Coverage</span>
-                    <span>{curriculumProgress}%</span>
-                  </div>
-                  <div className="h-2 w-full bg-white/10 rounded-full overflow-hidden">
-                    <div className="h-full bg-white rounded-full" style={{ width: `${curriculumProgress}%` }}></div>
-                  </div>
+                  <div className="flex justify-between text-[11px] font-extrabold uppercase tracking-widest mb-3 text-neutral-400"><span>Logical Rigor</span><span>75%</span></div>
+                  <div className="h-1.5 w-full bg-white/5 rounded-full"><div className="h-full bg-white/20 w-3/4 rounded-full"></div></div>
                 </div>
-                <div className="text-sm text-neutral-300">Topics attempted: {topicStats.length} / {totalTopics || 0}</div>
-                <div className="text-sm text-neutral-300">Assessments attempted: {totalAttempts}</div>
-                <div className="text-sm text-neutral-300">Readiness Score: {readinessScore}%</div>
+                <div>
+                  <div className="flex justify-between text-[11px] font-extrabold uppercase tracking-widest mb-3 text-neutral-400"><span>Concept Depth</span><span>60%</span></div>
+                  <div className="h-1.5 w-full bg-white/5 rounded-full"><div className="h-full bg-white/20 w-3/5 rounded-full"></div></div>
+                </div>
+                <div>
+                  <div className="flex justify-between text-[11px] font-extrabold uppercase tracking-widest mb-3 text-neutral-400"><span>Mental Speed</span><span>68%</span></div>
+                  <div className="h-1.5 w-full bg-white/5 rounded-full"><div className="h-full bg-white/20 w-[68%] rounded-full"></div></div>
+                </div>
               </div>
             </div>
 
-            <div className="col-span-12 lg:col-span-7 space-y-6">
-              <div className="glass-panel p-8 rounded-2xl" style={{ background: 'rgba(255, 255, 255, 0.06)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.12)' }}>
-                <h4 className="font-sans uppercase tracking-[0.2em] text-[10px] font-black text-red-300 mb-5">Weak Parts / Weak Topics</h4>
-                {weakTopics.length > 0 ? (
-                  <div className="space-y-3">
-                    {weakTopics.map((topic) => {
-                      const normalized = topic.toLowerCase();
-                      const suggestion = normalized.includes('time and work') || normalized.includes('time-work')
-                        ? 'Revise one-day work, LCM method, and combined-work equations with 5 timed questions.'
-                        : normalized.includes('percentage')
-                          ? 'Practice percentage increase/decrease and reverse-percentage problems with formula drills.'
-                          : normalized.includes('binary search')
-                            ? 'Revisit sorted-array condition, low/high updates, and edge-case dry runs.'
-                            : normalized.includes('merge sort')
-                              ? 'Focus on merge step tracing and recursion split/merge order with small arrays.'
-                              : 'Repeat core concepts, then solve 5 medium questions with step-by-step reasoning.';
-
-                      return (
-                        <div key={topic} className="rounded-xl border border-red-500/25 bg-red-500/10 p-3">
-                          <p className="text-xs font-bold text-red-200">Weak Topic: {topic}</p>
-                          <p className="text-[11px] text-red-100/90 mt-1">Suggestion: {suggestion}</p>
+            {/* Critical Optimization Zones & Mastered Domains */}
+            <div className="col-span-12 lg:col-span-7 space-y-12">
+              {/* Critical Optimization Zones */}
+              <div>
+                <h4 className="font-sans uppercase tracking-[0.2em] text-[10px] font-black text-neutral-500 mb-8 flex items-center gap-3">
+                  <span className="w-2 h-2 rounded-full bg-red-500 shadow-[0_0_15px_rgba(239,68,68,0.8)]"></span> Critical Optimization Zones
+                </h4>
+                <div className="flex flex-wrap gap-5">
+                  {dashboardData?.weakTopics && dashboardData.weakTopics.length > 0 ? (
+                    dashboardData.weakTopics.slice(0, 2).map((topic, idx) => (
+                      <div key={idx} className="topic-card flex-1 min-w-50 lg:min-w-60 p-6 lg:p-8 glass-panel bg-white/5 rounded-xl lg:rounded-4xl border-white/12 glow-error hover:border-red-500/30 hover:shadow-[0_8px_32px_rgba(239,68,68,0.1)] transition-all cursor-pointer" style={{ background: 'rgba(255, 255, 255, 0.06)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.12)', boxShadow: '0 0 40px -10px rgba(239, 68, 68, 0.15)' }} onMouseEnter={() => setHoveredZone(topic)} onMouseLeave={() => setHoveredZone(null)}>
+                        <div className="text-lg lg:text-xl font-extrabold text-white mb-2">{topic}</div>
+                        <div className="text-[10px] lg:text-[11px] text-red-400/90 font-bold tracking-widest uppercase">Low Accuracy</div>
+                        <div className={`mt-6 flex items-center justify-between ${hoveredZone === topic ? 'opacity-100' : 'opacity-0'} transition-opacity`}>
+                          <span className="text-[10px] font-bold text-neutral-500">Needs practice</span>
+                          <span className="material-symbols-outlined text-red-400 text-lg">arrow_forward</span>
                         </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <p className="text-neutral-400 text-sm">No weak parts / weak topics detected yet.</p>
-                )}
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-neutral-400 text-sm">No weak topics detected yet.</p>
+                  )}
+                </div>
               </div>
 
-              <div className="glass-panel p-8 rounded-2xl" style={{ background: 'rgba(255, 255, 255, 0.06)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.12)' }}>
-                <h4 className="font-sans uppercase tracking-[0.2em] text-[10px] font-black text-emerald-300 mb-5">Strength Areas</h4>
-                {strengths.length > 0 ? (
-                  <div className="flex flex-wrap gap-3">
-                    {strengths.map((topic) => (
-                      <span key={topic} className="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-200 border border-emerald-500/25">Strong Topic: {topic}</span>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-neutral-400 text-sm">No strong topics yet. Keep practicing.</p>
-                )}
+              {/* Mastered Domains */}
+              <div>
+                <h4 className="font-sans uppercase tracking-[0.2em] text-[10px] font-black text-neutral-500 mb-8 flex items-center gap-3">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.8)]"></span> Mastered Domains
+                </h4>
+                <div className="flex flex-wrap gap-5">
+                  {dashboardData?.strengths && dashboardData.strengths.length > 0 ? (
+                    dashboardData.strengths.slice(0, 2).map((topic, idx) => (
+                      <div key={idx} className="topic-card flex-1 min-w-60 p-8 glass-panel bg-white/5 rounded-4xl border-white/12 glow-success hover:border-emerald-500/30" style={{ background: 'rgba(255, 255, 255, 0.06)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.12)', boxShadow: '0 0 40px -10px rgba(16, 185, 129, 0.15)' }}>
+                        <div className="text-lg lg:text-xl font-extrabold text-white mb-2">{topic}</div>
+                        <div className="text-[10px] lg:text-[11px] text-emerald-400 font-bold tracking-widest uppercase">High Accuracy</div>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-neutral-400 text-sm">No strong topics yet. Keep practicing.</p>
+                  )}
+                </div>
               </div>
             </div>
 
+            {/* Live Topic Performance */}
             <div className="col-span-12 lg:col-span-5">
               <div className="glass-panel p-8 rounded-2xl h-full" style={{ background: 'rgba(255, 255, 255, 0.06)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.12)' }}>
                 <h4 className="font-sans uppercase tracking-[0.2em] text-[10px] font-black text-neutral-500 mb-6">Live Topic Performance</h4>
@@ -268,14 +305,42 @@ export function StudentDashboardPage() {
               </div>
             </div>
 
-            <div className="col-span-12">
-              <div className="glass-panel p-8 lg:p-10 rounded-2xl" style={{ background: 'rgba(255, 255, 255, 0.02)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
-                <span className="font-sans uppercase tracking-[0.3em] text-[10px] font-black text-white/40 mb-5 block">Engine Recommended Action</span>
-                <h2 className="text-2xl lg:text-4xl font-black tracking-tight text-white leading-tight">
-                  {recommendedTopic
-                    ? `Focus next on ${recommendedTopic} to improve your weakest area.`
-                    : 'Start practicing a topic to unlock personalized recommendations.'}
-                </h2>
+            {/* Unit 4 Assessment */}
+            <div className="col-span-12 lg:col-span-5">
+              <div className="glass-panel p-8 lg:p-10 rounded-2xl lg:rounded-[2.5rem] floating-glass border-white/10 relative overflow-hidden group hover:shadow-[0_8px_32px_rgba(255,255,255,0.08)] transition-all cursor-pointer" style={{ background: 'rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.15)' }}>
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between mb-6 lg:mb-8">
+                  <span className="font-sans uppercase tracking-[0.2em] text-[9px] lg:text-[10px] font-black text-neutral-500">Unit 4 Assessment</span>
+                  <div className="flex items-center gap-2 px-4 py-2 bg-white/5 rounded-full border border-white/10">
+                    <span className="material-symbols-outlined text-[16px] text-white/50">lock</span>
+                    <span className="text-[10px] font-black text-white uppercase tracking-widest">Locked</span>
+                  </div>
+                </div>
+                <p className="text-neutral-400 leading-relaxed text-base lg:text-[17px] font-medium">
+                  Complete <span className="text-white font-bold underline decoration-white/20 underline-offset-4">4 more problems</span> to unlock your mid-term assessment.
+                </p>
+                <div className="mt-10 flex items-center gap-2.5 text-red-400/80 text-[11px] font-black tracking-widest uppercase">
+                  <span className="material-symbols-outlined text-sm font-bold">priority_high</span>
+                  Practice Required
+                </div>
+              </div>
+            </div>
+
+            {/* Recommended Action Banner */}
+            <div className="col-span-12 mt-6 lg:mt-4">
+              <div className="relative overflow-hidden glass-panel p-10 lg:p-14 rounded-2xl lg:rounded-[3rem] group cursor-pointer hover:bg-white/5 transition-all duration-500 floating-glass border-white/10 hover:shadow-[0_8px_32px_rgba(255,255,255,0.08)]" style={{ background: 'rgba(255, 255, 255, 0.02)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                {/* Deep glow effect */}
+                <div className="absolute -right-10 -top-10 w-100 h-100 bg-white/4 rounded-full blur-[100px] pointer-events-none group-hover:scale-125 transition-transform duration-1000"></div>
+                <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8 lg:gap-12">
+                  <div className="max-w-full lg:max-w-4xl">
+                    <span className="font-sans uppercase tracking-[0.3em] text-[9px] lg:text-[10px] font-black text-white/40 mb-6 lg:mb-8 block">Engine Recommended Action</span>
+                    <h2 className="text-2xl lg:text-4xl xl:text-[3.25rem] font-black tracking-tight text-white leading-tight lg:leading-[1.05]">
+                      Master <span className="bg-linear-to-r from-white via-white/70 to-white/90 bg-clip-text text-transparent">{recommendedTopic || 'Binary Search'}</span> to solidify your weakest concepts.
+                    </h2>
+                  </div>
+                  <Link to="/chat" className="text-black px-10 lg:px-14 py-5 lg:py-7 rounded-xl lg:rounded-3xl font-black uppercase text-[11px] lg:text-[12px] tracking-[0.2em] whitespace-nowrap shadow-[0_20px_50px_rgba(255,255,255,0.1)] hover:scale-110 hover:shadow-[0_30px_60px_rgba(255,255,255,0.15)] active:scale-95 transition-all inline-block" style={{ background: 'linear-gradient(135deg, #ffffff 0%, #d4d4d4 100%)' }}>
+                    START SESSION
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
@@ -284,7 +349,6 @@ export function StudentDashboardPage() {
     </div>
   );
 }
-
 
 
 

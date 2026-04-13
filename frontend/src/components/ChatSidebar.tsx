@@ -8,6 +8,8 @@ interface ChatSidebarProps {
   activeSessionId: string | null;
   activeTopicId?: string;
   onSelectSession: (id: string) => void;
+  onNewChat?: (topic: string) => void;
+  onFreeChat?: () => void;
 }
 
 export const ChatSidebar: React.FC<ChatSidebarProps> = ({
@@ -15,43 +17,116 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
   activeSessionId,
   activeTopicId = 'binary-search',
   onSelectSession,
+  onNewChat,
+  onFreeChat,
 }) => {
   const navigate = useNavigate();
+  const [showNewChatMenu, setShowNewChatMenu] = React.useState(false);
   const topics = getAllTopics();
   const dsaTopics = topics.filter((t) => t.category === 'dsa');
   const aptitudeTopics = topics.filter((t) => t.category === 'aptitude');
 
   return (
-    <aside className="w-72 glass-panel rounded-xl flex flex-col py-8 px-5">
+    <aside className="w-72 glass-panel rounded-2xl flex flex-col py-8 px-6">
       {/* Branding */}
-      <div className="mb-10 flex items-center gap-4 px-2">
-        <div className="w-10 h-10 bg-white flex items-center justify-center rounded-lg shadow-lg">
+      <div className="mb-8 flex items-center gap-3">
+        <div className="w-9 h-9 bg-white flex items-center justify-center rounded-lg shadow-lg">
           <span className="text-black font-black text-sm">S</span>
         </div>
         <div>
-          <h1 className="text-xl font-black tracking-tight text-white">Socratiq</h1>
-          <p className="text-[10px] uppercase tracking-[0.2em] text-white/40">Cognitive Tutor</p>
+          <h1 className="text-lg font-bold tracking-tight text-white">Socratiq</h1>
+          <p className="text-xs text-white/50">Cognitive Tutor</p>
         </div>
       </div>
 
+      {/* New Chat Buttons */}
+      <div className="mb-8 space-y-2">
+        <div className="relative">
+          <button
+            onClick={() => setShowNewChatMenu(!showNewChatMenu)}
+            className="w-full flex items-center justify-center gap-2.5 px-4 py-3 bg-white/10 hover:bg-white/15 border border-white/10 rounded-lg transition-all text-white font-semibold text-sm"
+          >
+            <span className="material-symbols-outlined text-lg">add</span>
+            New Topic Chat
+          </button>
+
+          {/* Topic Dropdown Menu */}
+          {showNewChatMenu && (
+            <div className="absolute top-14 left-0 right-0 z-50 bg-black/90 border border-white/10 rounded-lg backdrop-blur-xl shadow-2xl max-h-60 overflow-y-auto">
+              {/* DSA Topics */}
+              {dsaTopics.length > 0 && (
+                <>
+                  <div className="px-4 py-2.5 text-xs font-semibold text-white/40 sticky top-0 bg-black/40">
+                    DSA Topics
+                  </div>
+                  {dsaTopics.map((topic) => (
+                    <button
+                      key={topic.key}
+                      onClick={() => {
+                        onNewChat?.(topic.label);
+                        setShowNewChatMenu(false);
+                      }}
+                      className="w-full text-left px-4 py-2.5 text-sm text-white/80 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 border-b border-white/5 last:border-b-0"
+                    >
+                      <span className="material-symbols-outlined text-sm shrink-0">code</span>
+                      <span className="truncate">{topic.label}</span>
+                    </button>
+                  ))}
+                </>
+              )}
+
+              {/* Aptitude Topics */}
+              {aptitudeTopics.length > 0 && (
+                <>
+                  <div className="px-4 py-2.5 text-xs font-semibold text-white/40 sticky top-0 bg-black/40">
+                    Aptitude Topics
+                  </div>
+                  {aptitudeTopics.map((topic) => (
+                    <button
+                      key={topic.key}
+                      onClick={() => {
+                        onNewChat?.(topic.label);
+                        setShowNewChatMenu(false);
+                      }}
+                      className="w-full text-left px-4 py-2.5 text-sm text-white/80 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2.5 border-b border-white/5 last:border-b-0"
+                    >
+                      <span className="material-symbols-outlined text-sm shrink-0">psychology</span>
+                      <span className="truncate">{topic.label}</span>
+                    </button>
+                  ))}
+                </>
+              )}
+            </div>
+          )}
+        </div>
+
+        <button
+          onClick={onFreeChat}
+          className="w-full flex items-center justify-center gap-2.5 px-4 py-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-all text-white font-semibold text-sm"
+        >
+          <span className="material-symbols-outlined text-lg">chat</span>
+          Free Chat
+        </button>
+      </div>
+
       {/* Navigation */}
-      <nav className="flex-1 space-y-10 overflow-y-auto hide-scrollbar">
+      <nav className="flex-1 space-y-8 overflow-y-auto hide-scrollbar">
         {/* DSA Topics */}
         <section>
-          <h2 className="px-4 text-[10px] uppercase tracking-[0.2em] font-bold text-white/30 mb-5">DSA Mastery</h2>
-          <div className="space-y-2">
+          <h2 className="px-4 text-xs font-semibold text-white/50 mb-4">DSA Mastery</h2>
+          <div className="space-y-1.5">
             {dsaTopics.map((topic) => (
               <button
                 key={topic.key}
                 onClick={() => navigate('/topics')}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-full transition-all text-left ${
+                className={`w-full flex items-center gap-2.5 px-4 py-2.5 rounded-lg transition-all text-left text-sm ${
                   activeTopicId === topic.key
-                    ? 'pill-active text-white'
+                    ? 'bg-white/10 text-white font-medium'
                     : 'text-white/60 hover:text-white hover:bg-white/5'
                 }`}
               >
-                <span className="material-symbols-outlined text-sm">code</span>
-                <span className="text-sm">{topic.label}</span>
+                <span className="material-symbols-outlined text-sm shrink-0">code</span>
+                <span className="truncate">{topic.label}</span>
               </button>
             ))}
           </div>
@@ -59,20 +134,20 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
 
         {/* Aptitude Topics */}
         <section>
-          <h2 className="px-4 text-[10px] uppercase tracking-[0.2em] font-bold text-white/30 mb-5">Aptitude Skills</h2>
-          <div className="space-y-2">
+          <h2 className="px-4 text-xs font-semibold text-white/50 mb-4">Aptitude Skills</h2>
+          <div className="space-y-1.5">
             {aptitudeTopics.map((topic) => (
               <button
                 key={topic.key}
                 onClick={() => navigate('/topics')}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-full transition-all text-left ${
+                className={`w-full flex items-center gap-2.5 px-4 py-2.5 rounded-lg transition-all text-left text-sm ${
                   activeTopicId === topic.key
-                    ? 'pill-active text-white'
+                    ? 'bg-white/10 text-white font-medium'
                     : 'text-white/60 hover:text-white hover:bg-white/5'
                 }`}
               >
-                <span className="material-symbols-outlined text-sm">psychology</span>
-                <span className="text-sm">{topic.label}</span>
+                <span className="material-symbols-outlined text-sm shrink-0">psychology</span>
+                <span className="truncate">{topic.label}</span>
               </button>
             ))}
           </div>
@@ -81,22 +156,22 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
         {/* Session History */}
         {sessions.length > 0 && (
           <section>
-            <h2 className="px-4 text-[10px] uppercase tracking-[0.2em] font-bold text-white/30 mb-5">Session History</h2>
-            <div className="space-y-4 px-4">
-              {sessions.slice(0, 5).map((session) => (
+            <h2 className="px-4 text-xs font-semibold text-white/50 mb-4">Session History</h2>
+            <div className="space-y-1 px-1 max-h-80 overflow-y-auto hide-scrollbar">
+              {sessions.map((session) => (
                 <button
                   key={session.id}
                   onClick={() => onSelectSession(session.id)}
-                  className={`w-full text-left border-l-2 pl-4 py-1 transition-all ${
+                  className={`w-full text-left px-3.5 py-2.5 rounded-lg transition-all border-l-2 ${
                     activeSessionId === session.id
-                      ? 'border-white/40'
-                      : 'border-white/10 hover:border-white/20'
+                      ? 'bg-white/10 border-white/40 text-white'
+                      : 'border-white/10 hover:bg-white/5 hover:border-white/20 text-white/90'
                   }`}
                 >
-                  <p className={`text-xs truncate font-medium ${activeSessionId === session.id ? 'text-white' : 'text-white/90'}`}>
+                  <p className={`text-xs truncate font-medium`}>
                     {session.title}
                   </p>
-                  <p className="text-[10px] text-white/40 mt-1">
+                  <p className="text-xs text-white/40 mt-0.5">
                     {Math.round((Date.now() - session.createdAt.getTime()) / 60000)} min ago
                   </p>
                 </button>
@@ -107,12 +182,12 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
       </nav>
 
       {/* Footer */}
-      <div className="mt-auto pt-8 border-t border-white/5 space-y-2">
-        <button className="w-full flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white rounded-full transition-all text-left text-sm">
+      <div className="mt-auto pt-6 border-t border-white/10 space-y-1">
+        <button className="w-full flex items-center gap-3 px-4 py-2.5 text-white/60 hover:text-white hover:bg-white/5 rounded-lg transition-all text-left text-sm">
           <span className="material-symbols-outlined text-sm">person</span>
           <span>Account</span>
         </button>
-        <button className="w-full flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white rounded-full transition-all text-left text-sm">
+        <button className="w-full flex items-center gap-3 px-4 py-2.5 text-white/60 hover:text-white hover:bg-white/5 rounded-lg transition-all text-left text-sm">
           <span className="material-symbols-outlined text-sm">settings</span>
           <span>Settings</span>
         </button>

@@ -1,4 +1,5 @@
 import { geminiModel } from "../lib/gemini";
+import { getGroqResponse, getSafeFallbackResponse } from "./groq.service";
 import type { ChatMessage, SessionStage } from "../types/chat.types";
 
 interface GenerateTutorReplyInput {
@@ -95,17 +96,42 @@ export async function generateTutorReply(input: GenerateTutorReplyInput): Promis
 
     const prompt = `${SYSTEM_INSTRUCTIONS}\n${modeLine}\n${topicLine}\n${stageLine}\n\nConversation so far:\n${historyText}\n\nUser: ${message}\nAssistant (keep to 2-3 lines max):`;
 
-    const result = await geminiModel.generateContent(prompt);
-    const text = result.response.text();
-    return {
-      message: text.trim(),
-      isFromGemini: true,
-    };
+    // Try Gemini first
+    try {
+      console.log("📡 Attempting Gemini API...");
+      const result = await geminiModel.generateContent(prompt);
+      const text = result.response.text();
+      console.log("✅ Using Gemini");
+      return {
+        message: text.trim(),
+        isFromGemini: true,
+      };
+    } catch (geminiError) {
+      console.warn("⚠️ Gemini failed, attempting Groq fallback...", (geminiError as Error).message);
+
+      // Fallback to Groq
+      try {
+        const groqResponse = await getGroqResponse(prompt);
+        console.log("✅ Using Groq (fallback)");
+        return {
+          message: groqResponse.trim(),
+          isFromGemini: false,
+        };
+      } catch (groqError) {
+        console.warn("⚠️ Groq also failed, using safe fallback...", (groqError as Error).message);
+
+        // Ultimate fallback to safe response
+        return {
+          message: getSafeFallbackResponse(),
+          isFromGemini: false,
+        };
+      }
+    }
   } catch (error) {
-    // Fallback to mock response if API fails (e.g., model not available on free tier)
-    console.warn("Gemini API call failed, using mock Socratiq response. Error:", (error as Error).message);
+    // Outer catch for any unexpected errors
+    console.error("❌ Unexpected error in generateTutorReply:", (error as Error).message);
     return {
-      message: generateMockResponse(stage || "prerequisite", topic),
+      message: getSafeFallbackResponse(),
       isFromGemini: false,
     };
   }

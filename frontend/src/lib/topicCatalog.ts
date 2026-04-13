@@ -184,3 +184,101 @@ export function getYouTubeSearchUrl(topicLabel: string): string {
   const q = encodeURIComponent(`${topicLabel} explained`);
   return `https://www.youtube.com/results?search_query=${q}`;
 }
+
+/**
+ * Detect topic from user message
+ * Returns topic label if found, null otherwise
+ */
+export function detectTopicFromMessage(message: string): string | null {
+  const lowerMsg = message.toLowerCase();
+  
+  const topicKeywords: Record<string, string[]> = {
+    'Binary Search': ['binary search', 'binary', 'logarithmic search', 'divide and conquer search'],
+    'Two Pointers': ['two pointer', 'two-pointer', 'dual pointer', 'multiple pointer', 'fast and slow'],
+    'Sliding Window': ['sliding window', 'sliding', 'fixed window', 'contiguous subarray'],
+    'Merge Sort': ['merge sort', 'merge sorting', 'divide and conquer sort', 'stable sort'],
+    'Dynamic Programming': ['dynamic programming', 'dp', 'memoization', 'tabulation', 'overlapping subproblems'],
+    'Percentages': ['percentage', 'percent', 'discount', 'markup', 'tax', 'profit margin'],
+    'Time & Work': ['time and work', 'time work', 'rate of work', 'combined effort', 'work problem'],
+    'Profit & Loss': ['profit and loss', 'profit loss', 'p & l', 'cost price', 'selling price', 'revenue'],
+  };
+
+  for (const [topic, keywords] of Object.entries(topicKeywords)) {
+    for (const keyword of keywords) {
+      if (lowerMsg.includes(keyword)) {
+        return topic;
+      }
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Detect user intent from message for free chat mode
+ * Returns: 'learning', 'problem', or 'exploration'
+ */
+export function detectIntentFromMessage(message: string): 'learning' | 'problem' | 'exploration' {
+  const lowerMsg = message.toLowerCase();
+
+  // Learning intent: user wants to understand/learn a concept
+  const learningKeywords = ['learn', 'teach', 'explain', 'understand', 'how does', 'what is', 'concept', 'theory'];
+  if (learningKeywords.some(kw => lowerMsg.includes(kw))) {
+    return 'learning';
+  }
+
+  // Problem intent: user has a specific problem to solve
+  const problemKeywords = ['solve', 'problem', 'help me with', 'how do i', 'implement', 'code', 'fix', 'debug', 'issue'];
+  if (problemKeywords.some(kw => lowerMsg.includes(kw))) {
+    return 'problem';
+  }
+
+  // Default to exploration
+  return 'exploration';
+}
+
+/**
+ * Get Socratic entry response based on detected intent
+ */
+export function getSocraticEntryResponse(intent: 'learning' | 'problem' | 'exploration', userMessage: string): string {
+  switch (intent) {
+    case 'learning':
+      return `Great — let's explore this step by step. What do you already know about ${extractTopicFromMessage(userMessage) || 'this topic'}?`;
+    case 'problem':
+      return `Interesting — before we solve this, how would you approach this problem? What's the first step you'd take?`;
+    case 'exploration':
+    default:
+      return `That's an interesting direction. What part of this would you like to understand first?`;
+  }
+}
+
+/**
+ * Extract a noun/topic from message for better responses
+ */
+function extractTopicFromMessage(message: string): string | null {
+  const words = message.split(/\s+/).filter(w => w.length > 3);
+  // Return last few words or null
+  return words.slice(-2).join(' ') || null;
+}
+
+/**
+ * Generate a Socratic follow-up question for free chat continuation
+ * Used when no specific topic is detected on subsequent messages
+ */
+export function generateSocraticFollowUp(_userMessage: string, conversationHistory: Array<{ role: string; content: string }>): string {
+  // Categorize the type of response and generate appropriate follow-up
+  const followUpTemplates = [
+    `That makes sense. And how would you apply that to solve similar problems?`,
+    `I follow. What do you think would happen if we changed that approach?`,
+    `Interesting observation. Can you think of an example where that would be important?`,
+    `That's a good start. What other factors might we need to consider?`,
+    `I see. What would be the first step to test your thinking?`,
+    `Good thinking. How might that connect to what we discussed earlier?`,
+    `That's a solid point. What challenges do you anticipate with that strategy?`,
+    `Right. And how would you validate that solution?`,
+  ];
+
+  // Pick a follow-up based on conversation length (rotate through templates)
+  const index = conversationHistory.length % followUpTemplates.length;
+  return followUpTemplates[index];
+}

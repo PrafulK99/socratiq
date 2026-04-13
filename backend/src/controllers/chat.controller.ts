@@ -20,12 +20,8 @@ export async function chatHandler(
       return res.status(400).json({ error: "message is required" });
     }
 
-    if (!req.user?.id) {
-      return res.status(401).json({ error: "Unauthorized" });
-    }
-
     const result = await handleChat({
-      userId: req.user.id,
+      userId: req.user?.id,
       sessionId,
       message,
       topic,
