@@ -7,10 +7,12 @@ const router = express.Router();
 // Record new progress
 router.post("/", requireAuth, progressHandler);
 
-// Get all progress for authenticated user
+// Preferred routes
 router.get("/user", requireAuth, getUserProgressHandler);
-
-// Get progress for a specific topic
 router.get("/user/topic/:topic", requireAuth, getUserTopicProgressHandler);
+
+// Backward-compatible routes used by existing frontend calls
+router.get("/user/:userId", requireAuth, getUserProgressHandler);
+router.get("/user/:userId/topic/:topic", requireAuth, getUserTopicProgressHandler);
 
 export default router;

@@ -153,14 +153,13 @@ export async function submitFullHandler(
       return res.status(400).json({ error: "testId and answers are required" });
     }
 
-    const graded = gradeMcq(testId, answers, req.user.id);
+    const graded = await submitMcqAttempt({ userId: req.user.id, testId, answers });
     return res.json(graded);
   } catch (error) {
     return next(error);
   }
 }
 
-// Legacy endpoints for existing AssessmentPage.tsx
 export async function assessmentUnlockLegacyHandler(
   req: AuthenticatedRequest,
   res: Response,
@@ -208,11 +207,13 @@ export async function assessmentQuestionsLegacyHandler(
     if (!test) {
       return res.status(404).json({ error: "Assessment not found" });
     }
+
     const questions = test.mcq.map((q) => ({
       id: q.id,
       prompt: q.question,
       options: q.options,
     }));
+
     return res.json({ questions, attempt: attemptInfo || { attempts: 0, remaining: 3, allowed: true } });
   } catch (error) {
     return next(error);
@@ -230,6 +231,12 @@ export async function assessmentSubmitLegacyHandler(
     if (!testId || !answers) {
       return res.status(400).json({ error: "topic and answers are required" });
     }
+
+    if (req.user?.id) {
+      const graded = await submitMcqAttempt({ userId: req.user.id, testId, answers });
+      return res.json(graded);
+    }
+
     const graded = gradeMcq(testId, answers, req.user?.id);
     return res.json(graded);
   } catch (error) {

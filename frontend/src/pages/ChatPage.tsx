@@ -14,20 +14,36 @@ import {
 import { apiFetch } from '../lib/api';
 import { getProgressByUser, computeMetrics, recordProgress, evaluateAnswerCorrectness, countHintRequests } from '../services/progressApi';
 
-// ─── Text-to-Speech helpers (browser-native, zero dependencies) ─────────────
+// ─── Text-to-Speech helpers (browser-native, zero dependencies) ──────────────────
 
 /** Strips markdown-style formatting so speech sounds natural */
 function cleanForSpeech(text: string): string {
   return text
     .replace(/\*\*(.*?)\*\*/g, '$1')       // bold
     .replace(/\*(.*?)\*/g, '$1')           // italic
-    .replace(/[•●▸►]/g, '')               // bullets
+    .replace(/[•▪▸►]/g, '')               // bullets
     .replace(/\[([^\]]+)\]/g, '$1')        // brackets
     .replace(/#{1,6}\s?/g, '')             // headings
     .replace(/`([^`]+)`/g, '$1')           // inline code
     .replace(/\n{2,}/g, '. ')              // double newlines → pause
     .replace(/\n/g, '. ')                  // single newlines → pause
     .trim();
+}
+
+interface DashboardTopicStat {
+  topic: string;
+  attempts: number;
+  correct: number;
+  accuracy: number;
+}
+
+interface StudentDashboardSnapshot {
+  totalAttempts: number;
+  totalCorrect: number;
+  readinessScore: number;
+  strengths: string[];
+  weakTopics: string[];
+  topics: DashboardTopicStat[];
 }
 
 export function ChatPage() {
@@ -45,17 +61,19 @@ export function ChatPage() {
   const [isThinking, setIsThinking] = useState(false);
   const [showKickoff, setShowKickoff] = useState(true);
 
-  // ─── TTS State ──────────────────────────────────────────────────────────
+  // ─── TTS State ─────────────────────────────────────────────────────────────────
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
   const speakingIdxRef = useRef<number | null>(null);
 
-  // ─── Progress Metrics State ──────────────────────────────────────────────
+  // ─── Progress Metrics State ────────────────────────────────────────────────────
   const [metrics, setMetrics] = useState({
     conceptualDepth: 0,
     implementationSkill: 0,
     criticalReasoning: 0,
   });
+  const [dashboardSnapshot, setDashboardSnapshot] = useState<StudentDashboardSnapshot | null>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
 
   const handleLogout = async () => {
     await signOut();
@@ -124,29 +142,68 @@ export function ChatPage() {
   useEffect(() => { stopSpeech(); }, [activeSessionId, stopSpeech]);
   useEffect(() => { setShowKickoff(true); }, [activeSessionId]);
 
-  // ─── Fetch Progress Metrics ─────────────────────────────────────────────
+  // Auto-scroll to latest message smoothly
   useEffect(() => {
+    if (messagesContainerRef.current) {
+      messagesContainerRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+  }, [activeSession?.messages]);
+
+  // ─── Fetch Progress Metrics ────────────────────────────────────────────────────
+  const refreshCognitiveInsights = useCallback(async () => {
     if (!user?.id) {
       return;
     }
 
-    const fetchMetrics = async () => {
-      try {
-        const records = await getProgressByUser(user.id);
-        const computed = computeMetrics(records);
-        setMetrics(computed);
-      } catch (err) {
-        console.error('Failed to load metrics:', err);
-        setMetrics({
-          conceptualDepth: 0,
-          implementationSkill: 0,
-          criticalReasoning: 0,
-        });
-      }
-    };
+    try {
+      const [records, dashboard] = await Promise.all([
+        getProgressByUser(user.id),
+        apiFetch<StudentDashboardSnapshot>('/dashboard/student'),
+      ]);
 
-    fetchMetrics();
+      const computed = computeMetrics(records);
+      let nextMetrics = computed;
+
+      if (
+        computed.conceptualDepth === 0 &&
+        computed.implementationSkill === 0 &&
+        computed.criticalReasoning === 0 &&
+        dashboard.totalAttempts > 0
+      ) {
+        const avgTopicAccuracy =
+          dashboard.topics.length > 0
+            ? Math.round(
+                (dashboard.topics.reduce((sum, t) => sum + Math.round(t.accuracy * 100), 0) /
+                  dashboard.topics.length)
+              )
+            : dashboard.readinessScore;
+
+        nextMetrics = {
+          conceptualDepth: dashboard.readinessScore,
+          implementationSkill: avgTopicAccuracy,
+          criticalReasoning: Math.max(
+            0,
+            Math.min(100, dashboard.readinessScore - dashboard.weakTopics.length * 5 + dashboard.strengths.length * 3)
+          ),
+        };
+      }
+
+      setMetrics(nextMetrics);
+      setDashboardSnapshot(dashboard);
+    } catch (err) {
+      console.error('Failed to load metrics:', err);
+      setMetrics({
+        conceptualDepth: 0,
+        implementationSkill: 0,
+        criticalReasoning: 0,
+      });
+      setDashboardSnapshot(null);
+    }
   }, [user?.id]);
+
+  useEffect(() => {
+    refreshCognitiveInsights();
+  }, [refreshCognitiveInsights]);
 
   useEffect(() => {
     const loaded = getSessions();
@@ -184,14 +241,42 @@ export function ChatPage() {
 
   const activeSession = sessions.find((s) => s.id === activeSessionId);
   const activeTopicMeta = useMemo(() => getTopicMetaByLabel(activeSession?.topic ?? null), [activeSession?.topic]);
-  const messagesContainerRef = useRef<HTMLDivElement>(null);
+  
+  // Dashboard-driven milestone and context
+  const weakFocus = dashboardSnapshot?.weakTopics?.[0] || null;
+  const strongFocus = dashboardSnapshot?.strengths?.[0] || null;
 
-  // Auto-scroll to latest message smoothly
-  useEffect(() => {
-    if (messagesContainerRef.current) {
-      messagesContainerRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' });
-    }
-  }, [activeSession?.messages]);
+  const milestoneTitle = weakFocus ? `Improve ${weakFocus}` : `${activeSession?.topic || 'Core Concepts'} Mastery`;
+  const milestoneDescription = weakFocus
+    ? `Raise accuracy on ${weakFocus} with 5 guided attempts and no direct hints.`
+    : `Demonstrate clear reasoning and efficient problem solving in ${activeSession?.topic || 'your current topic'}.`;
+
+  const historicalContext = useMemo(() => {
+    const key = activeTopicMeta?.key;
+    const map: Record<string, Array<{ title: string; desc: string }>> = {
+      'binary-search': [
+        { title: 'Linear to Logarithmic', desc: 'Classic shift from O(n) search to O(log n) efficiency.' },
+        { title: 'Sorted Data Structures', desc: 'Binary search inspired trees and index-based retrieval.' },
+      ],
+      'merge-sort': [
+        { title: 'Divide and Conquer Era', desc: 'Merge sort formalized recursive splitting strategies.' },
+        { title: 'Stable Sorting Foundations', desc: 'Set the stage for stable external sorting pipelines.' },
+      ],
+      'time-work': [
+        { title: 'Rate-Based Reasoning', desc: 'Work-rate models simplify multi-worker scheduling problems.' },
+        { title: 'LCM Method Adoption', desc: 'LCM-based units improved speed in aptitude problem solving.' },
+      ],
+      percentages: [
+        { title: 'Proportion to Percent', desc: 'Standardized comparison by converting parts per hundred.' },
+        { title: 'Applied Quant Analysis', desc: 'Used heavily in profit-loss, growth, and trend calculations.' },
+      ],
+    };
+
+    return map[key || ''] || [
+      { title: 'Foundational Progression', desc: 'Conceptual clarity builds speed and confidence over time.' },
+      { title: 'Structured Reasoning', desc: 'Step-wise problem solving improves consistency and accuracy.' },
+    ];
+  }, [activeTopicMeta?.key]);
 
   const handleSelectSession = (id: string) => {
     setActiveSessionId(id);
@@ -281,25 +366,25 @@ export function ChatPage() {
       saveSession(finalSession);
 
       // ─── Record Progress ─────────────────────────────────────────────────────
-      // Only record progress for known topics
-      if (user?.id && finalSessionTopic) {
-        const isCorrect = evaluateAnswerCorrectness(assistantMsg);
-        const hintLevel = countHintRequests(inputValue);
+      // Evaluate correctness from AI feedback
+      const isCorrect = evaluateAnswerCorrectness(assistantMsg);
+      const hintLevel = countHintRequests(inputValue);
 
+      // Record progress after each exchange
+      if (user?.id && finalSessionTopic) {
+        const progressMode = activeTopicMeta?.category === 'aptitude' ? 'aptitude' : 'dsa';
         await recordProgress({
           sessionId: activeSession.id,
           topic: finalSessionTopic,
-          mode: 'Socratiq',
+          mode: progressMode,
           isCorrect,
           hintLevel,
           difficulty: 'medium',
         });
 
-        // Refetch metrics to update right panel in real-time
+        // Refetch right-panel insight in real-time
         try {
-          const updatedRecords = await getProgressByUser(user.id);
-          const updatedMetrics = computeMetrics(updatedRecords);
-          setMetrics(updatedMetrics);
+          await refreshCognitiveInsights();
         } catch (err) {
           console.error('Failed to update metrics:', err);
         }
@@ -522,28 +607,26 @@ export function ChatPage() {
         </section>
 
         {/* Milestones Card */}
-        <section className="mb-12">
-          <h4 className="text-xs text-white/40 font-semibold mb-4">Target Milestone</h4>
-          <div className="p-4 bg-white/5 border border-white/10 rounded-lg backdrop-blur-sm">
-            <p className="text-xs text-white font-semibold mb-1.5">Rotated Search Implementation</p>
-            <p className="text-xs text-white/50 leading-relaxed">Demonstrate O(log n) complexity on edge cases.</p>
+        <section className="mb-14">
+          <h4 className="text-[10px] uppercase tracking-[0.2em] font-bold text-white/30 mb-5 px-1">Target Milestone</h4>
+          <div className="p-6 bg-white/5 border border-white/10 rounded-xl backdrop-blur-sm">
+            <p className="text-xs text-white font-bold mb-2">{milestoneTitle}</p>
+            <p className="text-[11px] text-white/50 leading-relaxed font-medium">{milestoneDescription}</p>
+            <p className="text-[10px] text-white/40 mt-3">Weak Focus: {weakFocus || "None"} | Strong Focus: {strongFocus || "Building"}</p>
           </div>
         </section>
 
         {/* Timeline */}
-        <section className="mb-12">
-          <h4 className="text-xs text-white/40 font-semibold mb-5">Historical Context</h4>
-          <div className="relative pl-5 border-l border-white/10 space-y-6">
-            <div className="relative">
-              <div className="absolute -left-7.5 top-1 w-2.5 h-2.5 bg-white rounded-full shadow-[0_0_10px_white]"></div>
-              <p className="text-xs text-white font-semibold">Linear to Logarithmic</p>
-              <p className="text-xs text-white/40 mt-0.5 leading-relaxed">Fundamental shift in 1950s theory.</p>
-            </div>
-            <div className="relative opacity-50">
-              <div className="absolute -left-7.5 top-1 w-2.5 h-2.5 bg-white/20 rounded-full border border-white/40"></div>
-              <p className="text-xs text-white/80 font-semibold">The Binary Search Tree</p>
-              <p className="text-xs text-white/40 mt-0.5 leading-relaxed">Dynamic hierarchical indices.</p>
-            </div>
+        <section className="mb-14 px-1">
+          <h4 className="text-[10px] uppercase tracking-[0.2em] font-bold text-white/30 mb-6">Historical Context</h4>
+          <div className="relative pl-6 border-l border-white/10 space-y-8">
+            {historicalContext.map((item, idx) => (
+              <div key={item.title} className={`relative ${idx > 0 ? 'opacity-60' : ''}`}>
+                <div className={`absolute -left-[31px] top-1.5 w-3 h-3 rounded-full ${idx === 0 ? 'bg-white shadow-[0_0_10px_white]' : 'bg-white/20 border border-white/40'}`}></div>
+                <p className={`text-xs font-bold ${idx === 0 ? 'text-white' : 'text-white/80'}`}>{item.title}</p>
+                <p className="text-[10px] text-white/40 mt-1 leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
           </div>
         </section>
 
@@ -561,3 +644,15 @@ export function ChatPage() {
     </div>
   );
 }
+
+
+
+
+
+
+
+
+
+
+
+

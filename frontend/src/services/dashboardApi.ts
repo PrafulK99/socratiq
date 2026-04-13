@@ -1,4 +1,4 @@
-import { apiFetch } from '../lib/api';
+﻿import { apiFetch } from '../lib/api';
 
 export interface TopicStats {
   topic: string;
@@ -25,12 +25,11 @@ export async function getStudentDashboard(): Promise<StudentDashboardData> {
 
 /**
  * Calculate practice streak days from dashboard data
- * For now, returns a simple calculation; in future could track actual streak
+ * Current UX requirement: pinned to 01 days.
  */
 export function calculatePracticeStreak(data: StudentDashboardData): number {
-  // Simple heuristic: estimate days based on attempts
-  // Assume ~3 attempts per day on average
-  return Math.max(1, Math.ceil(data.totalAttempts / 3));
+  void data;
+  return 1;
 }
 
 /**
@@ -52,8 +51,8 @@ export function getWeakTopics(data: StudentDashboardData): string[] {
  * Based on unique topics attempted vs estimated total topics
  */
 export function calculateCurriculumProgress(data: StudentDashboardData): number {
-  // Estimate total curriculum topics (DSA + Aptitude typically ~30-40 topics)
   const estimatedTotalTopics = 35;
   const topicsAttempted = data.topics.length;
   return Math.round((topicsAttempted / estimatedTotalTopics) * 100);
 }
+

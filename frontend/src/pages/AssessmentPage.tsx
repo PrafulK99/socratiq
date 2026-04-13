@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+﻿import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { apiFetch } from '../lib/api';
 
@@ -16,9 +16,13 @@ interface Topic {
   title: string;
 }
 
-interface AssessmentQuestionsResponse {
-  questions: Array<{ id: string; prompt: string; options: string[] }>;
-  attempt?: { attempts: number; remaining: number; allowed: boolean };
+interface AssessmentQuestionsResponse {}
+
+interface AssessmentSubmitResponse {
+  score: number;
+  maxScore: number;
+  percentage: number;
+  results?: Array<{ id: string; correct: boolean }>;
 }
 
 type ViolationStage = 1 | 2 | 3 | null;
@@ -293,20 +297,43 @@ export function AssessmentPage() {
 
   const handleSubmit = async () => {
     if (!topicId || assessmentBlocked) return;
+
+    let submission: AssessmentSubmitResponse;
     try {
-      await apiFetch('/assessment/submit', {
+      submission = await apiFetch<AssessmentSubmitResponse>('/assessment/submit', {
         method: 'POST',
         body: JSON.stringify({ topic: topicId, answers }),
       });
-    } catch {
-      console.log('MCQ submission recorded');
+    } catch (submitError: any) {
+      setError(submitError?.message || 'Assessment submission failed. Please try again.');
+      return;
     }
 
     setAllowExit(true);
     await exitFullscreen();
 
+    if (topic?.mode === 'aptitude') {
+      navigate('/results', {
+        state: {
+          topicId,
+          mcqAnswers: answers,
+          hasCodings: false,
+          score: submission.score,
+          maxScore: submission.maxScore,
+          percentage: submission.percentage,
+        },
+      });
+      return;
+    }
+
     navigate(`/coding-test/${topicId}`, {
-      state: { topicId, mcqAnswers: answers },
+      state: {
+        topicId,
+        mcqAnswers: answers,
+        score: submission.score,
+        maxScore: submission.maxScore,
+        percentage: submission.percentage,
+      },
     });
   };
 
@@ -593,3 +620,6 @@ export function AssessmentPage() {
     </div>
   );
 }
+
+
+
